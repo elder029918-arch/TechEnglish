@@ -23,14 +23,14 @@ Requisitos: Node 22+, Docker (para Supabase local).
 
 ```bash
 npm install                 # también genera el cliente de Prisma
-npx supabase start          # Postgres + Auth en Docker (http://127.0.0.1:54321)
+npx supabase start          # Postgres + Auth en Docker (http://127.0.0.1:55321)
 cp .env.example .env        # pega la "Publishable key" que imprime `supabase status`
 npm run db:migrate          # crea las tablas
 npm run dev                 # http://localhost:3000
 ```
 
 En local, Supabase no pide confirmar el correo: crea una cuenta en `/login` y entras directo.
-Los correos de prueba se ven en http://127.0.0.1:54324 (Mailpit).
+Los correos de prueba se ven en http://127.0.0.1:55324 (Mailpit).
 
 ### Pruebas
 
