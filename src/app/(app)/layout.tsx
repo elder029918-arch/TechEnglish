@@ -1,45 +1,23 @@
 import { Suspense } from "react";
 import { AppNav } from "@/components/AppNav";
-import { requireProfile } from "@/lib/auth/user";
-
-async function UserBar() {
-  const profile = await requireProfile();
-  return (
-    <>
-      <span className="rounded-sm bg-white/15 px-2 py-0.5 text-sm font-semibold" title="Nivel estimado">
-        Nivel {profile.level}
-      </span>
-      <form action="/auth/signout" method="post" className="ml-auto flex items-center gap-3 text-sm">
-        <span className="hidden text-white/80 sm:inline">{profile.email}</span>
-        <button type="submit" className="rounded border border-white/40 px-3 py-1.5 hover:bg-white/10">
-          Cerrar sesión
-        </button>
-      </form>
-    </>
-  );
-}
 
 function PageLoading() {
-  return <p className="text-ink-soft" role="status">Cargando…</p>;
+  return (
+    <div role="status" className="space-y-4" aria-label="Cargando">
+      <div className="h-8 w-40 animate-pulse rounded-xl bg-card" />
+      <div className="h-40 animate-pulse rounded-3xl bg-card" />
+      <div className="h-24 animate-pulse rounded-3xl bg-card" />
+    </div>
+  );
 }
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="min-h-screen">
-      <header className="bg-ink text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
-          <p className="text-lg font-bold">TechEnglish Coach</p>
-          <Suspense fallback={null}>
-            <UserBar />
-          </Suspense>
-        </div>
-      </header>
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:flex-row">
-        <AppNav />
-        <main id="contenido" className="min-w-0 flex-1" tabIndex={-1}>
-          <Suspense fallback={<PageLoading />}>{children}</Suspense>
-        </main>
-      </div>
+    <div className="mx-auto flex min-h-screen max-w-6xl gap-8 px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-28 md:px-6 md:pt-6 md:pb-10">
+      <AppNav />
+      <main id="contenido" className="mx-auto w-full max-w-2xl min-w-0 flex-1" tabIndex={-1}>
+        <Suspense fallback={<PageLoading />}>{children}</Suspense>
+      </main>
     </div>
   );
 }

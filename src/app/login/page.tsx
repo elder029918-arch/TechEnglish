@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { BrandMark } from "@/components/BrandMark";
 import { safeNext } from "@/lib/auth/safeNext";
 import { LoginForm } from "./LoginForm";
 
@@ -11,20 +12,19 @@ async function Form({ searchParams }: { searchParams: PageProps<"/login">["searc
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main id="contenido" className="mx-auto grid min-h-screen max-w-5xl items-center gap-10 px-4 py-10 md:grid-cols-2">
-      <div>
-        <h1 className="text-4xl font-bold leading-tight">TechEnglish Coach</h1>
-        <p className="mt-3 max-w-md text-lg text-ink-soft">
-          Practica inglés de soporte técnico todos los días, de A2 a B2. Te corrijo en español y no te dejo avanzar hasta que lo digas bien.
-        </p>
-        <figure className="mt-6 max-w-md border-l-4 border-line pl-4">
-          <blockquote lang="en" className="text-lg">
-            “Hi, thanks for calling the help desk. Could you tell me what error message you see?”
-          </blockquote>
-          <figcaption className="mt-1 text-sm text-ink-soft">Así abrirás tus llamadas de práctica.</figcaption>
-        </figure>
+    <main id="contenido" className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-7 px-5 pt-[max(env(safe-area-inset-top),2rem)] pb-[max(env(safe-area-inset-bottom),2rem)]">
+      <div className="flex flex-col items-center text-center">
+        <BrandMark className="size-20" />
+        <h1 className="mt-5 text-[30px] font-extrabold tracking-tight">TechEnglish Coach</h1>
+        <p className="mt-2 text-ink-2">Inglés para soporte técnico, de A2 a B2. Te corrijo en español y no te dejo avanzar hasta que lo digas bien.</p>
       </div>
-      <div className="rounded-lg border border-rule bg-panel p-6">
+      <figure className="rounded-3xl bg-card p-4 shadow-soft">
+        <blockquote lang="en" className="w-fit max-w-[90%] rounded-2xl rounded-tl-md bg-bg px-4 py-3 text-[15px]">
+          Hi, thanks for calling the help desk. What error message do you see?
+        </blockquote>
+        <figcaption className="mt-2 text-sm text-ink-2">Así empiezan tus llamadas de práctica.</figcaption>
+      </figure>
+      <div className="rounded-3xl bg-card p-5 shadow-soft">
         <Suspense fallback={<p role="status">Cargando…</p>}>
           <Form searchParams={searchParams} />
         </Suspense>

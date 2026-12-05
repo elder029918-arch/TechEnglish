@@ -1,6 +1,7 @@
 import "server-only";
 import type { Profile } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
+import { currentShift } from "@/lib/progress/shift";
 import { summarizeStudy } from "@/lib/progress/summary";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -25,6 +26,7 @@ export async function getDashboardData(profile: Profile, now = new Date()) {
   ]);
   return {
     summary: summarizeStudy(sessions, { timeZone: profile.timeZone, dailyGoalMinutes: profile.dailyGoalMinutes, now }),
+    shift: currentShift(now, profile.timeZone),
     learnedWords,
     topErrors: topErrors.map((g) => ({ category: g.category, count: g._count._all })),
   };

@@ -16,24 +16,24 @@ test("registro, panel, ajustes del regaño y cierre de sesión", async ({ page }
   await page.getByLabel("Contraseña").fill(password);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
 
-  await expect(page.getByRole("heading", { name: "Panel", level: 1 })).toBeVisible();
-  await expect(page.getByText("Nivel A2")).toBeVisible();
-  await expect(page.getByRole("meter", { name: "Minutos estudiados hoy" })).toBeVisible();
-  await expect(page.getByText("0 días")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Hola/, level: 1 })).toBeVisible();
+  await expect(page.getByRole("img", { name: "0% de la meta diaria" })).toBeVisible();
+  await expect(page.getByText("🔥 0 días")).toBeVisible();
 
-  // Navegar a ajustes (en celular hay que abrir el menú)
-  const menu = page.getByRole("button", { name: "Menú de módulos" });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole("link", { name: "Ajustes" }).click();
-  await expect(page.getByRole("radio", { name: "Duro" })).toBeChecked();
+  // Pestañas: barra inferior en celular, lateral en escritorio (solo una visible)
+  await page.getByRole("link", { name: "Practicar" }).filter({ visible: true }).click();
+  await expect(page.getByRole("heading", { name: "Practicar" })).toBeVisible();
+  await page.getByRole("link", { name: "Perfil" }).filter({ visible: true }).click();
+  await expect(page.getByText("Nivel A2 · meta B2")).toBeVisible();
+  await expect(page.getByRole("radio", { name: /Duro/ })).toBeChecked();
 
-  await page.getByRole("radio", { name: "Firme" }).check();
+  await page.getByRole("radio", { name: /Firme/ }).check();
   await page.getByLabel("Intentos antes de ver la respuesta").fill("0");
   await page.getByRole("button", { name: "Guardar ajustes" }).click();
   await expect(page.getByText("Ajustes guardados.")).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole("radio", { name: "Firme" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /Firme/ })).toBeChecked();
   await expect(page.getByLabel("Intentos antes de ver la respuesta")).toHaveValue("0");
 
   // Valor fuera de rango: se muestra el error en español

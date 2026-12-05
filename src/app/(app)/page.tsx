@@ -1,92 +1,106 @@
 import Link from "next/link";
-import { DayMeter } from "@/components/DayMeter";
+import { ChevronRight, Flame, Phone } from "lucide-react";
+import { ModuleIcon } from "@/components/ModuleIcon";
+import { ProgressRing } from "@/components/ProgressRing";
 import { requireProfile } from "@/lib/auth/user";
 import { getDashboardData } from "@/lib/dashboard";
-import { ERROR_CATEGORY_LABELS } from "@/lib/errorCategories";
-import { MODULES } from "@/lib/modules";
+import { moduleByHref } from "@/lib/modules";
+import { formatMinutes } from "@/lib/progress/shift";
 
-export default async function DashboardPage() {
+const QUICK = ["/conversacion", "/escucha", "/pronunciacion", "/vocabulario"];
+
+export default async function HoyPage() {
   const profile = await requireProfile();
-  const { summary: s, learnedWords, topErrors: errorGroups } = await getDashboardData(profile);
-  const maxDay = Math.max(1, ...s.last7Days.map((d) => d.minutes));
+  const { summary: s, shift, learnedWords } = await getDashboardData(profile);
+  const left = Math.max(0, profile.dailyGoalMinutes - s.todayMinutes);
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Panel</h1>
-
-      <DayMeter minutes={s.todayMinutes} goal={profile.dailyGoalMinutes} />
-
-      <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-rule bg-rule">
-        <div className="bg-panel p-3 sm:p-4">
-          <dt className="text-sm text-ink-soft sm:text-base">Racha</dt>
-          <dd className="text-xl font-bold sm:text-2xl">{s.streak} {s.streak === 1 ? "día" : "días"}</dd>
+    <div className="space-y-5">
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-[26px] font-extrabold tracking-tight">¡Hola{profile.displayName ? `, ${profile.displayName}` : ""}! 👋</h1>
+          <p className="text-sm text-ink-2">
+            Turno de {shift} · {left ? `te faltan ${formatMinutes(left)} para tu meta` : "¡meta del día cumplida!"}
+          </p>
         </div>
-        <div className="bg-panel p-3 sm:p-4">
-          <dt className="text-sm text-ink-soft sm:text-base">Esta semana</dt>
-          <dd className="text-xl font-bold sm:text-2xl">{Math.round((s.weekMinutes / 60) * 10) / 10} h</dd>
+        <span className="flex items-center gap-1 rounded-full bg-warn-soft px-3 py-1.5 text-sm font-bold text-warn-ink" aria-label={`Racha de ${s.streak} días`}>
+          <Flame className="size-4 text-warn" aria-hidden="true" />
+          {s.streak}
+        </span>
+      </header>
+
+      <section aria-labelledby="hoy-titulo" className="bg-hero relative overflow-hidden rounded-3xl p-5 text-white shadow-brand">
+        <span aria-hidden="true" className="absolute -top-12 -right-12 size-44 rounded-full bg-white/10" />
+        <div className="relative flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h2 id="hoy-titulo" className="text-sm font-semibold text-white/90">Estudiado hoy</h2>
+            <p className="text-[30px] font-extrabold tracking-tight">{formatMinutes(s.todayMinutes)}</p>
+            <p className="text-sm text-white/90">de {formatMinutes(profile.dailyGoalMinutes)} · mañana y tarde</p>
+            <ul className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+              <li className="rounded-full bg-white/20 px-3 py-1">🔥 {s.streak} {s.streak === 1 ? "día" : "días"}</li>
+              <li className="rounded-full bg-white/20 px-3 py-1">📚 {learnedWords} palabras</li>
+            </ul>
+          </div>
+          <ProgressRing
+            percent={s.goalPercent}
+            size={100}
+            stroke={11}
+            color="#ffffff"
+            track="rgb(255 255 255 / 0.25)"
+            label={`${s.goalPercent}% de la meta diaria`}
+          >
+            <span>
+              <span className="block text-xl font-extrabold">{s.goalPercent}%</span>
+              <span className="block text-[10px] font-semibold text-white/85">de la meta</span>
+            </span>
+          </ProgressRing>
         </div>
-        <div className="bg-panel p-3 sm:p-4">
-          <dt className="text-sm text-ink-soft sm:text-base">Palabras aprendidas</dt>
-          <dd className="text-xl font-bold sm:text-2xl">{learnedWords}</dd>
-        </div>
-      </dl>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="semana-titulo" className="rounded-lg border border-rule bg-panel p-5">
-          <h2 id="semana-titulo" className="text-xl font-bold">Últimos 7 días</h2>
-          <table className="mt-3 w-full text-left">
-            <caption className="sr-only">Minutos estudiados por día</caption>
-            <tbody>
-              {s.last7Days.map((d) => (
-                <tr key={d.day}>
-                  <th scope="row" className="w-28 py-1 pr-3 font-normal text-ink-soft">
-                    {new Date(`${d.day}T12:00:00Z`).toLocaleDateString("es", { weekday: "short", day: "numeric", timeZone: "UTC" })}
-                  </th>
-                  <td className="py-1">
-                    <div className="flex items-center gap-2">
-                      <div className="h-3 rounded-sm bg-line" style={{ width: `${(d.minutes / maxDay) * 80}%` }} aria-hidden="true" />
-                      <span className="text-sm">{d.minutes} min</span>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-
-        <section aria-labelledby="errores-titulo" className="rounded-lg border border-rule bg-panel p-5">
-          <h2 id="errores-titulo" className="text-xl font-bold">Errores que más repites</h2>
-          {errorGroups.length === 0 ? (
-            <p className="mt-3 text-ink-soft">
-              Aún no hay errores registrados. Empieza una conversación o un ejercicio de escritura y aquí verás en qué fallas más.
-            </p>
-          ) : (
-            <ol className="mt-3 space-y-1">
-              {errorGroups.map((g) => (
-                <li key={g.category} className="flex justify-between border-b border-paper py-1">
-                  <span>{ERROR_CATEGORY_LABELS[g.category] ?? g.category}</span>
-                  <span className="font-semibold">{g.count}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
-      </div>
-
-      <section aria-labelledby="modulos-titulo">
-        <h2 id="modulos-titulo" className="text-xl font-bold">Módulos</h2>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {MODULES.map((m) => (
-            <li key={m.href}>
-              <Link href={m.href} className="block h-full rounded-md border border-rule bg-panel p-4 hover:border-line">
-                <span className="font-semibold">{m.title}</span>
-                <span className="block text-sm text-ink-soft">{m.summary}</span>
-                {!m.ready && <span className="mt-2 block text-sm text-alert">Llega en la etapa {m.stage}</span>}
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
+
+      <section aria-labelledby="nivel-titulo" className="rounded-3xl bg-card p-4 shadow-soft">
+        <div className="flex items-center justify-between">
+          <h2 id="nivel-titulo" className="font-bold">Tu nivel</h2>
+          <span className="text-sm text-ink-2">Meta: B2</span>
+        </div>
+        <div className="mt-2 flex items-center gap-4">
+          <span className="text-3xl font-extrabold text-brand">{profile.level}</span>
+          <p className="text-sm text-ink-2">El examen semanal medirá tu avance y ajustará tu plan.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="siguiente-titulo" className="space-y-3">
+        <h2 id="siguiente-titulo" className="font-bold">Siguiente en tu plan</h2>
+        <Link href="/conversacion" className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-soft transition-transform active:scale-[0.98]">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
+            <Phone className="size-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold">Llamada: “La impresora no imprime”</span>
+            <span className="block text-sm text-ink-2">Conversación · 15 min · disponible en la etapa 2</span>
+          </span>
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-white">
+            <ChevronRight className="size-5" aria-hidden="true" />
+          </span>
+        </Link>
+      </section>
+
+      <nav aria-label="Accesos rápidos">
+        <ul className="grid grid-cols-4 gap-3">
+          {QUICK.map((href) => {
+            const m = moduleByHref(href)!;
+            return (
+              <li key={href}>
+                <Link href={href} className="flex flex-col items-center gap-1.5 text-xs font-semibold">
+                  <span className="grid size-14 place-items-center rounded-2xl bg-card text-brand shadow-soft transition-transform active:scale-90">
+                    <ModuleIcon name={m.icon} className="size-6" />
+                  </span>
+                  {m.title}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </div>
   );
 }
