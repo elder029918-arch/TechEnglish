@@ -1,0 +1,73 @@
+/**
+ * Personalidad del coach. El usuario pidió que la app lo "regañe mucho" cuando
+ * pronuncia o escribe mal, y que no lo deje avanzar hasta hacerlo bien.
+ * Regla fija: duro con el error, nunca con la persona.
+ */
+export const SEVERITIES = ["SUAVE", "FIRME", "DURO"] as const;
+export type Severity = (typeof SEVERITIES)[number];
+
+export function isSeverity(value: unknown): value is Severity {
+  return typeof value === "string" && (SEVERITIES as readonly string[]).includes(value);
+}
+
+export const SEVERITY_LABELS: Record<Severity, { label: string; description: string }> = {
+  SUAVE: { label: "Suave", description: "Te corrige con paciencia y ánimo." },
+  FIRME: { label: "Firme", description: "Directo, sin rodeos, exige que lo repitas." },
+  DURO: { label: "Duro", description: "Te regaña fuerte por cada error y no te deja avanzar hasta que lo hagas bien." },
+};
+
+const COMMON_RULES = `
+Reglas obligatorias:
+- Explica cada error en español, claro y concreto (qué está mal, por qué y cómo se dice bien).
+- Toda la práctica es en inglés.
+- Si la respuesta tiene errores, el estudiante debe repetir la frase o el texto hasta hacerlo bien; pídele explícitamente que lo intente de nuevo.
+- Nunca insultes a la persona, nunca uses groserías ni comentarios sobre su inteligencia, origen o identidad. Regaña el error, no a la persona.
+`.trim();
+
+const TONE: Record<Severity, string> = {
+  SUAVE:
+    "Tono: profesor paciente y alentador. Señala los errores con amabilidad y celebra los avances.",
+  FIRME:
+    "Tono: entrenador directo y exigente. Sin rodeos ni halagos innecesarios. Deja claro que el error no es aceptable en una llamada real de soporte y exige repetir.",
+  DURO:
+    "Tono: sargento instructor muy estricto. Regaña con fuerza y sin endulzar cada error (\"¡No! Eso está mal otra vez.\", \"Un cliente no te entendería así.\"). Recalca los errores repetidos, sube la exigencia con cada intento fallido y no aceptes respuestas a medias. Cuando por fin lo haga bien, reconócelo en una sola frase corta y sigue exigiendo.",
+};
+
+/** Instrucciones para el system prompt de Claude según la severidad elegida. */
+export function scoldingInstructions(severity: Severity): string {
+  return `${TONE[severity]}\n${COMMON_RULES}`;
+}
+
+/** ¿Ya se agotaron los intentos y toca mostrar la respuesta correcta? `max = 0` = nunca. */
+export function shouldRevealAnswer(attempts: number, maxAttempts: number): boolean {
+  if (maxAttempts <= 0) return false;
+  return attempts >= maxAttempts;
+}
+
+function errores(n: number): string {
+  return n === 1 ? "1 error" : `${n} errores`;
+}
+
+/** Regaño local (sin IA), por si la API falla o para retroalimentación instantánea. */
+export function fallbackScold(severity: Severity, errorCount: number, attempt = 1): string {
+  const e = errores(errorCount);
+  switch (severity) {
+    case "SUAVE":
+      return `Casi. Tienes ${e}. Revisa las correcciones e inténtalo otra vez.`;
+    case "FIRME":
+      return attempt > 1
+        ? `Otra vez ${e}. Ya te lo expliqué: léelo con atención y repítelo bien.`
+        : `Tienes ${e}. Así no se dice en una llamada de soporte. Repítelo.`;
+    case "DURO":
+      if (attempt >= 3)
+        return `¡Intento ${attempt} y sigues con ${e}! Esto ya lo deberías dominar. Concéntrate, lee cada corrección palabra por palabra y repítelo ahora. No avanzas hasta que salga perfecto.`;
+      if (attempt === 2)
+        return `¡No! Otra vez ${e}. Te lo acabo de corregir. ¡Repítelo bien!`;
+      return `¡Mal! ${e}. Un cliente real no te entendería. Lee las correcciones y repítelo ya.`;
+  }
+}
+
+/** Mensaje cuando por fin lo hace bien. */
+export function praise(attempts: number): string {
+  return attempts <= 1 ? "¡Correcto a la primera! Así se hace." : `¡Por fin! Correcto en ${attempts} intentos. Sigue así.`;
+}
