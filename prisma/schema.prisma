@@ -1,0 +1,171 @@
+// Esquema de TechEnglish Coach. Las tablas viven en `public` de Supabase con RLS
+// activado y sin políticas: solo el servidor (rol postgres vía Prisma) accede.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CefrLevel {
+  A2
+  B1
+  B2
+}
+
+enum Severity {
+  SUAVE
+  FIRME
+  DURO
+}
+
+enum Module {
+  CONVERSATION
+  LISTENING
+  WRITING
+  READING
+  VOCABULARY
+  PRONUNCIATION
+  INTERVIEW
+  EXAM
+}
+
+enum ErrorCategory {
+  GRAMMAR
+  VERB_TENSE
+  ARTICLES
+  PREPOSITIONS
+  WORD_ORDER
+  VOCABULARY
+  SPELLING
+  PRONUNCIATION
+  TONE
+  FLUENCY
+}
+
+/// Un perfil por usuario de Supabase Auth (id = auth.users.id).
+model Profile {
+  id               String    @id @db.Uuid
+  email            String
+  displayName      String?
+  level            CefrLevel @default(A2)
+  severity         Severity  @default(DURO)
+  /// Intentos fallidos antes de mostrar la respuesta. 0 = nunca la muestra.
+  maxAttempts      Int       @default(3)
+  timeZone         String    @default("America/Bogota")
+  dailyGoalMinutes Int       @default(480)
+  ttsVoice         String?
+  ttsRate          Float     @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  sessions   StudySession[]
+  cards      Card[]
+  reviews    Review[]
+  attempts   Attempt[]
+  errors     ErrorLog[]
+  exams      Exam[]
+  dailyPlans DailyPlan[]
+}
+
+model StudySession {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  module    Module
+  startedAt DateTime @default(now())
+  minutes   Int
+  user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+}
+
+/// Tarjeta de vocabulario con estado SM-2.
+model Card {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  term        String
+  meaningEs   String
+  example     String
+  category    String    @default("IT")
+  level       CefrLevel @default(A2)
+  easiness    Float     @default(2.5)
+  interval    Int       @default(0)
+  repetitions Int       @default(0)
+  lapses      Int       @default(0)
+  dueAt       DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  user        Profile   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviews     Review[]
+
+  @@unique([userId, term])
+  @@index([userId, dueAt])
+}
+
+model Review {
+  id         String   @id @default(uuid()) @db.Uuid
+  cardId     String   @db.Uuid
+  userId     String   @db.Uuid
+  quality    Int
+  reviewedAt DateTime @default(now())
+  card       Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  user       Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, reviewedAt])
+}
+
+/// Cualquier intento de ejercicio (incluye reintentos tras un regaño).
+model Attempt {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  module    Module
+  prompt    String
+  response  String
+  correct   Boolean
+  score     Float?
+  attemptNo Int      @default(1)
+  feedback  Json?
+  createdAt DateTime @default(now())
+  user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, module, createdAt])
+}
+
+model ErrorLog {
+  id          String        @id @default(uuid()) @db.Uuid
+  userId      String        @db.Uuid
+  module      Module
+  category    ErrorCategory
+  original    String
+  correction  String
+  explanation String
+  createdAt   DateTime      @default(now())
+  user        Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, category])
+}
+
+model Exam {
+  id             String     @id @default(uuid()) @db.Uuid
+  userId         String     @db.Uuid
+  startedAt      DateTime   @default(now())
+  finishedAt     DateTime?
+  scores         Json?
+  estimatedLevel CefrLevel?
+  user           Profile    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+}
+
+model DailyPlan {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  dayKey    String
+  blocks    Json
+  createdAt DateTime @default(now())
+  user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dayKey])
+}

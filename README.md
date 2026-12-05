@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TechEnglish Coach
 
-## Getting Started
+App para pasar de inglés **A2 a B2 en 6 meses**, enfocada en **soporte técnico de TI bilingüe**.
+Interfaz y explicaciones en español; práctica siempre en inglés. Incluye un **coach estricto**
+que te regaña (Suave / Firme / Duro) y te hace repetir hasta que lo hagas bien.
 
-First, run the development server:
+Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · Supabase (Postgres + Auth) · Prisma 7 · Vitest · Playwright.
+
+## Estado
+
+| Etapa | Contenido | Estado |
+|---|---|---|
+| 1 | Base, autenticación, esquema, panel, ajustes del coach | ✅ |
+| 2 | Conversación hablada | ⏳ |
+| 3–8 | Vocabulario, escucha, escritura, lectura, pronunciación, entrevista | ⏳ |
+| 9 | Examen semanal, plan diario, panel completo | ⏳ |
+| 10 | Despliegue en Cloudflare | ⏳ |
+
+## Correr en local
+
+Requisitos: Node 22+, Docker (para Supabase local).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install                 # también genera el cliente de Prisma
+npx supabase start          # Postgres + Auth en Docker (http://127.0.0.1:54321)
+cp .env.example .env        # pega la "Publishable key" que imprime `supabase status`
+npm run db:migrate          # crea las tablas
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+En local, Supabase no pide confirmar el correo: crea una cuenta en `/login` y entras directo.
+Los correos de prueba se ven en http://127.0.0.1:54324 (Mailpit).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Pruebas
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test                    # unitarias (racha, minutos, coach, ajustes)
+npm run build && npm run test:e2e   # punta a punta (escritorio y celular); requiere Supabase local
+```
 
-## Learn More
+Si Playwright no encuentra su navegador, indica uno con `PW_CHROMIUM_PATH=/ruta/a/chromium`.
 
-To learn more about Next.js, take a look at the following resources:
+## Variables de entorno
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Dónde | Para qué |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | cliente y servidor | URL del proyecto Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | cliente y servidor | Publishable/anon key (pública) |
+| `DATABASE_URL` | solo servidor | Conexión de la app (pooler) |
+| `DIRECT_URL` | solo CLI | Migraciones de Prisma |
+| `ANTHROPIC_API_KEY` | **solo servidor** | Claude (desde la etapa 2). Nunca con prefijo `NEXT_PUBLIC_` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Seguridad
 
-## Deploy on Vercel
+- Las tablas tienen **RLS activado sin políticas**: la API REST de Supabase no las expone;
+  solo el servidor accede vía Prisma.
+- La identidad se verifica en el servidor con `supabase.auth.getClaims()`.
+- La clave de Anthropic solo se usa en rutas del servidor.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Supabase en la nube
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Crea un proyecto en supabase.com.
+2. En *Connect*, copia la cadena del **pooler en modo transacción** (puerto 6543) en
+   `DATABASE_URL` añadiendo `?pgbouncer=true`, y la de **modo sesión** (5432) en `DIRECT_URL`.
+3. En *Project Settings → API keys*, copia la publishable key.
+4. `npm run db:deploy` para aplicar las migraciones.
+5. En *Authentication → URL Configuration*, pon tu dominio como Site URL y añade
+   `https://tu-dominio/auth/callback` a Redirect URLs.
+
+## Desplegar en Cloudflare
+
+Se documenta paso a paso en la etapa 10 (Workers con `@opennextjs/cloudflare` y Hyperdrive
+para la conexión a Postgres).
+
+## Limitaciones del navegador
+
+- **Reconocimiento de voz** (`SpeechRecognition`): fiable en Chrome y Edge (escritorio y
+  Android). En Safari/iOS es inestable y Firefox no lo tiene. Alternativa prevista: grabar
+  audio y transcribirlo en el servidor con un proveedor configurable, o escribir la respuesta.
+- **Pronunciación**: el navegador entrega palabras, no fonemas; se marcan las palabras que el
+  reconocedor entendió distinto.

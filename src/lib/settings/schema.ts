@@ -1,0 +1,39 @@
+import { z } from "zod";
+import { SEVERITIES } from "@/lib/coach/persona";
+
+export const LEVELS = ["A2", "B1", "B2"] as const;
+export type Level = (typeof LEVELS)[number];
+
+function isValidTimeZone(tz: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const settingsSchema = z.object({
+  severity: z.enum(SEVERITIES, { message: "Elige una severidad válida (Suave, Firme o Duro)." }),
+  maxAttempts: z.coerce.number().int().min(0, "Mínimo 0.").max(10, "Máximo 10 intentos."),
+  timeZone: z.string().refine(isValidTimeZone, "Zona horaria no válida."),
+  level: z.enum(LEVELS, { message: "Nivel no válido." }),
+  dailyGoalMinutes: z.coerce.number().int().min(30, "Mínimo 30 minutos.").max(720, "Máximo 720 minutos."),
+});
+
+export type Settings = z.infer<typeof settingsSchema>;
+
+export type ParseResult =
+  | { success: true; data: Settings }
+  | { success: false; errors: Partial<Record<keyof Settings, string>> };
+
+export function parseSettings(input: Record<string, unknown>): ParseResult {
+  const r = settingsSchema.safeParse(input);
+  if (r.success) return { success: true, data: r.data };
+  const errors: Partial<Record<keyof Settings, string>> = {};
+  for (const issue of r.error.issues) {
+    const key = issue.path[0] as keyof Settings;
+    errors[key] ??= issue.message;
+  }
+  return { success: false, errors };
+}
