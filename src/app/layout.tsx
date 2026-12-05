@@ -19,7 +19,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${ui.variable} h-full antialiased`}>
+    // Capacitor inyecta --safe-area-inset-* en <html> antes de hidratar; es esperado.
+    <html lang="es" className={`${ui.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full bg-bg font-sans text-[16px] leading-relaxed text-ink">
         <a
           href="#contenido"
