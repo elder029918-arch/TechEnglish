@@ -4,13 +4,14 @@ App para pasar de inglés **A2 a B2 en 6 meses**, enfocada en **soporte técnico
 Interfaz y explicaciones en español; práctica siempre en inglés. Incluye un **coach estricto**
 que te regaña (Suave / Firme / Duro) y te hace repetir hasta que lo hagas bien.
 
-Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · Supabase (Postgres + Auth) · Prisma 7 · Vitest · Playwright.
+Stack: Next.js 16 (App Router) · Capacitor 8 (Android) · TypeScript · Tailwind 4 · Supabase (Postgres + Auth) · Prisma 7 · Vitest · Playwright.
 
 ## Estado
 
 | Etapa | Contenido | Estado |
 |---|---|---|
 | 1 | Base, autenticación, esquema, panel, ajustes del coach | ✅ |
+| 1b | Diseño móvil + app Android (Capacitor) | ✅ |
 | 2 | Conversación hablada | ⏳ |
 | 3–8 | Vocabulario, escucha, escritura, lectura, pronunciación, entrevista | ⏳ |
 | 9 | Examen semanal, plan diario, panel completo | ⏳ |
@@ -39,6 +40,42 @@ npm run build && npm run test:e2e   # punta a punta (escritorio y celular); requ
 ```
 
 Si Playwright no encuentra su navegador, indica uno con `PW_CHROMIUM_PATH=/ruta/a/chromium`.
+
+## App Android (Capacitor)
+
+La app Android es un cascarón nativo que abre la app Next.js desde tu servidor. Así la clave de
+Anthropic y la base de datos nunca salen del servidor, y el micrófono y la voz usan los motores
+nativos de Android (plugins `speech-recognition` y `text-to-speech`).
+
+Requisitos en tu PC: Node 22+, Android Studio (con SDK 36 y un emulador o un celular con
+depuración USB) y el proyecto corriendo (`npm run dev`).
+
+```bash
+npm run cap:sync            # copia la config y los plugins al proyecto Android
+npm run android:open        # abre el proyecto en Android Studio → botón ▶ Run
+```
+
+¿A qué servidor se conecta? Variable `CAP_SERVER_URL` al hacer `cap:sync`:
+
+| Dónde pruebas | Valor |
+|---|---|
+| Emulador de Android Studio (por defecto) | `http://10.0.2.2:3000` |
+| Celular físico en tu wifi | `http://IP-DE-TU-PC:3000` (y `npm run dev -- -H 0.0.0.0`) |
+| Producción | `https://tu-dominio` |
+
+```bash
+CAP_SERVER_URL=http://192.168.1.50:3000 npm run cap:sync
+```
+
+En Windows (PowerShell): `$env:CAP_SERVER_URL="http://192.168.1.50:3000"; npm run cap:sync`.
+
+Si el servidor no responde, la app muestra una pantalla de "sin conexión" con botón de reintentar.
+El ícono y la pantalla de inicio se regeneran con:
+
+```bash
+node scripts/make-app-assets.mjs
+npx capacitor-assets generate --android --iconBackgroundColor '#4f46e5' --iconBackgroundColorDark '#12112a' --splashBackgroundColor '#4f46e5' --splashBackgroundColorDark '#12112a'
+```
 
 ## Variables de entorno
 
@@ -74,8 +111,8 @@ para la conexión a Postgres).
 
 ## Limitaciones del navegador
 
-- **Reconocimiento de voz** (`SpeechRecognition`): fiable en Chrome y Edge (escritorio y
-  Android). En Safari/iOS es inestable y Firefox no lo tiene. Alternativa prevista: grabar
-  audio y transcribirlo en el servidor con un proveedor configurable, o escribir la respuesta.
+- **Reconocimiento de voz**: en la app Android se usa el reconocedor nativo (plugin de
+  Capacitor), porque dentro de la WebView `SpeechRecognition` no existe. En el navegador:
+  fiable en Chrome y Edge; Safari/iOS es inestable y Firefox no lo tiene (ahí se escribe).
 - **Pronunciación**: el navegador entrega palabras, no fonemas; se marcan las palabras que el
   reconocedor entendió distinto.
