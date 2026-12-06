@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import Link from "next/link";
 import { ChevronRight, Flame, Phone } from "lucide-react";
 import { ModuleIcon } from "@/components/ModuleIcon";
@@ -9,7 +11,7 @@ import { formatMinutes } from "@/lib/progress/shift";
 
 const QUICK = ["/conversacion", "/escucha", "/pronunciacion", "/vocabulario"];
 
-export default async function HoyPage() {
+async function HoyContent() {
   const profile = await requireProfile();
   const { summary: s, shift, learnedWords } = await getDashboardData(profile);
   const left = Math.max(0, profile.dailyGoalMinutes - s.todayMinutes);
@@ -102,5 +104,15 @@ export default async function HoyPage() {
         </ul>
       </nav>
     </div>
+  );
+}
+
+// Suspense propio: en la navegación entre pestañas el layout no se vuelve a renderizar,
+// así que su Suspense no cubre esta página.
+export default function HoyPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <HoyContent />
+    </Suspense>
   );
 }

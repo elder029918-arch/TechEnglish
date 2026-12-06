@@ -1,8 +1,10 @@
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { LogOut } from "lucide-react";
 import { requireProfile } from "@/lib/auth/user";
 import { SettingsForm } from "./SettingsForm";
 
-export default async function PerfilPage() {
+async function PerfilContent() {
   const p = await requireProfile();
   return (
     <div className="space-y-5">
@@ -26,5 +28,15 @@ export default async function PerfilPage() {
         initial={{ severity: p.severity, maxAttempts: p.maxAttempts, timeZone: p.timeZone, level: p.level, dailyGoalMinutes: p.dailyGoalMinutes }}
       />
     </div>
+  );
+}
+
+// Suspense propio: en la navegación entre pestañas el layout no se vuelve a renderizar,
+// así que su Suspense no cubre esta página.
+export default function PerfilPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PerfilContent />
+    </Suspense>
   );
 }

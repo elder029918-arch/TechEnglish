@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { Flame, Timer } from "lucide-react";
 import { ProgressRing } from "@/components/ProgressRing";
 import { requireProfile } from "@/lib/auth/user";
@@ -6,7 +8,7 @@ import { ERROR_CATEGORY_LABELS } from "@/lib/errorCategories";
 
 const LEVEL_PERCENT = { A2: 0, B1: 50, B2: 100 } as const;
 
-export default async function ProgresoPage() {
+async function ProgresoContent() {
   const profile = await requireProfile();
   const { summary: s, learnedWords, topErrors } = await getDashboardData(profile);
   const maxDay = Math.max(1, ...s.last7Days.map((d) => d.minutes));
@@ -83,5 +85,15 @@ export default async function ProgresoPage() {
         )}
       </section>
     </div>
+  );
+}
+
+// Suspense propio: en la navegación entre pestañas el layout no se vuelve a renderizar,
+// así que su Suspense no cubre esta página.
+export default function ProgresoPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ProgresoContent />
+    </Suspense>
   );
 }
