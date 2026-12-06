@@ -17,5 +17,7 @@ export default defineConfig({
     command: "npm run start",
     url: "http://localhost:3000/login",
     reuseExistingServer: true,
+    // Coach falso y determinista: las pruebas no gastan la API de Claude.
+    env: { AI_MOCK: "1" },
   },
 });

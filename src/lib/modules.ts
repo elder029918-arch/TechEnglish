@@ -12,7 +12,7 @@ export interface ModuleInfo {
 
 export const MODULES: ModuleInfo[] = [
   { href: "/plan", title: "Plan del día", summary: "Tus bloques de mañana y tarde.", icon: "plan", stage: 9, ready: false },
-  { href: "/conversacion", title: "Llamadas", summary: "Llamadas de soporte simuladas por voz.", icon: "phone", stage: 2, ready: false },
+  { href: "/conversacion", title: "Llamadas", summary: "Llamadas de soporte simuladas por voz.", icon: "phone", stage: 2, ready: true },
   { href: "/vocabulario", title: "Tarjetas", summary: "Vocabulario con repetición espaciada.", icon: "cards", stage: 3, ready: false },
   { href: "/escucha", title: "Escucha", summary: "Dictados y comprensión de audios.", icon: "headphones", stage: 4, ready: false },
   { href: "/escritura", title: "Escritura", summary: "Responde tickets y correos.", icon: "pen", stage: 5, ready: false },

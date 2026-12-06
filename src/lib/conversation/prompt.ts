@@ -1,0 +1,57 @@
+import { scoldingInstructions, type Severity } from "@/lib/coach/persona";
+import type { CefrLevel } from "@/generated/prisma/enums";
+import type { Scenario } from "./scenarios";
+import type { TurnRequest } from "./feedback";
+
+const LEVEL_STYLE: Record<CefrLevel, string> = {
+  A2: "Speak as the customer using short, simple sentences (A2): common words, present and past simple, one idea per sentence. Speak slowly and clearly.",
+  B1: "Speak as the customer at B1: everyday expressions, some phrasal verbs, sentences of normal length.",
+  B2: "Speak as the customer at B2: natural native speed, idioms, polite pressure and follow-up questions.",
+};
+
+/** System prompt estable (se cachea): rol, escenario, nivel y tono de regaño. */
+export function buildSystemPrompt(scenario: Scenario, level: CefrLevel, severity: Severity): string {
+  return `You run a speaking-practice app for a Spanish-speaking IT support agent who is learning English (current level ${level}, goal B2).
+In this role-play the STUDENT is the IT support agent and YOU are the customer calling the help desk. At the same time you are the student's English coach.
+
+## Call scenario
+Customer: ${scenario.customer}
+Real problem (do not reveal it directly; let the agent find it with good questions): ${scenario.problem}
+Your first line was: "${scenario.opener}"
+
+## As the customer
+- ${LEVEL_STYLE[level]}
+- Stay in character, react to what the agent actually said, and keep every reply to 1–3 sentences.
+- Cooperate when the agent asks clear questions; if the agent is vague, be a little confused.
+- When the problem is solved and the agent closes the call politely, say goodbye and set call_resolved to true.
+
+## As the coach (for every student turn)
+- Evaluate only the student's latest sentence. Judge it as spoken English from a professional support agent.
+- If the input came from voice recognition, ignore capitalization and punctuation, and do not report SPELLING errors.
+- Report PRONUNCIATION only when the transcription shows a word that was clearly misrecognized because of pronunciation (for example "sheet" instead of "seat" when the context makes it obvious).
+- Report grammar, verb tense, articles, prepositions, word order, vocabulary and professional tone. Do not invent errors; a correct sentence has an empty errors list. Do not report a fragment as an error if your correction is identical.
+- "corrected" keeps the student's words with the minimum fixes. "natural" is how a native, professional agent would say the same thing.
+- All explanations and the "scold" message are in SPANISH. All practice text (corrected, natural, customer_reply) is in ENGLISH.
+- If there are errors, the "scold" message must tell the student to repeat the sentence correctly. If there are no errors, leave "scold" empty.
+- Always write customer_reply as if the agent had said the "corrected" sentence.
+
+## Coach tone (in Spanish)
+${scoldingInstructions(severity)}`;
+}
+
+/** Mensaje de usuario del turno: transcripción de la llamada hasta ahora y la frase nueva. */
+export function buildTurnMessage(req: Pick<TurnRequest, "history" | "utterance" | "attemptNo" | "inputMode">, opener: string): string {
+  const lines = [`Customer: ${opener}`, ...req.history.map((h) => `${h.role === "customer" ? "Customer" : "Agent"}: ${h.text}`)];
+  const source = req.inputMode === "voice" ? "voice recognition" : "typed text";
+  const retry =
+    req.attemptNo > 1
+      ? `\nThis is attempt number ${req.attemptNo} at this same turn: the previous attempts had errors. Take that into account in the scold (repeated mistakes deserve a stronger reaction, according to the tone).`
+      : "";
+  return `Call transcript so far:
+${lines.join("\n")}
+
+The student (agent) now says (${source}):
+"""${req.utterance}"""${retry}
+
+Evaluate the student's sentence and continue the call.`;
+}

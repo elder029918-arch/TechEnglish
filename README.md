@@ -12,7 +12,7 @@ Stack: Next.js 16 (App Router) · Capacitor 8 (Android) · TypeScript · Tailwin
 |---|---|---|
 | 1 | Base, autenticación, esquema, panel, ajustes del coach | ✅ |
 | 1b | Diseño móvil + app Android (Capacitor) | ✅ |
-| 2 | Conversación hablada | ⏳ |
+| 2 | Conversación hablada (llamadas de soporte con regaño) | ✅ |
 | 3–8 | Vocabulario, escucha, escritura, lectura, pronunciación, entrevista | ⏳ |
 | 9 | Examen semanal, plan diario, panel completo | ⏳ |
 | 10 | Despliegue en Cloudflare | ⏳ |
@@ -86,6 +86,8 @@ npx capacitor-assets generate --android --iconBackgroundColor '#4f46e5' --iconBa
 | `DATABASE_URL` | solo servidor | Conexión de la app (pooler) |
 | `DIRECT_URL` | solo CLI | Migraciones de Prisma |
 | `ANTHROPIC_API_KEY` | **solo servidor** | Claude (desde la etapa 2). Nunca con prefijo `NEXT_PUBLIC_` |
+| `ANTHROPIC_MODEL` | solo servidor | Opcional. Modelo de Claude; por defecto `claude-opus-5-5` |
+| `AI_MOCK` | solo servidor | `1` = coach falso para pruebas e2e (no llama a la API). Nunca en producción |
 
 ## Seguridad
 
@@ -104,10 +106,21 @@ npx capacitor-assets generate --android --iconBackgroundColor '#4f46e5' --iconBa
 5. En *Authentication → URL Configuration*, pon tu dominio como Site URL y añade
    `https://tu-dominio/auth/callback` a Redirect URLs.
 
-## Desplegar en Cloudflare
+## Desplegar en Netlify
 
-Se documenta paso a paso en la etapa 10 (Workers con `@opennextjs/cloudflare` y Hyperdrive
-para la conexión a Postgres).
+Ver [docs/despliegue.md](docs/despliegue.md). Se hace al terminar el proyecto (etapa 10).
+
+## Cómo funcionan las llamadas (etapa 2)
+
+1. Eliges un escenario (contraseña bloqueada, impresora, VPN…). Tú eres el agente; Claude es el cliente.
+2. Hablas (micrófono) o escribes. El texto va a `POST /api/conversation/turn`, que llama a Claude
+   **desde el servidor** con salida estructurada: versión corregida, errores explicados en español,
+   versión más natural, regaño según tu severidad y la siguiente frase del cliente.
+3. La app (no el modelo) decide si el turno pasa: en Firme/Duro con cero errores; en Suave se
+   tolera un error de tono o fluidez. Si no pasa, repites la misma frase. Con «Intentos antes de
+   ver la respuesta» = N, tras N intentos aparece «Seguir con la versión corregida» (0 = nunca).
+4. Cada intento se guarda en `Attempt`, cada error en `ErrorLog` (alimenta «errores recurrentes»)
+   y al colgar se suman los minutos en `StudySession`.
 
 ## Limitaciones del navegador
 
