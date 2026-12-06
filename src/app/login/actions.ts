@@ -1,4 +1,5 @@
 "use server";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -29,7 +30,11 @@ export async function authenticate(_prev: AuthState, formData: FormData): Promis
   const supabase = await createClient();
   const { data, error } =
     mode === "signup"
-      ? await supabase.auth.signUp(parsed.data)
+      ? await supabase.auth.signUp({
+          ...parsed.data,
+          // El enlace del correo de confirmación vuelve a esta misma app (local, Netlify o Android).
+          options: { emailRedirectTo: `${await requestOrigin()}/auth/callback` },
+        })
       : await supabase.auth.signInWithPassword(parsed.data);
 
   if (error) return { error: AUTH_ERRORS[error.code ?? ""] ?? `No se pudo continuar: ${error.message}` };
@@ -37,4 +42,13 @@ export async function authenticate(_prev: AuthState, formData: FormData): Promis
     return { message: "Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión." };
   }
   redirect(safeNext(formData.get("next")));
+}
+
+async function requestOrigin(): Promise<string> {
+  const h = await headers();
+  const origin = h.get("origin");
+  if (origin) return origin;
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
 }
