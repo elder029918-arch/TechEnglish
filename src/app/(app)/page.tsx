@@ -1,12 +1,14 @@
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import Link from "next/link";
-import { ChevronRight, Flame, Phone } from "lucide-react";
+import { CheckCircle2, ChevronRight, Flame } from "lucide-react";
 import { ModuleIcon } from "@/components/ModuleIcon";
 import { ProgressRing } from "@/components/ProgressRing";
 import { requireProfile } from "@/lib/auth/user";
 import { getDashboardData } from "@/lib/dashboard";
 import { moduleByHref } from "@/lib/modules";
+import { MODULE_HREF, MODULE_TITLE } from "@/lib/plan/plan";
+import { getTodayPlan } from "@/lib/plan/today";
 import { formatMinutes } from "@/lib/progress/shift";
 import { goalFor, LEVEL_INFO } from "@/lib/levels";
 import { redirect } from "next/navigation";
@@ -17,7 +19,7 @@ async function HoyContent() {
   const profile = await requireProfile();
   // Primero se mide el nivel real; el plan arranca desde ahí.
   if (!profile.placedAt) redirect("/evaluacion");
-  const { summary: s, shift, learnedWords } = await getDashboardData(profile);
+  const [{ summary: s, shift, learnedWords }, { next }] = await Promise.all([getDashboardData(profile), getTodayPlan(profile)]);
   const left = Math.max(0, profile.dailyGoalMinutes - s.todayMinutes);
 
   return (
@@ -76,17 +78,28 @@ async function HoyContent() {
 
       <section aria-labelledby="siguiente-titulo" className="space-y-3">
         <h2 id="siguiente-titulo" className="font-bold">Siguiente en tu plan</h2>
-        <Link href="/conversacion" className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-soft transition-transform active:scale-[0.98]">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
-            <Phone className="size-5" aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-bold">Llamada: “La impresora no imprime”</span>
-            <span className="block text-sm text-ink-2">Conversación · 15 min · disponible en la etapa 2</span>
-          </span>
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-white">
-            <ChevronRight className="size-5" aria-hidden="true" />
-          </span>
+        {next ? (
+          <Link href={MODULE_HREF[next.module]} className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-soft transition-transform active:scale-[0.98]">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
+              <ModuleIcon name={moduleByHref(MODULE_HREF[next.module])?.icon ?? "plan"} className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-bold">{MODULE_TITLE[next.module]}</span>
+              <span className="block text-sm text-ink-2">
+                Turno de {next.shift} · {next.minutes - next.done} min pendientes{next.reason ? ` · ${next.reason}` : ""}
+              </span>
+            </span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-white">
+              <ChevronRight className="size-5" aria-hidden="true" />
+            </span>
+          </Link>
+        ) : (
+          <p className="flex items-center gap-2 rounded-3xl bg-ok-soft p-4 font-bold text-ok-ink">
+            <CheckCircle2 className="size-5" aria-hidden="true" /> ¡Terminaste el plan de hoy!
+          </p>
+        )}
+        <Link href="/plan" className="block text-center text-sm font-semibold text-brand">
+          Ver el plan completo
         </Link>
       </section>
 

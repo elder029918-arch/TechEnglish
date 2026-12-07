@@ -16,8 +16,11 @@ Stack: Next.js 16 (App Router) · Capacitor 8 (Android) · TypeScript · Tailwin
 | 2b | Evaluación inicial de nivel (A1–C1) | ✅ |
 | 3 | Tarjetas de vocabulario con SM-2 | ✅ |
 | 4 | Escucha: dictado y «completa la frase» (0.7×/1×/1.2×, repetir, subtítulos, regaño con voz) | ✅ |
-| 5–8 | Escritura, lectura, pronunciación, entrevista | ⏳ |
-| 9 | Examen semanal, plan diario, panel completo | ⏳ |
+| 5 | Escritura: tickets y correos corregidos por la IA, reescribir hasta aceptar | ✅ |
+| 6 | Lectura con glosario tocable (guardar en tarjetas) y comprensión | ✅ |
+| 7 | Pronunciación con reconocimiento de voz y consejos para hispanohablantes | ✅ |
+| 8 | Simulacro de entrevista por voz o texto | ✅ |
+| 9 | Examen semanal (30 min, ajusta nivel y plan), plan diario mañana/tarde, panel completo | ✅ |
 | 10 | Despliegue en Netlify + Supabase | ✅ en línea: https://techenglissh.netlify.app |
 
 ## Correr en local
@@ -88,7 +91,10 @@ npx capacitor-assets generate --android --iconBackgroundColor '#4f46e5' --iconBa
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | cliente y servidor | Publishable/anon key (pública) |
 | `DATABASE_URL` | solo servidor | Conexión de la app (pooler) |
 | `DIRECT_URL` | solo CLI | Migraciones de Prisma |
-| `ANTHROPIC_API_KEY` | **solo servidor** | Claude (desde la etapa 2). Nunca con prefijo `NEXT_PUBLIC_` |
+| `GEMINI_API_KEY` | **solo servidor** | IA gratuita (Google AI Studio). Si existe, se usa Gemini. Nunca con prefijo `NEXT_PUBLIC_` |
+| `GEMINI_MODEL` | solo servidor | Opcional. Por defecto `gemini-flash-latest` |
+| `AI_PROVIDER` | solo servidor | Opcional: `gemini` o `anthropic` para forzar el proveedor |
+| `ANTHROPIC_API_KEY` | **solo servidor** | Claude (de pago, opcional). Nunca con prefijo `NEXT_PUBLIC_` |
 | `ANTHROPIC_MODEL` | solo servidor | Opcional. Modelo de Claude; por defecto `claude-opus-5-5` |
 | `AI_MOCK` | solo servidor | `1` = coach falso para pruebas e2e (no llama a la API). Nunca en producción |
 

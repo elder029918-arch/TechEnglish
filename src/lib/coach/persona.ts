@@ -129,3 +129,17 @@ export function pronunciationScold(severity: Severity, attempt: number, missed: 
       return `¡Mal! No se entiende: ${words}. Repítelo bien.`;
   }
 }
+
+/** Veredicto hablado del examen semanal. */
+export function examVerdict(severity: Severity, decision: "up" | "down" | "same", newLevel: string, weakLabels: string[]): string {
+  const weak = weakLabels.join(" y ");
+  if (decision === "up") return `¡Subiste a ${newLevel}! Lo ganaste con trabajo. Ahora el plan se pone más exigente.`;
+  if (decision === "down") {
+    return severity === "DURO"
+      ? `Bajaste a ${newLevel}. Esto no puede repetirse. Esta semana: más ${weak}, todos los días, sin excusas.`
+      : `Bajas a ${newLevel} para afianzar la base. Esta semana tu plan refuerza ${weak}.`;
+  }
+  return severity === "DURO"
+    ? `Sigues en ${newLevel}. No es suficiente. Tus puntos débiles son ${weak}: tu plan les dará más tiempo. ¡A trabajar!`
+    : `Sigues en ${newLevel}. Tu plan dará más tiempo a ${weak}.`;
+}

@@ -44,7 +44,7 @@ const PLAN: QuestionKind[] = ["Presentación", "Experiencia", "Técnica", "Exper
 
 /**
  * Preguntas de la sesión: una de cada tipo en orden de entrevista real, adecuadas al nivel
- * (hasta un nivel por encima), priorizando las que aún no ha respondido bien.
+ * (hasta un nivel por encima), priorizando las que aún no ha respondido bien y las más cercanas a su nivel.
  */
 export function pickInterview(level: Level, answered: Set<string>, bank: InterviewQuestion[] = QUESTIONS): InterviewQuestion[] {
   const max = levelIndex(level) + 1;
@@ -54,7 +54,12 @@ export function pickInterview(level: Level, answered: Set<string>, bank: Intervi
   for (const kind of PLAN) {
     const candidates = pool
       .filter((q) => q.kind === kind && !used.has(q.id))
-      .sort((a, b) => Number(answered.has(a.id)) - Number(answered.has(b.id)) || levelIndex(b.minLevel) - levelIndex(a.minLevel));
+      .sort(
+        (a, b) =>
+          Number(answered.has(a.id)) - Number(answered.has(b.id)) ||
+          // Las más cercanas a su nivel primero.
+          Math.abs(levelIndex(a.minLevel) - (max - 1)) - Math.abs(levelIndex(b.minLevel) - (max - 1)),
+      );
     const q = candidates[0];
     if (!q) continue;
     used.add(q.id);

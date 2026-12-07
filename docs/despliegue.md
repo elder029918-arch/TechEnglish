@@ -21,8 +21,8 @@ Pendiente al desplegar en Netlify:
 ## Netlify
 
 `netlify.toml` ya trae la configuración de build y las variables públicas de Supabase.
-En el panel de Netlify solo van los secretos: `DATABASE_URL` y `ANTHROPIC_API_KEY`
-(opcional `ANTHROPIC_MODEL`). `DIRECT_URL` no hace falta en Netlify: las migraciones
+En el panel de Netlify solo van los secretos: `DATABASE_URL` y `GEMINI_API_KEY` (gratis, de
+https://aistudio.google.com/apikey). Opcional: `ANTHROPIC_API_KEY` si prefieres Claude (de pago). `DIRECT_URL` no hace falta en Netlify: las migraciones
 ya están aplicadas en la nube. Cada push a `main` se publica solo.
 Sitio en producción: https://techenglissh.netlify.app (diagnóstico: `/api/salud`).
 App Android: apunta a esa URL por defecto; basta `npm run cap:sync`.
