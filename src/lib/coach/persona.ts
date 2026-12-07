@@ -85,3 +85,18 @@ export function vocabScold(severity: Severity, attempt: number, meaningEs: strin
       return "¡Mal! Esa no es. Otra vez.";
   }
 }
+
+/** Regaño de escucha: cuando el dictado o los huecos no coinciden con lo que se oyó. */
+export function listeningScold(severity: Severity, attempt: number, wrongCount: number): string {
+  const p = wrongCount === 1 ? "1 palabra mal" : `${wrongCount} palabras mal`;
+  switch (severity) {
+    case "SUAVE":
+      return `Casi. Tienes ${p}. Escucha otra vez con calma.`;
+    case "FIRME":
+      return attempt > 1 ? `Otra vez ${p}. Escucha cada palabra, no adivines.` : `Tienes ${p}. Escúchalo de nuevo y corrígelo.`;
+    case "DURO":
+      if (attempt >= 3) return `¡Intento ${attempt} y todavía ${p}! Un cliente no te va a repetir tanto. ¡Escucha bien y escríbelo ya!`;
+      if (attempt === 2) return `¡No! Sigues con ${p}. ¡Abre bien los oídos!`;
+      return `¡Mal! ${p}. Así no entiendes a un cliente. Otra vez.`;
+  }
+}

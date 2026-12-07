@@ -15,7 +15,8 @@ Stack: Next.js 16 (App Router) · Capacitor 8 (Android) · TypeScript · Tailwin
 | 2 | Conversación hablada (llamadas de soporte con regaño y voz del coach) | ✅ |
 | 2b | Evaluación inicial de nivel (A1–C1) | ✅ |
 | 3 | Tarjetas de vocabulario con SM-2 | ✅ |
-| 4–8 | Escucha, escritura, lectura, pronunciación, entrevista | ⏳ |
+| 4 | Escucha: dictado y «completa la frase» (0.7×/1×/1.2×, repetir, subtítulos, regaño con voz) | ✅ |
+| 5–8 | Escritura, lectura, pronunciación, entrevista | ⏳ |
 | 9 | Examen semanal, plan diario, panel completo | ⏳ |
 | 10 | Despliegue en Netlify + Supabase | ✅ en línea: https://techenglissh.netlify.app |
 
