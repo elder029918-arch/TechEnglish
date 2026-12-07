@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { publicEnv } from "@/lib/env";
 
 /** Rutas accesibles sin sesión. */
-export const PUBLIC_PATHS = ["/login", "/auth"];
+export const PUBLIC_PATHS = ["/login", "/auth", "/api/salud"];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -28,7 +28,7 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
-  if (!user && request.nextUrl.pathname.startsWith("/api/")) {
+  if (!user && request.nextUrl.pathname.startsWith("/api/") && !isPublicPath(request.nextUrl.pathname)) {
     return NextResponse.json({ error: "Tu sesión expiró. Vuelve a iniciar sesión." }, { status: 401 });
   }
   if (!user && !isPublicPath(request.nextUrl.pathname)) {
