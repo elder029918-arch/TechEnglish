@@ -71,3 +71,17 @@ export function fallbackScold(severity: Severity, errorCount: number, attempt = 
 export function praise(attempts: number): string {
   return attempts <= 1 ? "¡Correcto a la primera! Así se hace." : `¡Por fin! Correcto en ${attempts} intentos. Sigue así.`;
 }
+
+/** Regaño de tarjetas: cuando escribe/dice mal la palabra. Sube de tono con cada intento. */
+export function vocabScold(severity: Severity, attempt: number, meaningEs: string): string {
+  switch (severity) {
+    case "SUAVE":
+      return attempt > 1 ? `Todavía no. Piensa en cómo se dice «${meaningEs}» en inglés.` : "Casi. Inténtalo otra vez.";
+    case "FIRME":
+      return attempt > 1 ? `Otra vez mal. «${meaningEs}». Concéntrate y escríbela bien.` : "No es esa. Inténtalo de nuevo.";
+    case "DURO":
+      if (attempt >= 3) return `¡Intento ${attempt}! Esta palabra la usas todos los días en soporte. «${meaningEs}». ¡Escríbela bien ya!`;
+      if (attempt === 2) return `¡No! Otra vez mal. «${meaningEs}». ¡Piensa!`;
+      return "¡Mal! Esa no es. Otra vez.";
+  }
+}

@@ -117,6 +117,17 @@ vocabulario (A1–C1), 6 de escucha y una respuesta escrita que Claude califica 
 El nivel final pondera 2/3 la parte objetiva y 1/3 la escritura (`src/lib/placement/scoring.ts`).
 Se puede repetir desde Perfil. La meta es B2, o C1 si ya estás en B2.
 
+## Tarjetas de vocabulario (etapa 3)
+
+- Mazo de 75 palabras de soporte de TI (15 por nivel, A1–C1) en `src/lib/vocab/deck.ts`; se
+  introducen 15 nuevas por día empezando por tu nivel. También puedes añadir palabras propias.
+- Modo activo: ves el significado en español y el ejemplo con un hueco, y escribes o dices la
+  palabra. Si fallas, el coach te regaña (también en voz) y la escribes hasta acertar.
+- SM-2 (`src/lib/vocab/sm2.ts`): al primer intento eliges Difícil/Bien/Fácil (calidad 3/4/5) y
+  ves cuándo vuelve; si fallaste antes, la calidad es 2 y la tarjeta vuelve a empezar.
+- El servidor recalcula SM-2 con el estado guardado. Los fallos van a «errores recurrentes»
+  y el tiempo activo cuenta para la meta diaria (`/api/study`).
+
 ## Cómo funcionan las llamadas (etapa 2)
 
 1. Eliges un escenario (contraseña bloqueada, impresora, VPN…). Tú eres el agente; Claude es el cliente.

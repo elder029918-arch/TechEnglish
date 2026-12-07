@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   SEVERITIES,
+  vocabScold,
   fallbackScold,
   isSeverity,
   praise,
@@ -72,5 +73,14 @@ describe("praise / isSeverity", () => {
   it("valida severidades", () => {
     expect(isSeverity("DURO")).toBe(true);
     expect(isSeverity("brutal")).toBe(false);
+  });
+});
+
+describe("vocabScold", () => {
+  it("sube de tono en modo Duro y menciona el significado desde el 2.º intento", () => {
+    expect(vocabScold("DURO", 1, "cortafuegos")).toBe("¡Mal! Esa no es. Otra vez.");
+    expect(vocabScold("DURO", 2, "cortafuegos")).toContain("«cortafuegos»");
+    expect(vocabScold("DURO", 4, "cortafuegos")).toContain("¡Intento 4!");
+    expect(vocabScold("SUAVE", 1, "x")).toBe("Casi. Inténtalo otra vez.");
   });
 });

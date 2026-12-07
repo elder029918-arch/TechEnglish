@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signUp, startPlan, takePlacement } from "./helpers";
 
-const password = "clave-segura-123";
 
 test("ruta protegida sin sesión redirige a /login con next", async ({ page }) => {
   await page.goto("/vocabulario");

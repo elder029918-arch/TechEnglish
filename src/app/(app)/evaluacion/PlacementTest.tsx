@@ -307,7 +307,9 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
         type="button"
         onClick={() => {
           void stopSpeaking();
-          // Carga completa: el router podría reutilizar la redirección a /evaluacion que tenía en caché.
+          // Carga completa a propósito: el router del cliente puede reutilizar la redirección
+          // a /evaluacion que tenía en caché y dejarte en esta misma pantalla.
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.assign("/");
         }}
         className="w-full rounded-2xl bg-brand px-4 py-3.5 text-lg font-bold text-white shadow-brand active:scale-[0.98]"
