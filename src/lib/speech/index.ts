@@ -118,22 +118,52 @@ function listenNative(onPartial?: (text: string) => void): Listening {
   return { result, stop: () => stopFn() };
 }
 
-/** Lee un texto en inglés. `rate` 0.7–1.2. Devuelve cuando termina (o enseguida si no hay voz). */
-export async function speak(text: string, rate = 1): Promise<void> {
+export type SpeechLang = "en" | "es";
+/** Inglés de EE. UU. para la práctica; español latino para el coach. */
+const TTS_LANG: Record<SpeechLang, string> = { en: "en-US", es: "es-US" };
+const ES_PREFERENCE = ["es-US", "es-MX", "es-419", "es-CO", "es-ES"];
+
+function pickVoice(lang: SpeechLang): SpeechSynthesisVoice | undefined {
+  const voices = window.speechSynthesis.getVoices();
+  if (lang === "en") return voices.find((v) => v.lang === "en-US") ?? voices.find((v) => v.lang.startsWith("en"));
+  for (const code of ES_PREFERENCE) {
+    const v = voices.find((x) => x.lang.replace("_", "-") === code);
+    if (v) return v;
+  }
+  return voices.find((v) => v.lang.startsWith("es"));
+}
+
+/** Quita emojis y símbolos que la voz leería mal. */
+export function cleanForSpeech(text: string): string {
+  return text
+    .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "")
+    .replace(/[*_#`«»"]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+let generation = 0;
+
+/** Lee un texto. `rate` 0.7–1.2. Devuelve cuando termina (o enseguida si no hay voz). */
+export async function speak(text: string, rate = 1, lang: SpeechLang = "en"): Promise<void> {
+  await stopSpeaking();
+  await speakOne(text, rate, lang);
+}
+
+async function speakOne(raw: string, rate: number, lang: SpeechLang): Promise<void> {
+  const text = cleanForSpeech(raw);
   if (!text) return;
   if (isNativeApp()) {
     const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
-    await TextToSpeech.stop().catch(() => {});
-    await TextToSpeech.speak({ text, lang: LANG, rate, pitch: 1, volume: 1 }).catch(() => {});
+    await TextToSpeech.speak({ text, lang: TTS_LANG[lang], rate, pitch: 1, volume: 1 }).catch(() => {});
     return;
   }
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   const synth = window.speechSynthesis;
-  synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = LANG;
+  u.lang = TTS_LANG[lang];
   u.rate = rate;
-  const voice = synth.getVoices().find((v) => v.lang === LANG) ?? synth.getVoices().find((v) => v.lang.startsWith("en"));
+  const voice = pickVoice(lang);
   if (voice) u.voice = voice;
   await new Promise<void>((resolve) => {
     u.onend = () => resolve();
@@ -142,7 +172,24 @@ export async function speak(text: string, rate = 1): Promise<void> {
   });
 }
 
+export interface SpeechPart {
+  text: string;
+  lang: SpeechLang;
+  rate?: number;
+}
+
+/** Lee varias partes seguidas (p. ej. regaño en español y luego la frase en inglés). Se corta con `stopSpeaking`. */
+export async function speakSequence(parts: SpeechPart[]): Promise<void> {
+  await stopSpeaking();
+  const mine = ++generation;
+  for (const p of parts) {
+    if (mine !== generation) return;
+    await speakOne(p.text, p.rate ?? 1, p.lang);
+  }
+}
+
 export async function stopSpeaking(): Promise<void> {
+  generation++;
   if (isNativeApp()) {
     const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
     await TextToSpeech.stop().catch(() => {});

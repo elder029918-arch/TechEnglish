@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ChevronLeft, Keyboard, Lightbulb, Mic, PhoneOff, Send, Square, Volume2 } from "lucide-react";
+import { ChevronLeft, Keyboard, Lightbulb, Megaphone, MegaphoneOff, Mic, PhoneOff, Send, Square, Volume2 } from "lucide-react";
 import type { Severity } from "@/lib/coach/persona";
 import type { NextStep, TurnFeedback } from "@/lib/conversation/feedback";
-import { canRecognize, listen, speak, SpeechError, stopSpeaking, type Listening } from "@/lib/speech";
+import { canRecognize, listen, speak, speakSequence, SpeechError, stopSpeaking, type Listening, type SpeechPart } from "@/lib/speech";
+import { useStoredFlag } from "@/lib/hooks/useStoredFlag";
 import { FeedbackCard } from "./FeedbackCard";
 
 type Line = { role: "customer" | "agent"; text: string };
@@ -40,6 +41,8 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
   const [stats, setStats] = useState({ turns: 0, errors: 0, minutes: 0 });
   // Soporte de voz: solo se sabe en el cliente (en el servidor se asume que sí).
   const voiceOk = useSyncExternalStore(noopSubscribe, canRecognize, () => true);
+  // Voz del coach: lee el regaño en español (se puede silenciar; se recuerda en este dispositivo).
+  const [coachVoice, setCoachVoice] = useStoredFlag("coach-voice", true);
   const startedAt = useRef(0);
   const listening = useRef<Listening | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -58,10 +61,10 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
 
   const customerLine = [...lines].reverse().find((l) => l.role === "customer")?.text ?? scenario.opener;
 
-  async function finish() {
+  async function finish(stopVoice = true) {
     if (phase === "done") return;
     listening.current?.stop();
-    void stopSpeaking();
+    if (stopVoice) void stopSpeaking();
     setPhase("done");
     try {
       const res = await fetch("/api/conversation/finish", {
@@ -76,11 +79,23 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
     }
   }
 
-  function advance(agentText: string, customerReply: string, resolved: boolean) {
+  function advance(agentText: string, customerReply: string, resolved: boolean, coachText?: string) {
     setLines((ls) => [...ls, { role: "agent", text: agentText }, { role: "customer", text: customerReply }]);
     setAttemptNo(1);
-    void speak(customerReply, ttsRate);
-    if (resolved) void finish();
+    const parts: SpeechPart[] = [];
+    if (coachVoice && coachText) parts.push({ text: coachText, lang: "es" });
+    parts.push({ text: customerReply, lang: "en", rate: ttsRate });
+    void speakSequence(parts);
+    // Al terminar la llamada se deja que la despedida se escuche completa.
+    if (resolved) void finish(false);
+  }
+
+  /** Regaño en voz alta y la frase corregida en inglés para que la repita. */
+  function sayScold(fb: TurnFeedback) {
+    const parts: SpeechPart[] = [];
+    if (coachVoice) parts.push({ text: fb.scold, lang: "es" }, { text: "Dilo así:", lang: "es" });
+    parts.push({ text: fb.corrected, lang: "en", rate: Math.max(0.7, ttsRate * 0.9) });
+    void speakSequence(parts);
   }
 
   async function submit(utterance: string, inputMode: "voice" | "text") {
@@ -109,8 +124,11 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
       setStats((s) => ({ ...s, turns: s.turns + 1, errors: s.errors + feedback.errors.length }));
       setTyped("");
       setPhase("idle");
-      if (step.kind === "advance") advance(text, feedback.customer_reply, step.resolved);
-      else setAttemptNo(step.attemptNo);
+      if (step.kind === "advance") advance(text, feedback.customer_reply, step.resolved, feedback.scold);
+      else {
+        setAttemptNo(step.attemptNo);
+        sayScold(feedback);
+      }
     } catch {
       setError("Sin conexión. Revisa tu internet e inténtalo otra vez.");
       setPhase("idle");
@@ -161,10 +179,23 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
           <h1 className="truncate text-[20px] font-extrabold tracking-tight">{scenario.title}</h1>
           <p className="text-xs text-ink-2">Llamada {scenario.level} · tú eres el agente</p>
         </div>
+        <button
+          type="button"
+          onClick={() => {
+            if (coachVoice) void stopSpeaking();
+            setCoachVoice(!coachVoice);
+          }}
+          aria-pressed={coachVoice}
+          aria-label={coachVoice ? "Silenciar la voz del coach" : "Activar la voz del coach"}
+          title={coachVoice ? "Voz del coach activada" : "Voz del coach silenciada"}
+          className={`grid size-10 place-items-center rounded-2xl shadow-soft ${coachVoice ? "bg-brand-soft text-brand" : "bg-card text-ink-2"}`}
+        >
+          {coachVoice ? <Megaphone className="size-5" aria-hidden="true" /> : <MegaphoneOff className="size-5" aria-hidden="true" />}
+        </button>
         {phase !== "done" && (
           <button
             type="button"
-            onClick={finish}
+            onClick={() => void finish()}
             className="flex items-center gap-1.5 rounded-2xl bg-bad px-3 py-2 text-sm font-bold text-white shadow-soft"
           >
             <PhoneOff className="size-4" aria-hidden="true" /> Colgar
