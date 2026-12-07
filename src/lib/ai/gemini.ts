@@ -73,7 +73,8 @@ const switchable = (e: unknown) => e instanceof ApiError && (e.status === 404 ||
  * Genera con el modelo actual. Si está saturado reintenta una vez; si sigue fallando
  * (o no existe, o se acabó su cupo) prueba con los siguientes modelos Flash disponibles.
  */
-export async function geminiStructured<S extends z.ZodType>(opts: StructuredRequest<S>): Promise<z.infer<S>> {
+/** `fast`: hay otras IA de respaldo, así que se insiste menos con Gemini (menos espera). */
+export async function geminiStructured<S extends z.ZodType>(opts: StructuredRequest<S>, { fast = false } = {}): Promise<z.infer<S>> {
   const first = currentGeminiModel();
   let lastError: unknown;
   try {
@@ -82,7 +83,7 @@ export async function geminiStructured<S extends z.ZodType>(opts: StructuredRequ
     if (!switchable(error)) throw error;
     lastError = error;
     console.warn(`Gemini ${first}:`, (error as ApiError).status, (error as Error).message?.slice(0, 200));
-    if ((error as ApiError).status >= 500) {
+    if ((error as ApiError).status >= 500 && !fast) {
       await sleep(700);
       try {
         return await generateWith(first, opts);
@@ -92,8 +93,11 @@ export async function geminiStructured<S extends z.ZodType>(opts: StructuredRequ
       }
     }
   }
-  const others = (await discoverModels().catch(() => [] as string[])).filter((m) => m !== first).slice(0, 2);
+  // Se prueban los demás modelos Flash (los saturados fallan rápido), con un tope de tiempo.
+  const deadline = Date.now() + (fast ? 6_000 : 20_000);
+  const others = (await discoverModels().catch(() => [] as string[])).filter((m) => m !== first).slice(0, fast ? 2 : 6);
   for (const model of others) {
+    if (Date.now() > deadline) break;
     try {
       const result = await generateWith(model, opts);
       workingModel = model;
@@ -106,6 +110,19 @@ export async function geminiStructured<S extends z.ZodType>(opts: StructuredRequ
     }
   }
   throw lastError;
+}
+
+/** Diagnóstico: prueba un modelo concreto con una petición mínima. */
+export async function probeModel(model: string): Promise<string> {
+  const t = Date.now();
+  try {
+    await generateWith(model, { system: "Reply with ok=true.", user: "ok?", schema: z.object({ ok: z.boolean() }), maxTokens: 200 });
+    return `ok (${Date.now() - t} ms)`;
+  } catch (e) {
+    const err = e as { status?: number; message?: string };
+    const msg = (err.message ?? "").match(/"message":\s*"([^"]{0,140})/)?.[1] ?? (err.message ?? "").slice(0, 140);
+    return `error ${err.status ?? "?"}: ${msg}`;
+  }
 }
 
 async function generateWith<S extends z.ZodType>(model: string, opts: StructuredRequest<S>): Promise<z.infer<S>> {

@@ -39,3 +39,33 @@ describe("chooseFlashModel", () => {
     expect(chooseFlashModel(["models/gemini-3-pro"])).toBeUndefined();
   });
 });
+
+describe("cadena de IA gratuitas", async () => {
+  const { providerChain, runChain, AllProvidersFailedError, aiErrorMessage } = await import("./index");
+  const { extractJson, CompatHttpError } = await import("./openaiCompat");
+  it("Gemini → Groq → Cloudflare; Claude solo si se pide o no hay gratuitas", () => {
+    const all = { GEMINI_API_KEY: "a", GROQ_API_KEY: "b", CLOUDFLARE_ACCOUNT_ID: "c", CLOUDFLARE_API_TOKEN: "d", ANTHROPIC_API_KEY: "e" };
+    expect(providerChain(all)).toEqual(["gemini", "groq", "cloudflare"]);
+    expect(providerChain({ ...all, AI_PROVIDER: "groq" })).toEqual(["groq", "gemini", "cloudflare"]);
+    expect(providerChain({ GROQ_API_KEY: "b", CLOUDFLARE_ACCOUNT_ID: "c" })).toEqual(["groq"]);
+    expect(providerChain({ ANTHROPIC_API_KEY: "e" })).toEqual(["anthropic"]);
+  });
+  it("si una falla pasa a la siguiente; si todas fallan por cupo, lo dice", async () => {
+    const seen: string[] = [];
+    const r = await runChain(["gemini", "groq"], async (p) => {
+      seen.push(p);
+      if (p === "gemini") throw new Error("503");
+      return "ok";
+    });
+    expect(r).toBe("ok");
+    expect(seen).toEqual(["gemini", "groq"]);
+    const err = await runChain(["groq", "cloudflare"], async (p) => {
+      throw new CompatHttpError(p as "groq", 429, "rate");
+    }).catch((e) => e);
+    expect(err).toBeInstanceOf(AllProvidersFailedError);
+    expect(aiErrorMessage(err)).toContain("todas las IA");
+  });
+  it("extrae el JSON aunque venga con ```json o texto", () => {
+    expect(extractJson('Sure!\n```json\n{"ok": true}\n```')).toEqual({ ok: true });
+  });
+});

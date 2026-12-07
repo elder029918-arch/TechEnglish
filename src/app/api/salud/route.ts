@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { aiProvider } from "@/lib/ai";
+import { aiErrorMessage, generateStructured, providerChain } from "@/lib/ai";
+import { cloudflareProvider, groqProvider, probeCompat } from "@/lib/ai/openaiCompat";
 import { connection } from "next/server";
 import { z } from "zod";
-import { currentGeminiModel, discoverModels, GEMINI_MODEL, geminiStructured } from "@/lib/ai/gemini";
+import { currentGeminiModel, discoverModels, GEMINI_MODEL, probeModel } from "@/lib/ai/gemini";
 import { prisma } from "@/lib/db";
 
 /** Diagnóstico público del despliegue. Nunca devuelve valores secretos, solo si existen y si responden. */
@@ -27,16 +28,26 @@ export async function GET(request: Request) {
   let geminiDisponibles: string[] | string | null = null;
   let iaPrueba: string | undefined;
   if (process.env.GEMINI_API_KEY) {
-    geminiDisponibles = await discoverModels().then((m) => m.slice(0, 5)).catch((e: { status?: number }) => `error ${e?.status ?? "?"}`);
+    geminiDisponibles = await discoverModels().then((m) => m.slice(0, 8)).catch((e: { status?: number }) => `error ${e?.status ?? "?"}`);
     // ?ia=1: una generación mínima para ver si la IA responde (y el error exacto si no).
-    if (new URL(request.url).searchParams.get("ia") === "1") {
+    const ia = new URL(request.url).searchParams.get("ia");
+    // ?ia=todos: prueba cada modelo por separado.
+    if (ia === "todos") {
+      const models = [GEMINI_MODEL, ...(Array.isArray(geminiDisponibles) ? geminiDisponibles : [])];
+      const results = await Promise.all([...new Set(models)].map(async (m) => `${m}: ${await probeModel(m)}`));
+      const g = groqProvider();
+      const c = cloudflareProvider();
+      if (g) results.push(`groq: ${await probeCompat(g)}`);
+      if (c) results.push(`cloudflare: ${await probeCompat(c)}`);
+      iaPrueba = results.join(" | ");
+    }
+    if (ia === "1") {
       const t = Date.now();
       try {
-        await geminiStructured({ system: "Reply with ok=true.", user: "ok?", schema: z.object({ ok: z.boolean() }), maxTokens: 200 });
-        iaPrueba = `ok con ${currentGeminiModel()} en ${Date.now() - t} ms`;
+        await generateStructured({ system: "Reply with ok=true.", user: "ok?", schema: z.object({ ok: z.boolean() }), maxTokens: 200 });
+        iaPrueba = `ok en ${Date.now() - t} ms`;
       } catch (e) {
-        const err = e as { status?: number; message?: string };
-        iaPrueba = `error ${err.status ?? "?"} tras ${Date.now() - t} ms: ${(err.message ?? "").replace(/AIza[\w-]+/g, "[clave]").slice(0, 300)}`;
+        iaPrueba = `error tras ${Date.now() - t} ms: ${aiErrorMessage(e)}`;
       }
     }
   }
@@ -52,7 +63,10 @@ export async function GET(request: Request) {
     database,
     anthropicKey: Boolean(process.env.ANTHROPIC_API_KEY),
     geminiKey: Boolean(process.env.GEMINI_API_KEY),
-    aiProvider: aiProvider(),
+    aiProvider: providerChain()[0],
+    cadenaIA: providerChain(),
+    groqKey: Boolean(process.env.GROQ_API_KEY),
+    cloudflareAI: Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN),
     geminiModelo: GEMINI_MODEL,
     geminiEnUso: process.env.GEMINI_API_KEY ? currentGeminiModel() : null,
     geminiDisponibles,
