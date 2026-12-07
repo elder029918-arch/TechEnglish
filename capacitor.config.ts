@@ -5,11 +5,11 @@ import type { CapacitorConfig } from "@capacitor/cli";
  * (las llamadas a Claude y la base de datos deben quedarse en el servidor).
  *
  * CAP_SERVER_URL:
- *  - Emulador de Android Studio con `npm run dev` en tu PC: http://10.0.2.2:3000 (por defecto)
+ *  - Producción en Netlify (por defecto): https://techenglissh.netlify.app
+ *  - Emulador con `npm run dev` en tu PC: http://10.0.2.2:3000
  *  - Celular físico en tu wifi: http://IP-DE-TU-PC:3000
- *  - Producción: https://tu-dominio (Cloudflare)
  */
-const serverUrl = process.env.CAP_SERVER_URL ?? "http://10.0.2.2:3000";
+const serverUrl = process.env.CAP_SERVER_URL ?? "https://techenglissh.netlify.app";
 
 const config: CapacitorConfig = {
   appId: "com.techenglish.coach",

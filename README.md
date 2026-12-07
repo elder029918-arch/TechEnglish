@@ -59,9 +59,9 @@ npm run android:open        # abre el proyecto en Android Studio → botón ▶ 
 
 | Dónde pruebas | Valor |
 |---|---|
-| Emulador de Android Studio (por defecto) | `http://10.0.2.2:3000` |
+| Producción en Netlify (por defecto) | `https://techenglissh.netlify.app` |
+| Emulador con `npm run dev` en tu PC | `http://10.0.2.2:3000` |
 | Celular físico en tu wifi | `http://IP-DE-TU-PC:3000` (y `npm run dev -- -H 0.0.0.0`) |
-| Producción | `https://tu-dominio` |
 
 ```bash
 CAP_SERVER_URL=http://192.168.1.50:3000 npm run cap:sync
