@@ -21,3 +21,15 @@ describe("pickInterview", () => {
     expect(minWordsFor("A1")).toBeLessThan(minWordsFor("C1"));
   });
 });
+
+describe("enfoque de la entrevista", () => {
+  it("inglés general: solo preguntas generales, sin técnicas", () => {
+    const qs = pickInterview("B1", new Set(), undefined, "GENERAL");
+    expect(qs.length).toBeGreaterThanOrEqual(6);
+    expect(qs.every((q) => q.topic === "general")).toBe(true);
+    expect(qs.some((q) => q.kind === "Técnica")).toBe(false);
+  });
+  it("soporte TI: ninguna pregunta general", () => {
+    expect(pickInterview("B1", new Set(), undefined, "IT").every((q) => q.topic !== "general")).toBe(true);
+  });
+});

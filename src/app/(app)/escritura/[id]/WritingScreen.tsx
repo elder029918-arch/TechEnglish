@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Loader2, Send, Volume2 } from "lucide-react";
 import { BackHeader } from "@/components/BackHeader";
+import { GenerateButton } from "@/components/GenerateButton";
 import { CoachVoiceToggle, useCoachVoice } from "@/components/coach/CoachVoiceToggle";
 import { TextFeedbackCard, type TextResult } from "@/components/coach/TextFeedbackCard";
 import type { Severity } from "@/lib/coach/persona";
@@ -157,6 +158,7 @@ export function WritingScreen({ task, nextId, severity, ttsRate }: Props) {
             )}
           </div>
         )}
+        {done && <GenerateButton kind="WRITING" hrefBase="/escritura" label="Crear otra tarea con IA" />}
       </div>
     </div>
   );

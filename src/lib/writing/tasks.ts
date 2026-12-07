@@ -1,4 +1,6 @@
+import type { Topic } from "@/lib/focus";
 import type { Level } from "@/lib/levels";
+import { GENERAL_WRITING_TASKS } from "./tasksGeneral";
 
 export interface WritingTask {
   id: string;
@@ -13,9 +15,11 @@ export interface WritingTask {
   minWords: number;
   /** Frases útiles para empezar. */
   phrases: string[];
+  /** Tema: soporte TI (por defecto) o inglés general. */
+  topic?: Topic;
 }
 
-export const WRITING_TASKS: WritingTask[] = [
+const IT_WRITING_TASKS: WritingTask[] = [
   {
     id: "w-a1-1", level: "A1", kind: "Ticket", title: "No puedo imprimir", from: "Ana (Recepción)",
     message: "Hello. I can not print. The printer is on. Please help.",
@@ -78,13 +82,15 @@ export const WRITING_TASKS: WritingTask[] = [
   },
 ];
 
+export const WRITING_TASKS: WritingTask[] = [...IT_WRITING_TASKS, ...GENERAL_WRITING_TASKS];
+
 export function writingTaskById(id: string): WritingTask | undefined {
   return WRITING_TASKS.find((t) => t.id === id);
 }
 
 /** Texto de la tarea para la IA. */
 export function taskForAi(t: WritingTask): string {
-  return `${t.kind === "Ticket" ? "Reply to this IT support ticket" : "Write this email"}.
+  return `${t.kind === "Ticket" ? "Reply to this IT support ticket" : t.topic === "general" ? "Write this everyday email or text" : "Write this email"}.
 From: ${t.from}
 Message: "${t.message}"
 What the student must write (in Spanish): ${t.instruction}

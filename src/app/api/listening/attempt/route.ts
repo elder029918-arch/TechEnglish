@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiProfile } from "@/lib/auth/apiUser";
 import { prisma } from "@/lib/db";
+import { findSentence } from "@/lib/generated/store";
 import { plainText, segments, sentenceById } from "@/lib/listening/bank";
 import { checkBlanks, checkDictation } from "@/lib/listening/check";
 import { MODES } from "@/lib/listening/session";
 
 const bodySchema = z.object({
-  sentenceId: z.string().max(20),
+  sentenceId: z.string().max(60),
   mode: z.enum(MODES),
   /** Dictado: el texto; completar: las palabras de cada hueco. */
   answer: z.union([z.string().max(400), z.array(z.string().max(60)).max(6)]),
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Petición inválida." }, { status: 400 });
   const { sentenceId, mode, answer, attemptNo, captions, replays } = parsed.data;
-  const sentence = sentenceById(sentenceId);
+  const sentence = await findSentence(profile.id, sentenceId, sentenceById);
   if (!sentence) return NextResponse.json({ error: "Esa frase no existe." }, { status: 404 });
 
   const text = plainText(sentence.marked);

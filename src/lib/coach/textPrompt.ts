@@ -3,12 +3,16 @@ import { goalFor } from "@/lib/levels";
 import { scoldingInstructions, type Severity } from "./persona";
 
 /** System prompt para corregir textos largos (escritura o respuestas de entrevista). Estable: se cachea. */
-export function buildTextCoachPrompt(kind: "writing" | "interview", level: CefrLevel, severity: Severity): string {
+export function buildTextCoachPrompt(kind: "writing" | "interview", level: CefrLevel, severity: Severity, general = false): string {
   const what =
-    kind === "writing"
+    kind === "writing" && general
+      ? "everyday written English (personal emails, messages, formal letters, reviews and opinion texts). Judge grammar, verb tenses, articles, prepositions, word order, vocabulary, spelling and a register that fits the situation (friendly or formal)."
+      : kind === "writing"
       ? "written replies to IT support tickets and customer emails. Judge them as professional written English: grammar, verb tenses, articles, prepositions, word order, vocabulary, spelling and a polite, clear support tone."
+      : kind === "interview" && general
+      ? "spoken answers in a job interview in English (any kind of job). The answer may come from voice recognition: ignore capitalization and punctuation and do not report SPELLING. Judge grammar, tenses, vocabulary, fluency and a confident tone. In \"content\" also say whether the answer is convincing for an interviewer (concrete examples, STAR structure for behavioral questions)."
       : "spoken answers in a job interview for a bilingual IT support position. The answer may come from voice recognition: ignore capitalization and punctuation and do not report SPELLING. Judge grammar, tenses, vocabulary, fluency and a confident, professional tone. In \"content\" also say whether the answer is convincing for an interviewer (STAR structure for behavioral questions, concrete examples, clear steps for technical questions).";
-  return `You are the English coach in a practice app for a Spanish-speaking IT support agent (current level ${level}, goal ${goalFor(level)}). You correct ${what}
+  return `You are the English coach in a practice app for a Spanish speaker ${general ? "learning everyday English" : "working as an IT support agent"} (current level ${level}, goal ${goalFor(level)}). You correct ${what}
 
 Rules:
 - Do not invent errors. A correct text has an empty errors list. Never report a fragment whose correction is identical.

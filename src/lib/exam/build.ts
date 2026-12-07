@@ -1,3 +1,4 @@
+import { inFocus, type Focus } from "@/lib/focus";
 import { levelAt, levelIndex, type Level } from "@/lib/levels";
 import { plainText, SENTENCES } from "@/lib/listening/bank";
 import { PLACEMENT_ITEMS } from "@/lib/placement/bank";
@@ -49,7 +50,9 @@ export function examLevels(level: Level): { lower: Level; upper: Level } {
 }
 
 /** Arma el examen (sin respuestas). Mitad de tu nivel y mitad del siguiente, para decidir si subes. */
-export function buildExam(level: Level, seed: string): ExamPaper {
+export function buildExam(level: Level, seed: string, focus: Focus = "MIXED"): ExamPaper {
+  const mine = <T extends { topic?: "it" | "general" }>(bank: readonly T[]) => bank.filter((x) => inFocus(x.topic, focus));
+  const deck = mine(DECK);
   const { lower, upper } = examLevels(level);
   const half = <T extends { level: Level }>(bank: readonly T[], n: number, tag: string) => [
     ...seeded(bank.filter((x) => x.level === lower), `${seed}:${tag}:lo`).slice(0, Math.ceil(n / 2)),
@@ -64,8 +67,8 @@ export function buildExam(level: Level, seed: string): ExamPaper {
     options: seeded(it.options.map((label, i) => ({ label, value: String(i) })), `${seed}:${it.id}`),
   }));
 
-  const vocab = half(DECK, 6, "v").map((d) => {
-    const distractors = seeded(DECK.filter((x) => x.level === d.level && x.term !== d.term), `${seed}:${d.term}`).slice(0, 3);
+  const vocab = half(deck, 6, "v").map((d) => {
+    const distractors = seeded(deck.filter((x) => x.level === d.level && x.term !== d.term), `${seed}:${d.term}`).slice(0, 3);
     return {
       id: d.term,
       level: d.level,
@@ -75,9 +78,9 @@ export function buildExam(level: Level, seed: string): ExamPaper {
     };
   });
 
-  const listening = half(SENTENCES, 4, "l").map((x) => ({ id: x.id, level: x.level, text: plainText(x.marked) }));
+  const listening = half(mine(SENTENCES), 4, "l").map((x) => ({ id: x.id, level: x.level, text: plainText(x.marked) }));
 
-  const text = seeded(READING_TEXTS.filter((t) => t.level === upper), `${seed}:r`)[0];
+  const text = seeded(mine(READING_TEXTS).filter((t) => t.level === upper), `${seed}:r`)[0];
   const reading = {
     id: text.id,
     level: text.level,
@@ -87,7 +90,7 @@ export function buildExam(level: Level, seed: string): ExamPaper {
     questions: text.questions.map((q, qi) => ({ q: q.q, options: shuffledOptions(text.id, qi, q.options).map((o) => ({ label: o.label, value: String(o.value) })) })),
   };
 
-  const task = seeded(WRITING_TASKS.filter((t) => t.level === lower), `${seed}:w`)[0];
+  const task = seeded(mine(WRITING_TASKS).filter((t) => t.level === lower), `${seed}:w`)[0];
   const writing = { id: task.id, level: task.level, kind: task.kind, title: task.title, from: task.from, message: task.message, instruction: task.instruction, minWords: task.minWords };
 
   return { level, lower, upper, grammar, vocab, listening, reading, writing };

@@ -1,0 +1,73 @@
+import type { ListeningSentence } from "./bank";
+import type { Level } from "@/lib/levels";
+
+const g = (id: string, level: Level, marked: string, es: string): ListeningSentence => ({ id, level, marked, es, topic: "general" });
+
+/** Frases de la vida diaria (inglés general). Sin cifras. */
+export const GENERAL_SENTENCES: ListeningSentence[] = [
+  // A1
+  g("ga1-1", "A1", "I [live] in a small apartment.", "Vivo en un apartamento pequeño."),
+  g("ga1-2", "A1", "Can I have a [coffee], please?", "¿Me da un café, por favor?"),
+  g("ga1-3", "A1", "My [sister] is a teacher.", "Mi hermana es profesora."),
+  g("ga1-4", "A1", "Where is the [bathroom]?", "¿Dónde está el baño?"),
+  g("ga1-5", "A1", "I get up at [seven] every day.", "Me levanto a las siete todos los días."),
+  g("ga1-6", "A1", "It is very [cold] today.", "Hace mucho frío hoy."),
+  g("ga1-7", "A1", "How much is this [shirt]?", "¿Cuánto cuesta esta camisa?"),
+  g("ga1-8", "A1", "We go to the [beach] on Sunday.", "Vamos a la playa el domingo."),
+  g("ga1-9", "A1", "I don't like [vegetables].", "No me gustan las verduras."),
+  g("ga1-10", "A1", "The bus stop is near my [house].", "La parada del bus está cerca de mi casa."),
+  g("ga1-11", "A1", "Nice to [meet] you.", "Mucho gusto en conocerte."),
+  g("ga1-12", "A1", "I am [hungry]. Let's eat.", "Tengo hambre. Comamos."),
+  // A2
+  g("ga2-1", "A2", "I went to the [supermarket] yesterday.", "Fui al supermercado ayer."),
+  g("ga2-2", "A2", "Could you [speak] more slowly, please?", "¿Podrías hablar más despacio, por favor?"),
+  g("ga2-3", "A2", "We are going to [visit] my parents this weekend.", "Vamos a visitar a mis padres este fin de semana."),
+  g("ga2-4", "A2", "The train was [late] this morning.", "El tren llegó tarde esta mañana."),
+  g("ga2-5", "A2", "I'd like to [book] a table for two.", "Quisiera reservar una mesa para dos."),
+  g("ga2-6", "A2", "She has a [headache] and a fever.", "Ella tiene dolor de cabeza y fiebre."),
+  g("ga2-7", "A2", "Turn [left] at the next corner.", "Gira a la izquierda en la próxima esquina."),
+  g("ga2-8", "A2", "What did you do last [weekend]?", "¿Qué hiciste el fin de semana pasado?"),
+  g("ga2-9", "A2", "I usually [cook] dinner at home.", "Normalmente cocino la cena en casa."),
+  g("ga2-10", "A2", "Is there a [pharmacy] near here?", "¿Hay una farmacia cerca de aquí?"),
+  g("ga2-11", "A2", "My flight [leaves] at nine in the evening.", "Mi vuelo sale a las nueve de la noche."),
+  g("ga2-12", "A2", "This jacket is too [small] for me.", "Esta chaqueta me queda muy pequeña."),
+  // B1
+  g("gb1-1", "B1", "I've been [learning] English for two years.", "Llevo dos años aprendiendo inglés."),
+  g("gb1-2", "B1", "If it rains tomorrow, we'll [stay] at home.", "Si llueve mañana, nos quedaremos en casa."),
+  g("gb1-3", "B1", "Do you mind if I [open] the window?", "¿Te importa si abro la ventana?"),
+  g("gb1-4", "B1", "I'm [looking forward] to seeing you again.", "Tengo muchas ganas de volver a verte."),
+  g("gb1-5", "B1", "We got [lost] on the way to the museum.", "Nos perdimos camino al museo."),
+  g("gb1-6", "B1", "You should [try] the local food.", "Deberías probar la comida local."),
+  g("gb1-7", "B1", "I'd rather [walk] than take a taxi.", "Prefiero caminar que tomar un taxi."),
+  g("gb1-8", "B1", "The movie was more [boring] than I expected.", "La película fue más aburrida de lo que esperaba."),
+  g("gb1-9", "B1", "I used to [play] football when I was a kid.", "Jugaba fútbol cuando era niño."),
+  g("gb1-10", "B1", "Could you [recommend] a good restaurant?", "¿Podrías recomendar un buen restaurante?"),
+  g("gb1-11", "B1", "I haven't [decided] where to go on holiday.", "No he decidido adónde ir de vacaciones."),
+  g("gb1-12", "B1", "It takes about [twenty] minutes to get there.", "Se tarda unos veinte minutos en llegar."),
+  // B2
+  g("gb2-1", "B2", "If I had more time, I would [travel] around Asia.", "Si tuviera más tiempo, viajaría por Asia."),
+  g("gb2-2", "B2", "I'm not [used to] getting up so early.", "No estoy acostumbrado a levantarme tan temprano."),
+  g("gb2-3", "B2", "She managed to [convince] her boss to work from home.", "Logró convencer a su jefe de trabajar desde casa."),
+  g("gb2-4", "B2", "We ended up [staying] in a cheaper hotel.", "Al final nos quedamos en un hotel más barato."),
+  g("gb2-5", "B2", "It's [worth] visiting the old town at night.", "Vale la pena visitar el casco antiguo de noche."),
+  g("gb2-6", "B2", "I wish I had [studied] harder at school.", "Ojalá hubiera estudiado más en el colegio."),
+  g("gb2-7", "B2", "The concert was [cancelled] because of the storm.", "El concierto se canceló por la tormenta."),
+  g("gb2-8", "B2", "He [apologized] for being late to the meeting.", "Se disculpó por llegar tarde a la reunión."),
+  g("gb2-9", "B2", "I can't [afford] a new car at the moment.", "No puedo permitirme un coche nuevo en este momento."),
+  g("gb2-10", "B2", "Let's [split] the bill, shall we?", "Dividamos la cuenta, ¿te parece?"),
+  g("gb2-11", "B2", "I [ran into] an old friend at the airport.", "Me encontré con un viejo amigo en el aeropuerto."),
+  g("gb2-12", "B2", "You'd better [book] in advance during the holidays.", "Más vale reservar con antelación en vacaciones."),
+  // C1
+  g("gc1-1", "C1", "Had I known about the traffic, I would have [left] earlier.", "Si hubiera sabido del tráfico, habría salido antes."),
+  g("gc1-2", "C1", "It's high time we [sorted out] this misunderstanding.", "Ya es hora de que aclaremos este malentendido."),
+  g("gc1-3", "C1", "Not only did she pass the exam, but she also got the [highest] mark.", "No solo aprobó el examen, también sacó la nota más alta."),
+  g("gc1-4", "C1", "I couldn't help [laughing] when he told the story.", "No pude evitar reírme cuando contó la historia."),
+  g("gc1-5", "C1", "The new law has [sparked] a heated debate.", "La nueva ley ha desatado un debate acalorado."),
+  g("gc1-6", "C1", "She's very [down-to-earth] despite being famous.", "Es muy sencilla a pesar de ser famosa."),
+  g("gc1-7", "C1", "We should take the weather into [account] before we decide.", "Deberíamos tener en cuenta el clima antes de decidir."),
+  g("gc1-8", "C1", "Hardly had we arrived when it started to [pour].", "Apenas habíamos llegado cuando empezó a diluviar."),
+  g("gc1-9", "C1", "I'm [torn] between staying here and moving abroad.", "Estoy dividido entre quedarme aquí y mudarme al extranjero."),
+  g("gc1-10", "C1", "His comments were taken completely out of [context].", "Sus comentarios se sacaron completamente de contexto."),
+  g("gc1-11", "C1", "By and large, the trip [lived up to] our expectations.", "En general, el viaje estuvo a la altura de nuestras expectativas."),
+  g("gc1-12", "C1", "There's no point [arguing] about it now.", "No tiene sentido discutirlo ahora."),
+];

@@ -1,4 +1,6 @@
+import type { Topic } from "@/lib/focus";
 import type { Level } from "@/lib/levels";
+import { GENERAL_TEXTS } from "./textsGeneral";
 
 export interface ReadingQuestion {
   q: string;
@@ -15,9 +17,11 @@ export interface ReadingText {
   paragraphs: string[];
   glossary: { term: string; es: string }[];
   questions: ReadingQuestion[];
+  /** Tema: soporte TI (por defecto) o inglés general. */
+  topic?: Topic;
 }
 
-export const READING_TEXTS: ReadingText[] = [
+const IT_TEXTS: ReadingText[] = [
   {
     id: "r-a1-1", level: "A1", kind: "Artículo de ayuda", title: "How to restart your computer",
     paragraphs: [
@@ -155,6 +159,8 @@ export const READING_TEXTS: ReadingText[] = [
     ],
   },
 ];
+
+export const READING_TEXTS: ReadingText[] = [...IT_TEXTS, ...GENERAL_TEXTS];
 
 export function readingTextById(id: string): ReadingText | undefined {
   return READING_TEXTS.find((t) => t.id === id);

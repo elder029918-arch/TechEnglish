@@ -1,4 +1,6 @@
 import type { CefrLevel } from "@/generated/prisma/enums";
+import type { Topic } from "@/lib/focus";
+import { GENERAL_SCENARIOS } from "./scenariosGeneral";
 
 /** Llamada simulada: el estudiante es el agente de soporte y la IA es el cliente. */
 export interface Scenario {
@@ -15,9 +17,15 @@ export interface Scenario {
   opener: string;
   /** Pistas en español de frases útiles. */
   tips: string[];
+  /** Tema: soporte TI (por defecto) o inglés general. */
+  topic?: Topic;
+  /** Solo inglés general: papel del estudiante y de la IA (en inglés), y etiqueta en español. */
+  studentRole?: string;
+  partnerRole?: string;
+  partnerLabel?: string;
 }
 
-export const SCENARIOS: Scenario[] = [
+const IT_SCENARIOS: Scenario[] = [
   {
     id: "password-reset",
     title: "Contraseña bloqueada",
@@ -85,6 +93,8 @@ export const SCENARIOS: Scenario[] = [
     tips: ["Is the program available in the Company Portal?", "Unfortunately, I can't grant admin rights without approval.", "In the meantime, you could use the web version."],
   },
 ];
+
+export const SCENARIOS: Scenario[] = [...IT_SCENARIOS, ...GENERAL_SCENARIOS];
 
 export function scenarioById(id: string): Scenario | undefined {
   return SCENARIOS.find((s) => s.id === id);

@@ -6,6 +6,7 @@ import { mockEvaluate } from "@/lib/ai/mockCoach";
 import { nextStep, normalizeFeedback, turnFeedbackSchema, turnRequestSchema } from "@/lib/conversation/feedback";
 import { buildSystemPrompt, buildTurnMessage } from "@/lib/conversation/prompt";
 import { scenarioById } from "@/lib/conversation/scenarios";
+import { findScenario } from "@/lib/generated/store";
 
 export async function POST(request: Request) {
   const profile = await apiProfile();
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Petición inválida." }, { status: 400 });
   }
   const req = parsed.data;
-  const scenario = scenarioById(req.scenarioId);
+  const scenario = await findScenario(profile.id, req.scenarioId, scenarioById);
   if (!scenario) return NextResponse.json({ error: "Esa llamada no existe." }, { status: 404 });
 
   let raw;
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
       ? mockEvaluate(req)
       : await generateStructured({
           system: buildSystemPrompt(scenario, profile.level, profile.severity),
-          user: buildTurnMessage(req, scenario.opener),
+          user: buildTurnMessage(req, scenario.opener, scenario.topic === "general"),
           schema: turnFeedbackSchema,
         });
   } catch (error) {

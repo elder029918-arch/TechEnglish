@@ -13,7 +13,7 @@ type Line = { role: "customer" | "agent"; text: string };
 type Phase = "idle" | "listening" | "thinking" | "done";
 
 interface Props {
-  scenario: { id: string; title: string; opener: string; tips: string[]; level: string };
+  scenario: { id: string; title: string; opener: string; tips: string[]; level: string; partnerLabel?: string; studentRole?: string };
   severity: Severity;
   maxAttempts: number;
   ttsRate: number;
@@ -177,7 +177,7 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
         </Link>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[20px] font-extrabold tracking-tight">{scenario.title}</h1>
-          <p className="text-xs text-ink-2">Llamada {scenario.level} · tú eres el agente</p>
+          <p className="text-xs text-ink-2">{scenario.partnerLabel ? `Conversación ${scenario.level} · hablas con: ${scenario.partnerLabel}` : `Llamada ${scenario.level} · tú eres el agente`}</p>
         </div>
         <button
           type="button"
@@ -212,7 +212,7 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
                 l.role === "agent" ? "rounded-br-lg bg-brand text-white" : "rounded-bl-lg bg-card"
               } ${i === lines.length - 1 ? "animate-pop" : ""}`}
             >
-              <p className="text-[11px] font-bold uppercase tracking-wide opacity-70">{l.role === "agent" ? "Tú" : "Cliente"}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wide opacity-70">{l.role === "agent" ? "Tú" : (scenario.partnerLabel ?? "Cliente")}</p>
               <p className="leading-snug">{l.text}</p>
               {l.role === "customer" && (
                 <button
@@ -235,7 +235,7 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
         {retrying && last?.step.kind === "retry" && (
           <div className="rounded-3xl bg-warn-soft p-4 text-warn-ink">
             <p className="font-bold">Repite tu respuesta corregida (intento {attemptNo}{maxAttempts > 0 ? ` de ${maxAttempts}` : ""}).</p>
-            <p className="text-sm">El cliente sigue esperando: «{customerLine}»</p>
+            <p className="text-sm">{scenario.partnerLabel ? `${scenario.partnerLabel} sigue esperando` : "El cliente sigue esperando"}: «{customerLine}»</p>
             {last.step.canSkip && (
               <button type="button" onClick={skip} className="mt-2 text-sm font-bold underline">
                 Seguir con la versión corregida
@@ -264,14 +264,14 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
 
       {phase === "done" ? (
         <section aria-labelledby="fin" className="animate-pop space-y-3 rounded-3xl bg-card p-5 text-center shadow-soft">
-          <h2 id="fin" className="text-xl font-extrabold">Llamada terminada</h2>
+          <h2 id="fin" className="text-xl font-extrabold">{scenario.partnerLabel ? "Conversación terminada" : "Llamada terminada"}</h2>
           <dl className="grid grid-cols-3 gap-2">
             <div className="rounded-2xl bg-brand-soft p-2"><dt className="text-xs text-ink-2">Turnos</dt><dd className="text-lg font-extrabold">{stats.turns}</dd></div>
             <div className="rounded-2xl bg-bad-soft p-2"><dt className="text-xs text-ink-2">Errores</dt><dd className="text-lg font-extrabold">{stats.errors}</dd></div>
             <div className="rounded-2xl bg-ok-soft p-2"><dt className="text-xs text-ink-2">Minutos</dt><dd className="text-lg font-extrabold">{stats.minutes}</dd></div>
           </dl>
           <div className="flex justify-center gap-2">
-            <Link href="/conversacion" className="rounded-2xl bg-brand px-4 py-2.5 font-bold text-white shadow-brand">Otra llamada</Link>
+            <Link href="/conversacion" className="rounded-2xl bg-brand px-4 py-2.5 font-bold text-white shadow-brand">{scenario.partnerLabel ? "Otra conversación" : "Otra llamada"}</Link>
             <Link href="/progreso" className="rounded-2xl bg-brand-soft px-4 py-2.5 font-bold text-brand">Ver progreso</Link>
           </div>
         </section>

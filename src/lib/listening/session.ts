@@ -1,9 +1,15 @@
+import { focusOrder, type Focus } from "@/lib/focus";
 import { levelIndex, LEVELS, type Level } from "@/lib/levels";
 import { SENTENCES, type ListeningSentence } from "./bank";
 
 export const SESSION_SIZE = 8;
 export const MODES = ["dictado", "completar"] as const;
 export type ListeningMode = (typeof MODES)[number];
+
+/** Banco de la sesión: primero lo generado con IA (lo pidió el usuario) y luego el banco fijo según su enfoque. */
+export function sessionBank(focus: Focus, generated: ListeningSentence[] = []): ListeningSentence[] {
+  return [...focusOrder(generated, focus), ...focusOrder(SENTENCES, focus)];
+}
 
 export interface SentenceHistory {
   /** Veces que la acertó sin subtítulos. */

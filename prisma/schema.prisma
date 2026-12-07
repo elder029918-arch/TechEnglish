@@ -40,6 +40,21 @@ enum Module {
   EXAM
 }
 
+/// Enfoque del contenido: inglés para soporte TI, inglés general o ambos.
+enum Focus {
+  IT
+  GENERAL
+  MIXED
+}
+
+/// Tipo de contenido generado por la IA.
+enum GeneratedKind {
+  LISTENING
+  READING
+  WRITING
+  SCENARIO
+}
+
 enum ErrorCategory {
   GRAMMAR
   VERB_TENSE
@@ -68,6 +83,7 @@ model Profile {
   dailyGoalMinutes Int       @default(480)
   ttsVoice         String?
   ttsRate          Float     @default(1)
+  focus            Focus     @default(MIXED)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -78,6 +94,7 @@ model Profile {
   errors     ErrorLog[]
   exams      Exam[]
   dailyPlans DailyPlan[]
+  generated  GeneratedContent[]
 }
 
 model StudySession {
@@ -178,4 +195,18 @@ model DailyPlan {
   user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, dayKey])
+}
+
+/// Ejercicios nuevos creados por la IA cuando el banco fijo se queda corto (se reutilizan).
+model GeneratedContent {
+  id        String        @id @default(uuid()) @db.Uuid
+  userId    String        @db.Uuid
+  kind      GeneratedKind
+  level     CefrLevel
+  focus     Focus
+  data      Json
+  createdAt DateTime      @default(now())
+  user      Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind, level])
 }

@@ -4,6 +4,7 @@ import { CircleCheck } from "lucide-react";
 import { SEVERITIES, SEVERITY_LABELS, fallbackScold } from "@/lib/coach/persona";
 import { LEVELS, type Settings } from "@/lib/settings/schema";
 import { saveSettings, type SettingsState } from "./actions";
+import { FOCUS_INFO, FOCUSES } from "@/lib/focus";
 
 const TIME_ZONES = ["America/Bogota", "America/Mexico_City", "America/Lima", "America/Santiago", "America/Argentina/Buenos_Aires", "America/Caracas", "America/New_York", "Europe/Madrid", "UTC"];
 const SEVERITY_EMOJI = { SUAVE: "🙂", FIRME: "😤", DURO: "🔥" } as const;
@@ -55,6 +56,14 @@ export function SettingsForm({ initial }: { initial: Settings }) {
           <label htmlFor="dailyGoalMinutes" className="font-semibold">Meta diaria (minutos)</label>
           <input id="dailyGoalMinutes" name="dailyGoalMinutes" type="number" inputMode="numeric" min={30} max={720} step={30} defaultValue={initial.dailyGoalMinutes} className={field} />
           <FieldError msg={e.dailyGoalMinutes} />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="focus" className="font-semibold">Enfoque del contenido</label>
+          <select id="focus" name="focus" defaultValue={initial.focus} aria-describedby="ayuda-enfoque" className={field}>
+            {FOCUSES.map((f) => <option key={f} value={f}>{FOCUS_INFO[f].label}</option>)}
+          </select>
+          <p id="ayuda-enfoque" className="mt-1 text-sm text-ink-2">Soporte TI, inglés general (viajes, compras, salud, vida social) o mixto.</p>
+          <FieldError msg={e.focus} />
         </div>
         <div>
           <label htmlFor="level" className="font-semibold">Nivel actual</label>

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { SEVERITIES } from "@/lib/coach/persona";
+import { FOCUSES } from "@/lib/focus";
 
 export { LEVELS } from "@/lib/levels";
 import { LEVELS } from "@/lib/levels";
@@ -20,6 +21,7 @@ export const settingsSchema = z.object({
   timeZone: z.string().refine(isValidTimeZone, "Zona horaria no válida."),
   level: z.enum(LEVELS, { message: "Nivel no válido." }),
   dailyGoalMinutes: z.coerce.number().int().min(30, "Mínimo 30 minutos.").max(720, "Máximo 720 minutos."),
+  focus: z.enum(FOCUSES, { message: "Elige un enfoque válido." }).default("MIXED"),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

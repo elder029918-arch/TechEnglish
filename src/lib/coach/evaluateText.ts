@@ -13,11 +13,12 @@ export async function evaluateText(opts: {
   text: string;
   attemptNo: number;
   minWords: number;
+  general?: boolean;
 }) {
   const raw = isMockAi()
     ? mockTextEvaluate(opts.text)
     : await generateStructured({
-        system: buildTextCoachPrompt(opts.kind, opts.profile.level, opts.profile.severity),
+        system: buildTextCoachPrompt(opts.kind, opts.profile.level, opts.profile.severity, opts.general),
         user: buildTextCoachMessage(opts.task, opts.text, opts.attemptNo),
         schema: textFeedbackSchema,
         effort: "low",

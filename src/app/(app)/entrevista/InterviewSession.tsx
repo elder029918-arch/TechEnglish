@@ -22,11 +22,12 @@ interface Props {
   minWords: number;
   severity: Severity;
   ttsRate: number;
+  general?: boolean;
 }
 
 const noopSubscribe = () => () => {};
 
-export function InterviewSession({ questions, minWords, severity, ttsRate }: Props) {
+export function InterviewSession({ questions, minWords, severity, ttsRate, general = false }: Props) {
   useStudyTimer("INTERVIEW");
   const router = useRouter();
   const [coachVoice] = useCoachVoice();
@@ -128,7 +129,7 @@ export function InterviewSession({ questions, minWords, severity, ttsRate }: Pro
     <div className="flex items-start justify-between gap-3">
       <div>
         <h1 className="text-[26px] font-extrabold tracking-tight">Entrevista</h1>
-        <p className="text-sm text-ink-2">Simulacro para soporte TI bilingüe · respuestas de mínimo {minWords} palabras</p>
+        <p className="text-sm text-ink-2">{general ? "Simulacro de entrevista de trabajo" : "Simulacro para soporte TI bilingüe"} · respuestas de mínimo {minWords} palabras</p>
       </div>
       <CoachVoiceToggle />
     </div>

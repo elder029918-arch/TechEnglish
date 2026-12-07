@@ -34,7 +34,7 @@ test("escritura, lectura y plan del día", async ({ page }, info) => {
   await expect(page.getByText("¡Por fin! Correcto en 2 intentos.")).toBeVisible();
   await expect(page.getByText("Respuesta modelo")).toBeVisible();
   await page.getByRole("link", { name: "Ver tareas" }).click();
-  await expect(page.getByText("1 de 10 completadas")).toBeVisible();
+  await expect(page.getByText("1 de 20 completadas")).toBeVisible();
 
   // Lectura: glosario → tarjeta; respuesta mal → regaño; todas bien → completada
   const text = READING_TEXTS.find((t) => t.id === "r-a1-1")!;
@@ -115,7 +115,7 @@ test("pronunciación (voz simulada) y entrevista", async ({ page }, info) => {
 
 test("examen semanal: sube de nivel, ajusta el plan y aparece en el progreso", async ({ page }, info) => {
   await newA1User(page, "mods3", info.project.name);
-  const paper = buildExam("A1", weekSeed(new Date()));
+  const paper = buildExam("A1", weekSeed(new Date()), "MIXED");
 
   await page.goto("/examen");
   await page.getByRole("button", { name: "Empezar examen" }).click();

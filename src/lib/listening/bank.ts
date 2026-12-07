@@ -1,4 +1,6 @@
+import type { Topic } from "@/lib/focus";
 import type { Level } from "@/lib/levels";
+import { GENERAL_SENTENCES } from "./bankGeneral";
 
 /**
  * Frases de soporte para dictado y «completa la frase».
@@ -9,11 +11,13 @@ export interface ListeningSentence {
   level: Level;
   marked: string;
   es: string;
+  /** Tema: soporte TI (por defecto) o inglés general. */
+  topic?: Topic;
 }
 
 const s = (id: string, level: Level, marked: string, es: string): ListeningSentence => ({ id, level, marked, es });
 
-export const SENTENCES: ListeningSentence[] = [
+const IT_SENTENCES: ListeningSentence[] = [
   // A1
   s("a1-1", "A1", "Please [restart] your computer.", "Por favor, reinicia tu computador."),
   s("a1-2", "A1", "My [password] does not work.", "Mi contraseña no funciona."),
@@ -80,6 +84,8 @@ export const SENTENCES: ListeningSentence[] = [
   s("c1-11", "C1", "Bear with me while I [look into] the logs.", "Ten paciencia mientras reviso los registros."),
   s("c1-12", "C1", "It's worth [double-checking] the settings before we escalate.", "Vale la pena volver a revisar la configuración antes de escalar."),
 ];
+
+export const SENTENCES: ListeningSentence[] = [...IT_SENTENCES, ...GENERAL_SENTENCES];
 
 export type Segment = { text: string; blank: boolean };
 

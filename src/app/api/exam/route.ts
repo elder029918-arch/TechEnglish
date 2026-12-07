@@ -31,14 +31,14 @@ export async function POST(request: Request) {
   const now = new Date();
   const current = Number(weekSeed(now));
   if (Number(seed) !== current && Number(seed) !== current - 1) return NextResponse.json({ error: "Este examen ya venció. Recarga la página." }, { status: 400 });
-  const paper = buildExam(profile.level, seed);
+  const paper = buildExam(profile.level, seed, profile.focus);
 
   const task = writingTaskById(paper.writing.id)!;
   let writingFeedback = null;
   let writingScore = 0;
   if (wordCount(writing) >= 3) {
     try {
-      writingFeedback = await evaluateText({ profile, kind: "writing", task: taskForAi(task), text: writing, attemptNo: 1, minWords: task.minWords });
+      writingFeedback = await evaluateText({ profile, kind: "writing", task: taskForAi(task), text: writing, attemptNo: 1, minWords: task.minWords, general: task.topic === "general" });
       writingScore = writingScoreFrom(writingFeedback, task.minWords);
     } catch (error) {
       console.error("exam/writing", error);

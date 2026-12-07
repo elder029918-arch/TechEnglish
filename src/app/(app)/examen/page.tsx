@@ -21,7 +21,7 @@ async function ExamenContent() {
         due: nextDue!.getTime() <= now.getTime(),
       }
     : null;
-  return <ExamScreen paper={buildExam(profile.level, seed)} seed={seed} last={lastInfo} severity={profile.severity} ttsRate={profile.ttsRate} />;
+  return <ExamScreen paper={buildExam(profile.level, seed, profile.focus)} seed={seed} last={lastInfo} severity={profile.severity} ttsRate={profile.ttsRate} />;
 }
 
 export default function ExamenPage() {

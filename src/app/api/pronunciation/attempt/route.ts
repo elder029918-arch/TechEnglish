@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiProfile } from "@/lib/auth/apiUser";
 import { prisma } from "@/lib/db";
+import { findSentence } from "@/lib/generated/store";
 import { plainText, sentenceById } from "@/lib/listening/bank";
 import { scorePronunciation } from "@/lib/pronunciation/score";
 
 const bodySchema = z.object({
-  sentenceId: z.string().max(20),
+  sentenceId: z.string().max(60),
   transcript: z.string().max(400),
   attemptNo: z.number().int().min(1).max(50),
   skipped: z.boolean().default(false),
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Petición inválida." }, { status: 400 });
   const { sentenceId, transcript, attemptNo, skipped } = parsed.data;
-  const sentence = sentenceById(sentenceId);
+  const sentence = await findSentence(profile.id, sentenceId, sentenceById);
   if (!sentence) return NextResponse.json({ error: "Esa frase no existe." }, { status: 404 });
 
   const text = plainText(sentence.marked);

@@ -3,7 +3,7 @@ import { markGlossary, READING_TEXTS, shuffledOptions } from "./texts";
 
 describe("textos de lectura", () => {
   it("2 por nivel, ids únicos, 3 preguntas y todo el glosario aparece en el texto", () => {
-    for (const lvl of ["A1", "A2", "B1", "B2", "C1"]) expect(READING_TEXTS.filter((t) => t.level === lvl)).toHaveLength(2);
+    for (const lvl of ["A1", "A2", "B1", "B2", "C1"]) expect(READING_TEXTS.filter((t) => t.level === lvl && t.topic !== "general")).toHaveLength(2);
     expect(new Set(READING_TEXTS.map((t) => t.id)).size).toBe(READING_TEXTS.length);
     for (const t of READING_TEXTS) {
       expect(t.questions).toHaveLength(3);

@@ -7,7 +7,7 @@ describe("parseSettings", () => {
   it("acepta valores válidos y convierte números", () => {
     const r = parseSettings(valid);
     expect(r.success).toBe(true);
-    if (r.success) expect(r.data).toEqual({ severity: "DURO", maxAttempts: 3, timeZone: "America/Bogota", level: "A2", dailyGoalMinutes: 480 });
+    if (r.success) expect(r.data).toEqual({ severity: "DURO", maxAttempts: 3, timeZone: "America/Bogota", level: "A2", dailyGoalMinutes: 480, focus: "MIXED" });
   });
   it("rechaza severidad inválida con mensaje en español", () => {
     const r = parseSettings({ ...valid, severity: "brutal" });

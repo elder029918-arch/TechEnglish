@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { requireProfile } from "@/lib/auth/user";
+import { inFocus } from "@/lib/focus";
+import { findReading } from "@/lib/generated/store";
 import { READING_TEXTS, readingTextById, shuffledOptions } from "@/lib/reading/texts";
 import { ReadingScreen } from "./ReadingScreen";
 
@@ -11,11 +13,11 @@ export function generateStaticParams() {
 
 async function ReadingContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const text = readingTextById(id);
-  if (!text) notFound();
   const profile = await requireProfile();
+  const text = await findReading(profile.id, id, readingTextById);
+  if (!text) notFound();
   const i = READING_TEXTS.indexOf(text);
-  const nextId = READING_TEXTS.slice(i + 1).find((t) => t.level >= profile.level)?.id ?? null;
+  const nextId = i < 0 ? null : (READING_TEXTS.slice(i + 1).find((t) => t.level >= profile.level && inFocus(t.topic, profile.focus))?.id ?? null);
   // Sin respuestas correctas ni explicaciones: el servidor las revela al responder.
   const questions = text.questions.map((q, qi) => ({ q: q.q, options: shuffledOptions(text.id, qi, q.options) }));
   return (

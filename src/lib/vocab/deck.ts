@@ -1,4 +1,6 @@
 import type { Level } from "@/lib/levels";
+import { inFocus, type Focus, type Topic } from "@/lib/focus";
+import { GENERAL_DECK } from "./deckGeneral";
 
 /** Mazo base de vocabulario de soporte de TI. El ejemplo SIEMPRE contiene el término tal cual. */
 export interface DeckEntry {
@@ -7,11 +9,12 @@ export interface DeckEntry {
   example: string;
   level: Level;
   category: string;
+  topic?: Topic;
 }
 
 const e = (level: Level, category: string, term: string, meaningEs: string, example: string): DeckEntry => ({ level, category, term, meaningEs, example });
 
-export const DECK: DeckEntry[] = [
+const IT_DECK: DeckEntry[] = [
   // A1
   e("A1", "Equipos", "keyboard", "teclado", "Some keys on my keyboard don't work."),
   e("A1", "Equipos", "screen", "pantalla", "My screen is black."),
@@ -93,6 +96,20 @@ export const DECK: DeckEntry[] = [
   e("C1", "Seguridad", "breach", "brecha (de seguridad)", "The company reported a data breach last month."),
   e("C1", "Soporte", "seamless", "fluido / sin interrupciones", "We want a seamless transition to the new system."),
 ];
+
+/** Todo el mazo: soporte TI + inglés general. */
+export const DECK: DeckEntry[] = [...IT_DECK, ...GENERAL_DECK];
+
+/** Mazo según el enfoque. En mixto se intercalan TI y general para que lleguen las dos cosas cada día. */
+export function deckFor(focus: Focus): DeckEntry[] {
+  if (focus !== "MIXED") return DECK.filter((d) => inFocus(d.topic, focus));
+  const out: DeckEntry[] = [];
+  for (let i = 0; i < Math.max(IT_DECK.length, GENERAL_DECK.length); i++) {
+    if (IT_DECK[i]) out.push(IT_DECK[i]);
+    if (GENERAL_DECK[i]) out.push(GENERAL_DECK[i]);
+  }
+  return out;
+}
 
 export function deckEntry(term: string): DeckEntry | undefined {
   return DECK.find((d) => d.term === term);

@@ -10,7 +10,7 @@ test("llamada de soporte: regaño, repetir hasta hacerlo bien y registro del pro
   await page.getByRole("link", { name: "Practicar" }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { name: "Practicar" })).toBeVisible();
   await page.getByRole("link", { name: /Llamadas/ }).click();
-  await expect(page.getByRole("heading", { name: "Llamadas de soporte" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Llamadas y conversaciones" })).toBeVisible();
   await page.getByRole("link", { name: /Contraseña bloqueada/ }).click();
   await expect(page.getByRole("heading", { name: "Contraseña bloqueada" })).toBeVisible();
 

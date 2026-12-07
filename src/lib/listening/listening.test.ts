@@ -3,8 +3,11 @@ import { plainText, segments, SENTENCES } from "./bank";
 import { canonical, checkBlanks, checkDictation } from "./check";
 
 describe("banco de frases", () => {
-  it("12 por nivel, ids únicos, al menos un hueco y sin cifras", () => {
-    for (const lvl of ["A1", "A2", "B1", "B2", "C1"]) expect(SENTENCES.filter((x) => x.level === lvl)).toHaveLength(12);
+  it("12 por nivel y tema, ids únicos, al menos un hueco y sin cifras", () => {
+    for (const lvl of ["A1", "A2", "B1", "B2", "C1"]) {
+      expect(SENTENCES.filter((x) => x.level === lvl && x.topic !== "general")).toHaveLength(12);
+      expect(SENTENCES.filter((x) => x.level === lvl && x.topic === "general")).toHaveLength(12);
+    }
     expect(new Set(SENTENCES.map((x) => x.id)).size).toBe(SENTENCES.length);
     for (const x of SENTENCES) {
       expect(segments(x.marked).some((g) => g.blank)).toBe(true);
@@ -61,7 +64,7 @@ describe("checkBlanks", () => {
   });
 });
 
-import { pickSession } from "./session";
+import { pickSession, sessionBank } from "./session";
 
 describe("pickSession", () => {
   it("6 de su nivel + 2 del anterior, empezando por repaso", () => {
@@ -79,8 +82,15 @@ describe("pickSession", () => {
       ["a1-1", { mastered: 1, lastAt: 5 }],
       ["a1-2", { mastered: 0, lastAt: 9 }],
     ]);
-    const ids = pickSession("A1", h, 12).map((x) => x.id);
+    const ids = pickSession("A1", h, 12, sessionBank("IT")).map((x) => x.id);
     expect(ids.at(-1)).toBe("a1-1");
     expect(ids.indexOf("a1-2")).toBeGreaterThan(ids.indexOf("a1-12"));
+  });
+  it("mixto intercala TI y general; lo generado va primero", () => {
+    const mixed = pickSession("A1", new Map(), 4, sessionBank("MIXED")).map((x) => x.topic ?? "it");
+    expect(mixed).toEqual(["it", "general", "it", "general"]);
+    const gen = { id: "gen-x-0", level: "A1" as const, marked: "A [new] one.", es: "x", topic: "general" as const };
+    expect(pickSession("A1", new Map(), 4, sessionBank("GENERAL", [gen]))[0].id).toBe("gen-x-0");
+    expect(sessionBank("GENERAL").every((x) => x.topic === "general")).toBe(true);
   });
 });

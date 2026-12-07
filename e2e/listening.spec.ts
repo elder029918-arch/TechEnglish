@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { plainText, segments } from "../src/lib/listening/bank";
-import { pickSession } from "../src/lib/listening/session";
+import { pickSession, sessionBank } from "../src/lib/listening/session";
 import { signUp, startPlan, takePlacement } from "./helpers";
 
 test("escucha: dictado y completar, regaño, subtítulos, velocidad y progreso guardado", async ({ page }, info) => {
@@ -8,7 +8,7 @@ test("escucha: dictado y completar, regaño, subtítulos, velocidad y progreso g
   await takePlacement(page); // todo «No lo sé» → A1
   await startPlan(page);
 
-  const [first, second, third] = pickSession("A1", new Map());
+  const [first, second, third] = pickSession("A1", new Map(), undefined, sessionBank("MIXED"));
   await page.goto("/escucha");
   await expect(page.getByRole("heading", { name: "Escucha" })).toBeVisible();
   await expect(page.getByText("0 frases dominadas")).toBeVisible();

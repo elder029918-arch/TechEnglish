@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Captions, CheckCircle2, Headphones, Megaphone, MegaphoneOff, Mic, PartyPopper, RotateCcw, Square, XCircle } from "lucide-react";
+import { GenerateButton } from "@/components/GenerateButton";
 import { listeningScold, praise, shouldRevealAnswer, type Severity } from "@/lib/coach/persona";
 import { useStoredFlag, useStoredValue } from "@/lib/hooks/useStoredFlag";
 import { useStudyTimer } from "@/lib/hooks/useStudyTimer";
@@ -262,6 +263,16 @@ export function ListeningSession({ items, mastered, severity, maxAttempts, defau
           >
             Otra sesión
           </button>
+          <GenerateButton
+            kind="LISTENING"
+            label="Crear 10 frases nuevas con IA"
+            onDone={() => {
+              setIndex(0);
+              setResults([]);
+              resetItem();
+              setHeard(false);
+            }}
+          />
         </section>
       </div>
     );

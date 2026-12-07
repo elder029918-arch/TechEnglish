@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BookmarkPlus, CheckCircle2, PartyPopper, Square, Volume2, X } from "lucide-react";
 import { addCard } from "@/app/(app)/vocabulario/actions";
 import { BackHeader } from "@/components/BackHeader";
+import { GenerateButton } from "@/components/GenerateButton";
 import { CoachVoiceToggle, useCoachVoice } from "@/components/coach/CoachVoiceToggle";
 import { ScoldBanner } from "@/components/coach/ScoldBanner";
 import { praise, readingScold, shouldRevealAnswer, type Severity } from "@/lib/coach/persona";
@@ -256,6 +257,7 @@ export function ReadingScreen({ text, questions, nextId, severity, maxAttempts, 
               </Link>
             )}
           </div>
+          <GenerateButton kind="READING" hrefBase="/lectura" label="Crear otra lectura con IA" />
         </section>
       )}
     </div>

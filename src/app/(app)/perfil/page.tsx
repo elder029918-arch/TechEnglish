@@ -31,7 +31,7 @@ async function PerfilContent() {
         {p.placedAt ? "Repetir la evaluación de nivel" : "Hacer la evaluación de nivel"}
       </Link>
       <SettingsForm
-        initial={{ severity: p.severity, maxAttempts: p.maxAttempts, timeZone: p.timeZone, level: p.level, dailyGoalMinutes: p.dailyGoalMinutes }}
+        initial={{ severity: p.severity, maxAttempts: p.maxAttempts, timeZone: p.timeZone, level: p.level, dailyGoalMinutes: p.dailyGoalMinutes, focus: p.focus }}
       />
     </div>
   );

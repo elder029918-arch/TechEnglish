@@ -29,7 +29,8 @@ export async function POST(request: Request) {
     feedback = await evaluateText({
       profile,
       kind: "interview",
-      task: `Job interview for a bilingual (Spanish/English) IT support position.
+      general: question.topic === "general",
+      task: `${question.topic === "general" ? "Job interview in English (any kind of job)." : "Job interview for a bilingual (Spanish/English) IT support position."}
 Interviewer's question: "${question.question}"
 What a good answer includes (in Spanish): ${question.tip}
 Answer given by ${inputMode === "voice" ? "voice (speech recognition)" : "typing"}. Minimum length: ${minWords} words.`,

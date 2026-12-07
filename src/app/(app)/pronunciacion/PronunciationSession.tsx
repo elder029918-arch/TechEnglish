@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Headphones, Mic, MicOff, PartyPopper, Snail, Square, Volume2 } from "lucide-react";
+import { GenerateButton } from "@/components/GenerateButton";
 import { CoachVoiceToggle, useCoachVoice } from "@/components/coach/CoachVoiceToggle";
 import { ScoldBanner } from "@/components/coach/ScoldBanner";
 import { praise, pronunciationScold, shouldRevealAnswer, type Severity } from "@/lib/coach/persona";
@@ -189,6 +190,15 @@ export function PronunciationSession({ items, mastered, severity, maxAttempts, p
           >
             Otra sesión
           </button>
+          <GenerateButton
+            kind="LISTENING"
+            label="Crear 10 frases nuevas con IA"
+            onDone={() => {
+              setIndex(0);
+              setScores([]);
+              reset();
+            }}
+          />
         </section>
       </div>
     );
