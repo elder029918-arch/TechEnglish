@@ -1,5 +1,6 @@
 "use client";
 
+import { clearProgress, useResume } from "@/lib/hooks/useResume";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ClipboardCheck, Clock, Headphones, Loader2, Minus } from "lucide-react";
@@ -41,6 +42,16 @@ export function ExamScreen({ paper, seed, last, severity, ttsRate }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ result: ExamResult; previousLevel: string; writingFeedback: TextResult | null } | null>(null);
   const submitted = useRef(false);
+  const saveKey = `examen:${seed}`;
+  // Si la app se recarga a mitad del examen, se sigue donde ibas (el reloj no se reinicia).
+  useResume(saveKey, startedAt && !result ? { startedAt, section, answers, plays, writing } : null, (s) => {
+    setStartedAt(s.startedAt);
+    setNow(Date.now());
+    setSection(s.section);
+    setAnswers(s.answers);
+    setPlays(s.plays);
+    setWriting(s.writing);
+  });
 
   const remaining = startedAt ? startedAt + EXAM_MINUTES * 60_000 - now : EXAM_MINUTES * 60_000;
 
@@ -59,6 +70,7 @@ export function ExamScreen({ paper, seed, last, severity, ttsRate }: Props) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "No se pudo entregar el examen.");
       setResult(data);
+      clearProgress(saveKey);
       const r = data.result as ExamResult;
       if (coachVoice) void speakSequence([{ text: examVerdict(severity, r.decision, r.newLevel, r.weak.map((s) => SKILL_LABELS[s].toLowerCase())), lang: "es" }]);
     } catch (e) {
@@ -67,7 +79,7 @@ export function ExamScreen({ paper, seed, last, severity, ttsRate }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [answers, coachVoice, seed, severity, startedAt, writing]);
+  }, [answers, coachVoice, saveKey, seed, severity, startedAt, writing]);
 
   // Cronómetro: al llegar a cero se entrega solo.
   const submitRef = useRef(submit);

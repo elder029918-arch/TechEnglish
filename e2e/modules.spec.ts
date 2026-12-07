@@ -70,14 +70,14 @@ test("pronunciación (voz simulada) y entrevista", async ({ page }, info) => {
       onresult: ((e: unknown) => void) | null = null;
       onerror: ((e: unknown) => void) | null = null;
       onend: (() => void) | null = null;
+      // Como el real: entrega lo dicho y sigue escuchando hasta que se detiene.
       start() {
-        setTimeout(() => {
-          const t = w.__transcripts.shift() ?? "";
-          this.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: t }, length: 1 }] });
-          this.onend?.();
-        }, 50);
+        const t = w.__transcripts.shift() ?? "";
+        setTimeout(() => this.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: t }, length: 1 }] }), 50);
       }
-      stop() {}
+      stop() {
+        setTimeout(() => this.onend?.(), 10);
+      }
       abort() {}
     }
     w.SpeechRecognition = FakeRecognition;
@@ -90,11 +90,15 @@ test("pronunciación (voz simulada) y entrevista", async ({ page }, info) => {
   await expect(page.getByTestId("frase-pronunciar")).toHaveText("Please restart your computer.");
   await page.evaluate(() => ((window as unknown as { __transcripts: string[] }).__transcripts = ["please restart computer", "Please restart your computer."]));
   await page.getByRole("button", { name: "Grabar mi voz" }).click();
+  await page.waitForTimeout(300); // deja que «hable» antes de tocar terminar
+  await page.getByRole("button", { name: "Escuchando… toca para terminar" }).click();
   const scold = page.getByRole("alert").filter({ hasText: "¡Mal!" });
   await expect(scold).toContainText("¡Mal! No se entiende: your");
   await expect(scold).toContainText("(75%)");
   await expect(page.getByRole("button", { name: "your: no se entendió, escuchar" })).toBeVisible();
   await page.getByRole("button", { name: "Intentar de nuevo" }).click();
+  // Sin tocar: termina solo tras unos segundos de silencio.
+  await expect(page.getByRole("status").filter({ hasText: "(100%)" })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole("status").filter({ hasText: "(100%)" })).toBeVisible();
   await page.getByRole("button", { name: "Siguiente frase" }).click();
   await expect(page.getByText("Frase 2 de 5")).toBeVisible();

@@ -1,5 +1,6 @@
 "use client";
 
+import { clearProgress, useResume } from "@/lib/hooks/useResume";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { CheckCircle2, ClipboardCheck, Eye, Headphones, Mic, PenLine, Square, Volume2 } from "lucide-react";
 import type { PublicItem } from "@/lib/placement/bank";
@@ -39,15 +40,26 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [dictating, setDictating] = useState(false);
   const voiceOk = useSyncExternalStore(noopSubscribe, canRecognize, () => false);
-  const startedAt = useRef(0);
+  const [startedAt, setStartedAt] = useState(0);
   const listening = useRef<Listening | null>(null);
+
+  // Si la app se recarga a mitad de la prueba, se sigue donde ibas.
+  const inProgress = step === "questions" || step === "writing";
+  useResume("evaluacion", inProgress ? { step, index, answers, writing, startedAt } : null, (s) => {
+    if (!items[s.index]) return;
+    setStartedAt(s.startedAt);
+    setIndex(s.index);
+    setAnswers(s.answers);
+    setWriting(s.writing);
+    setStep(s.step);
+  });
 
   const item = items[index];
   const grammarCount = items.filter((i) => i.kind === "grammar").length;
   const listeningCount = items.length - grammarCount;
 
   function start() {
-    startedAt.current = Date.now();
+    setStartedAt(Date.now());
     setStep("questions");
   }
 
@@ -96,7 +108,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
       const res = await fetch("/api/placement", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers, writing: text, startedAt: startedAt.current }),
+        body: JSON.stringify({ answers, writing: text, startedAt }),
       });
       const data = (await res.json().catch(() => ({}))) as Result & { error?: string };
       if (!res.ok || !data.level) {
@@ -105,6 +117,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
         return;
       }
       setResult(data);
+      clearProgress("evaluacion");
       setStep("result");
       void speak(`Tu nivel es ${data.level}. ${LEVEL_INFO[data.level].name}.`, 1, "es");
     } catch {

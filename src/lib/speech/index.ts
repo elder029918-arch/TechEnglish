@@ -53,6 +53,21 @@ export interface Listening {
   stop(): void;
 }
 
+/**
+ * Pausas naturales: el reconocedor corta tras ~1 s de silencio, así que se vuelve a
+ * encender solo y se van juntando los trozos. Se termina al tocar «detener», tras
+ * SILENCE_MS sin hablar (una vez que ya dijiste algo) o tras MAX_LISTEN_MS.
+ */
+export const SILENCE_MS = 4000;
+/** Sin haber dicho nada todavía, se espera más antes de rendirse. */
+export const FIRST_WORD_MS = 10_000;
+export const MAX_LISTEN_MS = 120_000;
+
+/** Une los trozos reconocidos sin repetir espacios. */
+export function joinChunks(parts: string[]): string {
+  return parts.map((p) => p.trim()).filter(Boolean).join(" ");
+}
+
 /** Empieza a escuchar en inglés. `onPartial` recibe el texto parcial (si la plataforma lo da). */
 export function listen(onPartial?: (text: string) => void): Listening {
   if (isNativeApp()) return listenNative(onPartial);
@@ -60,35 +75,76 @@ export function listen(onPartial?: (text: string) => void): Listening {
   if (!Ctor) {
     return { result: Promise.reject(new SpeechError("Tu navegador no reconoce voz. Usa Chrome o escribe tu respuesta.")), stop() {} };
   }
-  const rec = new Ctor();
-  rec.lang = LANG;
-  rec.interimResults = true;
-  rec.continuous = false;
-  rec.maxAlternatives = 1;
-  let finalText = "";
-  let interim = "";
+  const chunks: string[] = [];
+  const began = Date.now();
+  let lastVoice = Date.now();
+  let heard = false;
+  let stopped = false;
+  let rec: WebRecognition | null = null;
+  let finish: (text: string) => void = () => {};
+  const timer = setInterval(() => {
+    const quiet = Date.now() - lastVoice;
+    if (Date.now() - began > MAX_LISTEN_MS || quiet > (heard ? SILENCE_MS : FIRST_WORD_MS)) stop();
+  }, 300);
+  function stop() {
+    if (stopped) return;
+    stopped = true;
+    clearInterval(timer);
+    if (rec) rec.stop();
+    else finish(joinChunks(chunks));
+  }
   const result = new Promise<string>((resolve, reject) => {
-    rec.onresult = (e) => {
-      interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const r = e.results[i];
-        if (r.isFinal) finalText += r[0].transcript;
-        else interim += r[0].transcript;
-      }
-      onPartial?.((finalText + interim).trim());
+    finish = (text) => {
+      clearInterval(timer);
+      resolve(text);
     };
-    rec.onerror = (e) => {
-      if (e.error === "aborted") return;
-      if (e.error === "no-speech") return resolve("");
-      reject(new SpeechError(WEB_ERRORS[e.error] ?? `Error del reconocimiento de voz (${e.error}).`));
+    const session = () => {
+      const r = new Ctor();
+      rec = r;
+      r.lang = LANG;
+      r.interimResults = true;
+      r.continuous = true;
+      r.maxAlternatives = 1;
+      let finalText = "";
+      let interim = "";
+      r.onresult = (e) => {
+        interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const x = e.results[i];
+          if (x.isFinal) finalText += x[0].transcript;
+          else interim += x[0].transcript;
+        }
+        lastVoice = Date.now();
+        if ((finalText + interim).trim()) heard = true;
+        onPartial?.(joinChunks([...chunks, finalText + interim]));
+      };
+      r.onerror = (e) => {
+        if (e.error === "aborted" || e.error === "no-speech") return;
+        stopped = true;
+        clearInterval(timer);
+        reject(new SpeechError(WEB_ERRORS[e.error] ?? `Error del reconocimiento de voz (${e.error}).`));
+      };
+      r.onend = () => {
+        const piece = (finalText || interim).trim();
+        if (piece) chunks.push(piece);
+        rec = null;
+        if (stopped) return finish(joinChunks(chunks));
+        // El navegador cortó por una pausa: se sigue escuchando.
+        try {
+          session();
+        } catch {
+          finish(joinChunks(chunks));
+        }
+      };
+      r.start();
     };
-    rec.onend = () => resolve((finalText || interim).trim());
+    session();
   });
-  rec.start();
-  return { result, stop: () => rec.stop() };
+  return { result, stop };
 }
 
 function listenNative(onPartial?: (text: string) => void): Listening {
+  let stopped = false;
   let stopFn = () => {};
   const result = (async () => {
     const { SpeechRecognition } = await import("@capacitor-community/speech-recognition");
@@ -98,21 +154,43 @@ function listenNative(onPartial?: (text: string) => void): Listening {
     if (perm.speechRecognition !== "granted") {
       throw new SpeechError("No diste permiso para el micrófono. Actívalo en Ajustes > Apps > TechEnglish Coach.");
     }
-    let latest = "";
-    const handle = await SpeechRecognition.addListener("partialResults", (d) => {
-      latest = d.matches?.[0] ?? latest;
-      onPartial?.(latest);
-    });
-    stopFn = () => void SpeechRecognition.stop();
+    const chunks: string[] = [];
+    const began = Date.now();
+    let lastVoice = Date.now();
+    const timer = setInterval(() => {
+      const quiet = Date.now() - lastVoice;
+      if (Date.now() - began > MAX_LISTEN_MS || quiet > (chunks.length ? SILENCE_MS : FIRST_WORD_MS)) stopFn();
+    }, 300);
+    stopFn = () => {
+      if (stopped) return;
+      stopped = true;
+      void SpeechRecognition.stop().catch(() => {});
+    };
     try {
-      const { matches } = await SpeechRecognition.start({ language: LANG, maxResults: 1, partialResults: false, popup: false });
-      return (matches?.[0] ?? latest).trim();
-    } catch (e) {
-      const msg = String((e as Error)?.message ?? e);
-      if (/no match|didn't understand|No speech/i.test(msg)) return "";
-      throw new SpeechError("No se pudo usar el micrófono. Inténtalo otra vez o escribe tu respuesta.");
+      // Android corta al primer silencio: se vuelve a encender hasta que termines.
+      while (!stopped) {
+        try {
+          const { matches } = await SpeechRecognition.start({ language: LANG, maxResults: 1, partialResults: false, popup: false });
+          const piece = (matches?.[0] ?? "").trim();
+          if (piece) {
+            chunks.push(piece);
+            lastVoice = Date.now();
+            onPartial?.(joinChunks(chunks));
+          }
+        } catch (e) {
+          const msg = String((e as Error)?.message ?? e);
+          if (stopped) break;
+          if (!/no match|didn't understand|No speech|timeout|busy|^\d+$/i.test(msg)) {
+            if (chunks.length) break;
+            throw new SpeechError("No se pudo usar el micrófono. Inténtalo otra vez o escribe tu respuesta.");
+          }
+          // Reconocedor ocupado al reiniciar: pequeña espera antes de volver a intentar.
+          if (/busy/i.test(msg)) await new Promise((r) => setTimeout(r, 300));
+        }
+      }
+      return joinChunks(chunks);
     } finally {
-      await handle.remove();
+      clearInterval(timer);
     }
   })();
   return { result, stop: () => stopFn() };

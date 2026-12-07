@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: () => false } }));
-const { cleanForSpeech } = await import("./index");
+const { cleanForSpeech, joinChunks } = await import("./index");
 
 describe("cleanForSpeech", () => {
   it("quita emojis, comillas y marcas para que la voz no las lea", () => {
@@ -21,5 +21,11 @@ describe("voz despacio", async () => {
     expect(slowChunks("Please restart your computer now.")).toEqual(["Please restart", "your computer", "now."]);
     expect(slowChunks("Hello, can you hear me?")).toEqual(["Hello,", "can you", "hear me?"]);
     expect(slowChunks("printer")).toEqual(["printer"]);
+  });
+});
+
+describe("joinChunks", () => {
+  it("une los trozos dichos con pausas", () => {
+    expect(joinChunks([" I deployed ", "", "the new release "])).toBe("I deployed the new release");
   });
 });
