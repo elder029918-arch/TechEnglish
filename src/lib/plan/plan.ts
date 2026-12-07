@@ -1,6 +1,6 @@
 import type { Skill } from "@/lib/exam/scoring";
 
-export type PlanModule = "VOCABULARY" | "LISTENING" | "READING" | "WRITING" | "CONVERSATION" | "PRONUNCIATION" | "INTERVIEW" | "EXAM";
+export type PlanModule = "VOCABULARY" | "LISTENING" | "READING" | "WRITING" | "CONVERSATION" | "PRONUNCIATION" | "INTERVIEW" | "REVIEW" | "CHALLENGE" | "EXAM";
 export type PlanShift = "mañana" | "tarde";
 
 export interface PlanBlock {
@@ -20,6 +20,8 @@ export const MODULE_HREF: Record<PlanModule, string> = {
   CONVERSATION: "/conversacion",
   PRONUNCIATION: "/pronunciacion",
   INTERVIEW: "/entrevista",
+  REVIEW: "/repaso",
+  CHALLENGE: "/reto",
   EXAM: "/examen",
 };
 
@@ -31,10 +33,12 @@ export const MODULE_TITLE: Record<PlanModule, string> = {
   CONVERSATION: "Llamadas de soporte",
   PRONUNCIATION: "Pronunciación",
   INTERVIEW: "Simulacro de entrevista",
+  REVIEW: "Repaso de mis errores",
+  CHALLENGE: "Reto rápido (calentamiento)",
   EXAM: "Examen semanal",
 };
 
-const BASE: Record<Exclude<PlanModule, "EXAM">, number> = {
+const BASE: Record<Exclude<PlanModule, "EXAM" | "CHALLENGE">, number> = {
   VOCABULARY: 10,
   LISTENING: 14,
   READING: 12,
@@ -42,11 +46,12 @@ const BASE: Record<Exclude<PlanModule, "EXAM">, number> = {
   CONVERSATION: 22,
   PRONUNCIATION: 14,
   INTERVIEW: 14,
+  REVIEW: 8,
 };
 
 /** Qué módulos refuerzan cada habilidad del examen. */
-const SKILL_MODULES: Record<Skill, Exclude<PlanModule, "EXAM">[]> = {
-  grammar: ["WRITING", "CONVERSATION"],
+const SKILL_MODULES: Record<Skill, Exclude<PlanModule, "EXAM" | "CHALLENGE">[]> = {
+  grammar: ["WRITING", "CONVERSATION", "REVIEW"],
   vocab: ["VOCABULARY", "READING"],
   listening: ["LISTENING", "CONVERSATION"],
   reading: ["READING"],
@@ -55,10 +60,14 @@ const SKILL_MODULES: Record<Skill, Exclude<PlanModule, "EXAM">[]> = {
 
 const SKILL_NAME: Record<Skill, string> = { grammar: "gramática", vocab: "vocabulario", listening: "escucha", reading: "lectura", writing: "escritura" };
 
-const MORNING: Exclude<PlanModule, "EXAM">[] = ["VOCABULARY", "LISTENING", "READING", "WRITING"];
-const AFTERNOON: Exclude<PlanModule, "EXAM">[] = ["PRONUNCIATION", "CONVERSATION", "INTERVIEW"];
+type Weighted = Exclude<PlanModule, "EXAM" | "CHALLENGE">;
+const MORNING: Weighted[] = ["VOCABULARY", "LISTENING", "READING", "WRITING"];
+const AFTERNOON: Weighted[] = ["PRONUNCIATION", "CONVERSATION", "REVIEW", "INTERVIEW"];
+/** Calentamiento al empezar cada turno. */
+const WARMUP = 5;
 const EXAM_BLOCK = 30;
-const MAX_BLOCK = 60;
+/** Bloques cortos (máx. 20 min) que se alternan entre módulos: más variedad, menos cansancio. */
+const MAX_BLOCK = 20;
 
 const round5 = (n: number) => Math.max(10, Math.round(n / 5) * 5);
 
@@ -75,6 +84,10 @@ export function buildPlan(opts: { goalMinutes: number; weak: Skill[]; examDue: b
       reasons[m] ??= `Refuerzo de ${SKILL_NAME[s]} (examen semanal)`;
     }
   }
+  if (opts.topError && opts.topError !== "PRONUNCIATION" && opts.topError !== "VOCABULARY") {
+    weights.REVIEW *= 1.5;
+    reasons.REVIEW ??= "Refuerzo: corrige tu error más frecuente";
+  }
   if (opts.topError === "PRONUNCIATION") {
     weights.PRONUNCIATION *= 1.4;
     reasons.PRONUNCIATION ??= "Refuerzo: es tu error más frecuente";
@@ -83,25 +96,35 @@ export function buildPlan(opts: { goalMinutes: number; weak: Skill[]; examDue: b
     reasons.VOCABULARY ??= "Refuerzo: es tu error más frecuente";
   }
 
-  const available = Math.max(30, opts.goalMinutes - (opts.examDue ? EXAM_BLOCK : 0));
+  const available = Math.max(30, opts.goalMinutes - (opts.examDue ? EXAM_BLOCK : 0) - 2 * WARMUP);
   const total = Object.values(weights).reduce((a, b) => a + b, 0);
-  const minutes = Object.fromEntries(Object.entries(weights).map(([m, w]) => [m, round5((w / total) * available)])) as Record<Exclude<PlanModule, "EXAM">, number>;
+  const minutes = Object.fromEntries(Object.entries(weights).map(([m, w]) => [m, round5((w / total) * available)])) as Record<Weighted, number>;
 
-  const blocks: PlanBlock[] = [];
-  const push = (shift: PlanShift, module: PlanModule, min: number) => {
+  const split = (shift: PlanShift, module: PlanModule, min: number): PlanBlock[] => {
     const parts = Math.ceil(min / MAX_BLOCK);
-    for (let p = 0; p < parts; p++) {
+    return Array.from({ length: parts }, (_, p) => {
       const m = p < parts - 1 ? round5(min / parts) : min - round5(min / parts) * (parts - 1);
-      blocks.push({ id: `${shift}-${module}-${p}`, shift, module, minutes: Math.max(5, m), reason: reasons[module] });
-    }
+      return { id: `${shift}-${module}-${p}`, shift, module, minutes: Math.max(5, m), reason: reasons[module] };
+    });
   };
-  if (opts.examDue) push("mañana", "EXAM", EXAM_BLOCK);
-  // Vocabulario: la mayor parte en la mañana (calentamiento) y un repaso corto en la tarde.
+  /** Alterna los módulos del turno: un bloque de cada uno, luego la segunda parte de cada uno… */
+  const interleave = (groups: PlanBlock[][]): PlanBlock[] => {
+    const out: PlanBlock[] = [];
+    for (let k = 0; groups.some((g) => g[k]); k++) for (const g of groups) if (g[k]) out.push(g[k]);
+    return out;
+  };
+  // Vocabulario: la mayor parte en la mañana y un repaso corto en la tarde.
   const vocabAm = Math.max(10, round5(minutes.VOCABULARY * 0.6));
-  for (const m of MORNING) push("mañana", m, m === "VOCABULARY" ? vocabAm : minutes[m]);
-  for (const m of AFTERNOON) push("tarde", m, minutes[m]);
-  if (minutes.VOCABULARY - vocabAm >= 5) push("tarde", "VOCABULARY", minutes.VOCABULARY - vocabAm);
-  return blocks;
+  const morning = MORNING.map((m) => split("mañana", m, m === "VOCABULARY" ? vocabAm : minutes[m]));
+  const afternoon = AFTERNOON.map((m) => split("tarde", m, minutes[m]));
+  if (minutes.VOCABULARY - vocabAm >= 5) afternoon.push(split("tarde", "VOCABULARY", minutes.VOCABULARY - vocabAm));
+  return [
+    ...(opts.examDue ? [{ id: "mañana-EXAM-0", shift: "mañana" as const, module: "EXAM" as const, minutes: EXAM_BLOCK }] : []),
+    ...split("mañana", "CHALLENGE", WARMUP),
+    ...interleave(morning),
+    ...split("tarde", "CHALLENGE", WARMUP),
+    ...interleave(afternoon),
+  ];
 }
 
 export interface BlockProgress extends PlanBlock {

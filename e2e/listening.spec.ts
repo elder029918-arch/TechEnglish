@@ -12,7 +12,7 @@ test("escucha: dictado y completar, regaño, subtítulos, velocidad y progreso g
   await page.goto("/escucha");
   await expect(page.getByRole("heading", { name: "Escucha" })).toBeVisible();
   await expect(page.getByText("0 frases dominadas")).toBeVisible();
-  await expect(page.getByText("Frase 1 de 8")).toBeVisible();
+  await expect(page.getByText("Frase 1 de 5")).toBeVisible();
   await page.getByRole("button", { name: "Escuchar" }).click();
   await page.getByRole("button", { name: "Velocidad 0.7×" }).click();
 
@@ -29,7 +29,7 @@ test("escucha: dictado y completar, regaño, subtítulos, velocidad y progreso g
 
   // 2) Completar: hueco mal → regaño; subtítulos (cuenta como ayuda) → bien
   await page.getByRole("button", { name: "Completa la frase" }).click();
-  await expect(page.getByText("Frase 2 de 8")).toBeVisible();
+  await expect(page.getByText("Frase 2 de 5")).toBeVisible();
   await page.getByLabel("Hueco 1").fill("banana");
   await page.getByRole("button", { name: "Comprobar" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "1 palabra mal" })).toBeVisible();

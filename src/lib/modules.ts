@@ -1,4 +1,4 @@
-export type ModuleIcon = "plan" | "phone" | "cards" | "headphones" | "pen" | "book" | "mic" | "briefcase" | "exam";
+export type ModuleIcon = "plan" | "phone" | "cards" | "headphones" | "pen" | "book" | "mic" | "briefcase" | "exam" | "zap" | "repeat";
 
 export interface ModuleInfo {
   href: string;
@@ -12,6 +12,8 @@ export interface ModuleInfo {
 
 export const MODULES: ModuleInfo[] = [
   { href: "/plan", title: "Plan del día", summary: "Tus bloques de mañana y tarde.", icon: "plan", stage: 9, ready: true },
+  { href: "/reto", title: "Reto 60 s", summary: "Contra el reloj: vocabulario, gramática y escucha.", icon: "zap", stage: 10, ready: true },
+  { href: "/repaso", title: "Mis errores", summary: "Corrige tus propios errores hasta dominarlos.", icon: "repeat", stage: 10, ready: true },
   { href: "/conversacion", title: "Llamadas", summary: "Llamadas de soporte simuladas por voz.", icon: "phone", stage: 2, ready: true },
   { href: "/vocabulario", title: "Tarjetas", summary: "Vocabulario con repetición espaciada.", icon: "cards", stage: 3, ready: true },
   { href: "/escucha", title: "Escucha", summary: "Dictados y comprensión de audios.", icon: "headphones", stage: 4, ready: true },

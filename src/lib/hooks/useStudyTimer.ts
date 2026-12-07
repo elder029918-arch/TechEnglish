@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-type Module = "CONVERSATION" | "LISTENING" | "WRITING" | "READING" | "VOCABULARY" | "PRONUNCIATION" | "INTERVIEW" | "EXAM";
+type Module = "CONVERSATION" | "LISTENING" | "WRITING" | "READING" | "VOCABULARY" | "PRONUNCIATION" | "INTERVIEW" | "EXAM" | "REVIEW" | "CHALLENGE";
 
 /**
  * Cuenta el tiempo activo en un módulo (solo con la pestaña visible) y lo registra al salir

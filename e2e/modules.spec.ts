@@ -97,7 +97,7 @@ test("pronunciación (voz simulada) y entrevista", async ({ page }, info) => {
   await page.getByRole("button", { name: "Intentar de nuevo" }).click();
   await expect(page.getByRole("status").filter({ hasText: "(100%)" })).toBeVisible();
   await page.getByRole("button", { name: "Siguiente frase" }).click();
-  await expect(page.getByText("Frase 2 de 8")).toBeVisible();
+  await expect(page.getByText("Frase 2 de 5")).toBeVisible();
 
   await page.goto("/entrevista");
   await page.getByRole("button", { name: "Empezar entrevista" }).click();

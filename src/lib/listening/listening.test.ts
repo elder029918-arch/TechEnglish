@@ -67,11 +67,11 @@ describe("checkBlanks", () => {
 import { pickSession, sessionBank } from "./session";
 
 describe("pickSession", () => {
-  it("6 de su nivel + 2 del anterior, empezando por repaso", () => {
+  it("sesión corta: 4 de su nivel + 1 del anterior, empezando por repaso", () => {
     const s = pickSession("B1", new Map());
-    expect(s).toHaveLength(8);
-    expect(s.filter((x) => x.level === "B1")).toHaveLength(6);
-    expect(s.filter((x) => x.level === "A2")).toHaveLength(2);
+    expect(s).toHaveLength(5);
+    expect(s.filter((x) => x.level === "B1")).toHaveLength(4);
+    expect(s.filter((x) => x.level === "A2")).toHaveLength(1);
     expect(s[0].level).toBe("A2");
   });
   it("A1 solo usa A1", () => {

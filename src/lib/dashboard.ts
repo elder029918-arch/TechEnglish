@@ -2,6 +2,8 @@ import "server-only";
 import type { Profile } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { currentShift } from "@/lib/progress/shift";
+import type { Skill } from "@/lib/exam/scoring";
+import { SKILL_KEYS, SKILL_MODULES, skillLevels, type SkillKey, type SkillSignals } from "@/lib/progress/skills";
 import { summarizeStudy } from "@/lib/progress/summary";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -41,6 +43,8 @@ const MODULE_NAMES: Record<string, string> = {
   PRONUNCIATION: "Pronunciación",
   INTERVIEW: "Entrevista",
   EXAM: "Examen",
+  REVIEW: "Mis errores",
+  CHALLENGE: "Reto 60 s",
 };
 
 /** Detalle del panel de progreso: tiempo y precisión por módulo, exámenes y errores recientes. */
@@ -75,4 +79,32 @@ export async function getProgressDetails(profile: Profile, now = new Date()) {
     }),
     recentErrors: recentErrors.map((e) => ({ ...e, moduleName: MODULE_NAMES[e.module] ?? e.module })),
   };
+}
+
+/** Nivel estimado de cada habilidad (precisión de 30 días + último examen semanal). */
+export async function getSkillLevels(profile: Profile, now = new Date()) {
+  const month = new Date(now.getTime() - 30 * DAY_MS);
+  const [firstTries, reviews, exam] = await Promise.all([
+    prisma.attempt.groupBy({ by: ["module", "correct"], where: { userId: profile.id, attemptNo: 1, createdAt: { gte: month } }, _count: { _all: true } }),
+    prisma.review.groupBy({ by: ["quality"], where: { userId: profile.id, reviewedAt: { gte: month } }, _count: { _all: true } }),
+    prisma.exam.findFirst({ where: { userId: profile.id, kind: "WEEKLY", finishedAt: { gte: new Date(now.getTime() - 45 * DAY_MS) } }, orderBy: { finishedAt: "desc" }, select: { scores: true } }),
+  ]);
+  const signals: Partial<Record<SkillKey, SkillSignals>> = {};
+  const add = (k: SkillKey, ok: number, total: number) => {
+    const s = (signals[k] ??= { ok: 0, total: 0 });
+    s.ok += ok;
+    s.total += total;
+  };
+  for (const g of firstTries) {
+    const key = SKILL_KEYS.find((k) => SKILL_MODULES[k].includes(g.module));
+    if (key) add(key, g.correct ? g._count._all : 0, g._count._all);
+  }
+  for (const r of reviews) add("vocab", r.quality >= 3 ? r._count._all : 0, r._count._all);
+  const examSkills = (exam?.scores as { skills?: Partial<Record<Skill, number>> } | null)?.skills;
+  if (examSkills) {
+    for (const [k, v] of Object.entries(examSkills) as [Skill, number][]) {
+      if (typeof v === "number") (signals[k] ??= { ok: 0, total: 0 }).exam = v;
+    }
+  }
+  return skillLevels(profile.level, signals);
 }

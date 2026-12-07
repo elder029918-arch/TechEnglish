@@ -38,6 +38,10 @@ enum Module {
   PRONUNCIATION
   INTERVIEW
   EXAM
+  /// Repaso de los errores propios.
+  REVIEW
+  /// Reto rápido de 60 segundos.
+  CHALLENGE
 }
 
 /// Enfoque del contenido: inglés para soporte TI, inglés general o ambos.
@@ -167,6 +171,10 @@ model ErrorLog {
   original    String
   correction  String
   explanation String
+  /// Aciertos seguidos en «Repaso de mis errores»; con 2 queda dominado.
+  reviewOk       Int       @default(0)
+  lastReviewedAt DateTime?
+  masteredAt     DateTime?
   createdAt   DateTime      @default(now())
   user        Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
 

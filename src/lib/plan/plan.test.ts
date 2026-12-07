@@ -4,11 +4,16 @@ import { buildPlan, nextBlock, planProgress } from "./plan";
 const sum = (b: { minutes: number }[]) => b.reduce((a, x) => a + x.minutes, 0);
 
 describe("buildPlan", () => {
-  it("reparte la meta en mañana y tarde, en bloques de máximo 60 min", () => {
+  it("reparte la meta en mañana y tarde, en bloques cortos que se alternan", () => {
     const p = buildPlan({ goalMinutes: 480, weak: [], examDue: false });
     expect(Math.abs(sum(p) - 480)).toBeLessThanOrEqual(25);
-    expect(p.every((b) => b.minutes <= 60 && b.minutes >= 5)).toBe(true);
-    expect(p[0]).toMatchObject({ shift: "mañana", module: "VOCABULARY" });
+    expect(p.every((b) => b.minutes <= 20 && b.minutes >= 5)).toBe(true);
+    expect(p[0]).toMatchObject({ shift: "mañana", module: "CHALLENGE", minutes: 5 });
+    expect(p[1]).toMatchObject({ shift: "mañana", module: "VOCABULARY" });
+    // Nunca dos bloques seguidos del mismo módulo en la mañana.
+    const am = p.filter((b) => b.shift === "mañana").map((b) => b.module);
+    expect(am.every((m, i) => i === 0 || m !== am[i - 1])).toBe(true);
+    expect(p.some((b) => b.module === "REVIEW")).toBe(true);
     expect(p.some((b) => b.shift === "tarde" && b.module === "CONVERSATION")).toBe(true);
   });
   it("las habilidades débiles reciben más tiempo, con el motivo", () => {
@@ -27,7 +32,7 @@ describe("buildPlan", () => {
 describe("planProgress / nextBlock", () => {
   it("llena los bloques de cada módulo en orden y elige el siguiente del turno", () => {
     const blocks = buildPlan({ goalMinutes: 480, weak: [], examDue: false });
-    const prog = planProgress(blocks, { VOCABULARY: 1000, LISTENING: 10 });
+    const prog = planProgress(blocks, { CHALLENGE: 100, VOCABULARY: 1000, LISTENING: 10 });
     expect(prog.filter((b) => b.module === "VOCABULARY").every((b) => b.complete)).toBe(true);
     const listening = prog.find((b) => b.module === "LISTENING")!;
     expect(listening.done).toBe(10);

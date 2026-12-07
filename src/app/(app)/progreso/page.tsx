@@ -3,7 +3,8 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 import { Flame, Timer } from "lucide-react";
 import { ProgressRing } from "@/components/ProgressRing";
 import { requireProfile } from "@/lib/auth/user";
-import { getDashboardData, getProgressDetails } from "@/lib/dashboard";
+import { SkillLevels } from "@/components/SkillLevels";
+import { getDashboardData, getProgressDetails, getSkillLevels } from "@/lib/dashboard";
 import { SKILL_LABELS, SKILLS } from "@/lib/exam/scoring";
 import { ERROR_CATEGORY_LABELS } from "@/lib/errorCategories";
 import { goalFor, LEVEL_INFO, levelPercent } from "@/lib/levels";
@@ -11,7 +12,7 @@ import { goalFor, LEVEL_INFO, levelPercent } from "@/lib/levels";
 
 async function ProgresoContent() {
   const profile = await requireProfile();
-  const [{ summary: s, learnedWords, topErrors }, details] = await Promise.all([getDashboardData(profile), getProgressDetails(profile)]);
+  const [{ summary: s, learnedWords, topErrors }, details, skills] = await Promise.all([getDashboardData(profile), getProgressDetails(profile), getSkillLevels(profile)]);
   const lastWeekly = details.exams.find((e) => e.kind === "WEEKLY" && e.skills);
   const maxModule = Math.max(1, ...details.moduleMinutes.map((m) => m.minutes));
   const maxDay = Math.max(1, ...s.last7Days.map((d) => d.minutes));
@@ -31,6 +32,12 @@ async function ProgresoContent() {
           <p className="text-3xl font-extrabold text-brand">{profile.level}</p>
           <p className="text-sm text-ink-2">{LEVEL_INFO[profile.level].name}. Tu meta: {goal}. Se recalcula con cada examen semanal.</p>
         </div>
+      </section>
+
+      <section aria-labelledby="habilidades" className="space-y-3 rounded-3xl bg-card p-4 shadow-soft">
+        <h2 id="habilidades" className="font-bold">Nivel por habilidad</h2>
+        <SkillLevels skills={skills} />
+        <p className="text-xs text-ink-2">Según tus aciertos a la primera de los últimos 30 días y tu último examen. ↑ = fuerte, ↓ = por reforzar.</p>
       </section>
 
       <dl className="grid grid-cols-3 gap-3">

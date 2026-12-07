@@ -52,5 +52,5 @@ test("inglés general: enfoque en el perfil y contenido nuevo creado con IA", as
 
   // Escucha: frases generales; al crear frases nuevas con IA salen primero
   await page.goto("/escucha");
-  await expect(page.getByText("Frase 1 de 8")).toBeVisible();
+  await expect(page.getByText("Frase 1 de 5")).toBeVisible();
 });

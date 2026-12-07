@@ -2,7 +2,8 @@ import { focusOrder, type Focus } from "@/lib/focus";
 import { levelIndex, LEVELS, type Level } from "@/lib/levels";
 import { SENTENCES, type ListeningSentence } from "./bank";
 
-export const SESSION_SIZE = 8;
+/** Sesiones cortas: 5 frases (4 de tu nivel + 1 de repaso). */
+export const SESSION_SIZE = 5;
 export const MODES = ["dictado", "completar"] as const;
 export type ListeningMode = (typeof MODES)[number];
 
@@ -18,7 +19,7 @@ export interface SentenceHistory {
 }
 
 /**
- * Elige las frases de la sesión: 6 de su nivel y 2 del nivel anterior (repaso).
+ * Elige las frases de la sesión: la mayoría de su nivel y una del nivel anterior (repaso).
  * Primero las que nunca dominó, luego las que hace más tiempo no practica.
  */
 export function pickSession(

@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import Link from "next/link";
-import { CheckCircle2, ChevronRight, Flame } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronRight, Flame, Zap } from "lucide-react";
+import { SkillLevels } from "@/components/SkillLevels";
 import { ModuleIcon } from "@/components/ModuleIcon";
 import { ProgressRing } from "@/components/ProgressRing";
 import { requireProfile } from "@/lib/auth/user";
-import { getDashboardData } from "@/lib/dashboard";
+import { getDashboardData, getSkillLevels } from "@/lib/dashboard";
+import { getTodayXp } from "@/lib/progress/todayXp";
 import { moduleByHref } from "@/lib/modules";
 import { MODULE_HREF, MODULE_TITLE } from "@/lib/plan/plan";
 import { getTodayPlan } from "@/lib/plan/today";
@@ -13,13 +15,15 @@ import { formatMinutes } from "@/lib/progress/shift";
 import { goalFor, LEVEL_INFO } from "@/lib/levels";
 import { redirect } from "next/navigation";
 
-const QUICK = ["/conversacion", "/escucha", "/pronunciacion", "/vocabulario"];
+const QUICK = ["/reto", "/repaso", "/conversacion", "/vocabulario"];
 
 async function HoyContent() {
   const profile = await requireProfile();
   // Primero se mide el nivel real; el plan arranca desde ahí.
   if (!profile.placedAt) redirect("/evaluacion");
-  const [{ summary: s, shift, learnedWords }, { next }] = await Promise.all([getDashboardData(profile), getTodayPlan(profile)]);
+  const [{ summary: s, shift, learnedWords }, { next }, xp, skills] = await Promise.all([getDashboardData(profile), getTodayPlan(profile), getTodayXp(profile), getSkillLevels(profile)]);
+  const xpPct = Math.min(100, Math.round((xp.xp / xp.goal) * 100));
+  const atRisk = s.streak > 0 && s.todayMinutes === 0 && xp.xp === 0;
   const left = Math.max(0, profile.dailyGoalMinutes - s.todayMinutes);
 
   return (
@@ -36,6 +40,34 @@ async function HoyContent() {
           {s.streak}
         </span>
       </header>
+
+      {atRisk && (
+        <Link href="/reto" className="flex items-center gap-3 rounded-3xl border-2 border-warn bg-warn-soft p-4 text-warn-ink">
+          <AlertTriangle className="size-6 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-extrabold">¡Tu racha de {s.streak} {s.streak === 1 ? "día" : "días"} está en peligro!</span>
+            <span className="block text-sm">Haz un reto de 60 segundos para salvarla.</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+        </Link>
+      )}
+
+      <section aria-labelledby="xp-titulo" className="rounded-3xl bg-card p-4 shadow-soft">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="xp-titulo" className="flex items-center gap-1.5 font-bold">
+            <Zap className="size-5 text-warn" aria-hidden="true" /> XP de hoy
+          </h2>
+          <span className="font-extrabold" data-testid="xp-hoy">
+            {xp.xp} / {xp.goal} XP
+          </span>
+        </div>
+        <div className="mt-2 h-3 overflow-hidden rounded-full bg-bg" role="progressbar" aria-label="Meta diaria de XP" aria-valuenow={xpPct} aria-valuemin={0} aria-valuemax={100}>
+          <div className={`h-full rounded-full transition-all ${xpPct >= 100 ? "bg-ok" : "bg-brand"}`} style={{ width: `${xpPct}%` }} />
+        </div>
+        <p className="mt-1.5 text-sm text-ink-2">
+          {xpPct >= 100 ? "¡Meta de XP cumplida! Cada acierto extra suma a tu progreso." : "Acierto a la primera = 10 XP · después de un regaño = 5 XP."}
+        </p>
+      </section>
 
       <section aria-labelledby="hoy-titulo" className="bg-hero relative overflow-hidden rounded-3xl p-5 text-white shadow-brand">
         <span aria-hidden="true" className="absolute -top-12 -right-12 size-44 rounded-full bg-white/10" />
@@ -73,6 +105,9 @@ async function HoyContent() {
         <div className="mt-2 flex items-center gap-4">
           <span className="text-3xl font-extrabold text-brand">{profile.level}</span>
           <p className="text-sm text-ink-2">{LEVEL_INFO[profile.level].name}. El examen semanal medirá tu avance y ajustará tu plan.</p>
+        </div>
+        <div className="mt-3">
+          <SkillLevels skills={skills} />
         </div>
       </section>
 

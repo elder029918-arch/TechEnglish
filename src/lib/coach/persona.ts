@@ -115,6 +115,29 @@ export function readingScold(severity: Severity, attempt: number): string {
   }
 }
 
+/** Regaño del repaso de errores: repetiste un error que ya habías cometido. */
+export function reviewScold(severity: Severity, attempt: number): string {
+  switch (severity) {
+    case "SUAVE":
+      return "Ese es el mismo error de antes. Lee la explicación y escríbelo bien.";
+    case "FIRME":
+      return attempt > 1 ? "Sigues cometiendo el mismo error. Lee la explicación y corrígelo." : "Otra vez el mismo error. Escríbelo bien.";
+    case "DURO":
+      if (attempt >= 3) return `¡Intento ${attempt}! ¡Es TU error de siempre! Lee la explicación y escríbelo bien de una vez.`;
+      if (attempt === 2) return "¡No! ¡El mismo error otra vez! ¿Para qué lo repasamos? ¡Corrígelo!";
+      return "¡Mal! Ese error ya lo habías cometido. ¡Hoy se corrige!";
+  }
+}
+
+/** Frase al terminar el reto rápido. */
+export function challengeVerdict(severity: Severity, correct: number, total: number, record: boolean): string {
+  if (record) return `¡Nuevo récord! ${correct} aciertos. ¡Eso es velocidad!`;
+  const pct = total ? correct / total : 0;
+  if (pct >= 0.8) return "¡Muy bien! Rápido y sin muchos errores.";
+  if (severity === "DURO") return pct < 0.5 ? "¡Demasiados errores! Más atención y menos prisa. ¡Otra vez!" : "Bien, pero puedes más. ¡Otra ronda!";
+  return pct < 0.5 ? "Muchos errores. Ve con más calma y vuelve a intentarlo." : "Bien. Intenta superar tu récord.";
+}
+
 /** Regaño de pronunciación: el reconocedor no entendió algunas palabras. */
 export function pronunciationScold(severity: Severity, attempt: number, missed: string[]): string {
   const words = missed.slice(0, 3).join(", ");

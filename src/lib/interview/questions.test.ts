@@ -7,7 +7,7 @@ describe("pickInterview", () => {
     expect(qs[0].kind).toBe("Presentación");
     expect(qs.at(-1)!.kind).toBe("Cierre");
     expect(new Set(qs.map((q) => q.id)).size).toBe(qs.length);
-    expect(qs.length).toBeGreaterThanOrEqual(6);
+    expect(qs).toHaveLength(5);
   });
   it("A1 no recibe preguntas de B2 en adelante", () => {
     expect(pickInterview("A1", new Set()).every((q) => ["A1", "A2"].includes(q.minLevel))).toBe(true);
@@ -25,7 +25,7 @@ describe("pickInterview", () => {
 describe("enfoque de la entrevista", () => {
   it("inglés general: solo preguntas generales, sin técnicas", () => {
     const qs = pickInterview("B1", new Set(), undefined, "GENERAL");
-    expect(qs.length).toBeGreaterThanOrEqual(6);
+    expect(qs.length).toBeGreaterThanOrEqual(5);
     expect(qs.every((q) => q.topic === "general")).toBe(true);
     expect(qs.some((q) => q.kind === "Técnica")).toBe(false);
   });

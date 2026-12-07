@@ -63,7 +63,8 @@ export function minWordsFor(level: Level): number {
   return [10, 15, 25, 35, 45][levelIndex(level)];
 }
 
-const PLAN: QuestionKind[] = ["Presentación", "Experiencia", "Técnica", "Experiencia", "Situación", "Técnica", "Cierre"];
+/** Entrevista corta: 5 preguntas, una de cada tipo. */
+const PLAN: QuestionKind[] = ["Presentación", "Experiencia", "Técnica", "Situación", "Cierre"];
 
 /**
  * Preguntas de la sesión: una de cada tipo en orden de entrevista real, adecuadas al nivel
