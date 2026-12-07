@@ -2,9 +2,10 @@
 [build]
   command = "npm run build"
   publish = ".next"
-  # Solo se construye la rama main (producción). Cualquier otra rama se ignora para no gastar
-  # minutos de build del plan gratis (exit 0 = no construir).
-  ignore = "if [ \"$BRANCH\" = \"main\" ]; then exit 1; else exit 0; fi"
+  # Solo se construye la rama main (producción), y solo si cambió algo de la web: los cambios
+  # que tocan únicamente la app Android, GitHub Actions o la documentación no gastan builds
+  # del plan gratis (exit 0 = no construir).
+  ignore = "if [ \"$BRANCH\" != \"main\" ]; then exit 0; fi; [ -n \"$CACHED_COMMIT_REF\" ] || exit 1; git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude).github' ':(exclude)android' ':(exclude)docs' ':(exclude)README.md'"
 
 [build.environment]
   NODE_VERSION = "22"
