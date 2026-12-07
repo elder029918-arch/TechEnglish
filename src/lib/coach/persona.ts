@@ -100,3 +100,32 @@ export function listeningScold(severity: Severity, attempt: number, wrongCount: 
       return `¡Mal! ${p}. Así no entiendes a un cliente. Otra vez.`;
   }
 }
+
+/** Regaño de comprensión lectora (respuesta equivocada). */
+export function readingScold(severity: Severity, attempt: number): string {
+  switch (severity) {
+    case "SUAVE":
+      return "No es esa. Vuelve a leer el párrafo con calma.";
+    case "FIRME":
+      return attempt > 1 ? "Otra vez mal. No adivines: busca la frase exacta en el texto." : "Respuesta equivocada. Léelo de nuevo.";
+    case "DURO":
+      if (attempt >= 3) return `¡Intento ${attempt}! La respuesta está escrita en el texto. ¡Lee palabra por palabra!`;
+      if (attempt === 2) return "¡No! Otra vez mal. ¡Deja de adivinar y lee!";
+      return "¡Mal! Esa no es. Lee el texto otra vez, con atención.";
+  }
+}
+
+/** Regaño de pronunciación: el reconocedor no entendió algunas palabras. */
+export function pronunciationScold(severity: Severity, attempt: number, missed: string[]): string {
+  const words = missed.slice(0, 3).join(", ");
+  switch (severity) {
+    case "SUAVE":
+      return `Casi. No se entendió: ${words}. Escucha el modelo y repite despacio.`;
+    case "FIRME":
+      return attempt > 1 ? `Otra vez no se entiende: ${words}. Exagera cada sonido.` : `No se entendió: ${words}. Repítelo con claridad.`;
+    case "DURO":
+      if (attempt >= 3) return `¡Intento ${attempt}! Un cliente no entendería ${words}. ¡Abre la boca y pronuncia cada sonido!`;
+      if (attempt === 2) return `¡No! Sigue sin entenderse: ${words}. ¡Otra vez, más claro!`;
+      return `¡Mal! No se entiende: ${words}. Repítelo bien.`;
+  }
+}

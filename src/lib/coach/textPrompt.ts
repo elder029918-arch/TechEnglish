@@ -1,0 +1,34 @@
+import type { CefrLevel } from "@/generated/prisma/enums";
+import { goalFor } from "@/lib/levels";
+import { scoldingInstructions, type Severity } from "./persona";
+
+/** System prompt para corregir textos largos (escritura o respuestas de entrevista). Estable: se cachea. */
+export function buildTextCoachPrompt(kind: "writing" | "interview", level: CefrLevel, severity: Severity): string {
+  const what =
+    kind === "writing"
+      ? "written replies to IT support tickets and customer emails. Judge them as professional written English: grammar, verb tenses, articles, prepositions, word order, vocabulary, spelling and a polite, clear support tone."
+      : "spoken answers in a job interview for a bilingual IT support position. The answer may come from voice recognition: ignore capitalization and punctuation and do not report SPELLING. Judge grammar, tenses, vocabulary, fluency and a confident, professional tone. In \"content\" also say whether the answer is convincing for an interviewer (STAR structure for behavioral questions, concrete examples, clear steps for technical questions).";
+  return `You are the English coach in a practice app for a Spanish-speaking IT support agent (current level ${level}, goal ${goalFor(level)}). You correct ${what}
+
+Rules:
+- Do not invent errors. A correct text has an empty errors list. Never report a fragment whose correction is identical.
+- "corrected" keeps the student's text with the minimum fixes (same meaning and structure).
+- "model_answer" is an excellent answer in English at level ${goalFor(level)}, of similar length, that the student can learn from.
+- Every explanation, "content", "tips" and "scold" are in SPANISH. Practice text (corrected, model_answer) is in ENGLISH.
+- task_completed is about content only: true when the text actually does what the task asks.
+- If there are errors, "scold" must tell the student to rewrite it correctly. If there are no errors, leave "scold" empty.
+
+Coach tone (in Spanish):
+${scoldingInstructions(severity)}`;
+}
+
+export function buildTextCoachMessage(task: string, text: string, attemptNo: number): string {
+  const retry = attemptNo > 1 ? `\nThis is attempt number ${attemptNo}: earlier attempts had errors. Repeated mistakes deserve a stronger reaction, according to the tone.` : "";
+  return `Task:
+${task}
+
+Student's answer:
+"""${text}"""${retry}
+
+Correct it.`;
+}

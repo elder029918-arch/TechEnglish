@@ -1,4 +1,5 @@
 import "server-only";
+import type { Module } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db";
 import type { SentenceHistory } from "./session";
 
@@ -7,10 +8,10 @@ interface AttemptMeta {
   captions?: boolean;
 }
 
-/** Historial de escucha del usuario (últimos 60 días), por frase. */
-export async function listeningHistory(userId: string, now = new Date()): Promise<Map<string, SentenceHistory>> {
+/** Historial por frase (últimos 60 días) en escucha o pronunciación. */
+export async function listeningHistory(userId: string, now = new Date(), module: Module = "LISTENING"): Promise<Map<string, SentenceHistory>> {
   const rows = await prisma.attempt.findMany({
-    where: { userId, module: "LISTENING", correct: true, createdAt: { gte: new Date(now.getTime() - 60 * 864e5) } },
+    where: { userId, module, correct: true, createdAt: { gte: new Date(now.getTime() - 60 * 864e5) } },
     select: { feedback: true, createdAt: true },
   });
   const map = new Map<string, SentenceHistory>();

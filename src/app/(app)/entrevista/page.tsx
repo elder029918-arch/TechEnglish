@@ -1,5 +1,21 @@
-import { ComingSoon } from "@/components/ComingSoon";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/PageSkeleton";
+import { requireProfile } from "@/lib/auth/user";
+import { minWordsFor, pickInterview } from "@/lib/interview/questions";
+import { completedIds } from "@/lib/progress/completed";
+import { InterviewSession } from "./InterviewSession";
 
-export default function Page() {
-  return <ComingSoon href="/entrevista" />;
+async function EntrevistaContent() {
+  const profile = await requireProfile();
+  const answered = await completedIds(profile.id, "INTERVIEW", "questionId");
+  const questions = pickInterview(profile.level, answered).map(({ id, kind, question, tip }) => ({ id, kind, question, tip }));
+  return <InterviewSession questions={questions} minWords={minWordsFor(profile.level)} severity={profile.severity} ttsRate={profile.ttsRate} />;
+}
+
+export default function EntrevistaPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <EntrevistaContent />
+    </Suspense>
+  );
 }
