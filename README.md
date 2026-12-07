@@ -61,6 +61,26 @@ npm run cap:sync            # copia la config y los plugins al proyecto Android
 npm run android:open        # abre el proyecto en Android Studio → botón ▶ Run
 ```
 
+### Descargar el APK sin PC (GitHub Actions)
+
+El workflow `.github/workflows/android-apk.yml` construye el APK cuando cambia algo de la app
+nativa en `main`, o a mano en **Actions → APK Android → Run workflow**. Se descarga en:
+
+- **Releases → «App Android (última versión)» → `TechEnglish-Coach.apk`** (directo desde el celular).
+- **Actions → la ejecución → Artifacts** (en .zip, guardado 30 días).
+
+Firma fija (opcional, para que cada APK nuevo se instale encima del anterior sin desinstalar):
+crea un keystore y guárdalo en **Settings → Secrets and variables → Actions** como
+`ANDROID_KEYSTORE_BASE64` (el archivo en base64), `ANDROID_KEYSTORE_PASSWORD` y `ANDROID_KEY_ALIAS`.
+
+```bash
+keytool -genkeypair -v -keystore techenglish.keystore -alias techenglish -keyalg RSA -keysize 2048 -validity 10000
+```
+
+```bash
+base64 -w0 techenglish.keystore
+```
+
 ¿A qué servidor se conecta? Variable `CAP_SERVER_URL` al hacer `cap:sync`:
 
 | Dónde pruebas | Valor |
