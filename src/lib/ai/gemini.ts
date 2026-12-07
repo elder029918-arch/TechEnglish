@@ -3,8 +3,8 @@ import { ApiError, GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { AiUnavailableError, type StructuredRequest } from "./types";
 
-/** Modelo de Gemini (nivel gratuito). El alias «latest» evita que quede obsoleto. */
-export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
+/** Modelo de Gemini (nivel gratuito). Si Google lo retira (404), se elige otro automáticamente. */
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 
 let client: GoogleGenAI | undefined;
 

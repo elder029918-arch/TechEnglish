@@ -43,9 +43,9 @@ describe("chooseFlashModel", () => {
 describe("cadena de IA gratuitas", async () => {
   const { providerChain, runChain, AllProvidersFailedError, aiErrorMessage } = await import("./index");
   const { extractJson, CompatHttpError } = await import("./openaiCompat");
-  it("Gemini → Groq → Cloudflare; Claude solo si se pide o no hay gratuitas", () => {
+  it("Groq → Gemini → Cloudflare; Claude solo si se pide o no hay gratuitas", () => {
     const all = { GEMINI_API_KEY: "a", GROQ_API_KEY: "b", CLOUDFLARE_ACCOUNT_ID: "c", CLOUDFLARE_API_TOKEN: "d", ANTHROPIC_API_KEY: "e" };
-    expect(providerChain(all)).toEqual(["gemini", "groq", "cloudflare"]);
+    expect(providerChain(all)).toEqual(["groq", "gemini", "cloudflare"]);
     expect(providerChain({ ...all, AI_PROVIDER: "groq" })).toEqual(["groq", "gemini", "cloudflare"]);
     expect(providerChain({ GROQ_API_KEY: "b", CLOUDFLARE_ACCOUNT_ID: "c" })).toEqual(["groq"]);
     expect(providerChain({ ANTHROPIC_API_KEY: "e" })).toEqual(["anthropic"]);

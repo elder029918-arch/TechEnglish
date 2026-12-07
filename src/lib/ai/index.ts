@@ -10,7 +10,8 @@ export { AiUnavailableError } from "./types";
 export type AiProvider = "gemini" | "groq" | "cloudflare" | "anthropic";
 type Env = Record<string, string | undefined>;
 
-const FREE: AiProvider[] = ["gemini", "groq", "cloudflare"];
+/** Groq primero: en las pruebas responde en menos de 1 s; Gemini tarda 6-15 s y a menudo está saturado. */
+const FREE: AiProvider[] = ["groq", "gemini", "cloudflare"];
 
 function hasKey(p: AiProvider, env: Env): boolean {
   switch (p) {
@@ -26,7 +27,7 @@ function hasKey(p: AiProvider, env: Env): boolean {
 }
 
 /**
- * Orden en que se prueban las IA. Las gratuitas (Gemini → Groq → Cloudflare) que tengan clave;
+ * Orden en que se prueban las IA. Las gratuitas (Groq → Gemini → Cloudflare) que tengan clave;
  * si una está saturada o sin cupo se pasa a la siguiente. Claude (de pago) solo entra si
  * AI_PROVIDER=anthropic o si no hay ninguna gratuita configurada.
  */

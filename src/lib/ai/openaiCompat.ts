@@ -30,7 +30,7 @@ export class CompatHttpError extends Error {
 
 export function groqProvider(env: Record<string, string | undefined> = process.env): CompatProvider | null {
   if (!env.GROQ_API_KEY) return null;
-  return { name: "groq", baseUrl: "https://api.groq.com/openai/v1", apiKey: env.GROQ_API_KEY, model: env.GROQ_MODEL || "llama-3.3-70b-versatile", jsonMode: true };
+  return { name: "groq", baseUrl: "https://api.groq.com/openai/v1", apiKey: env.GROQ_API_KEY, model: env.GROQ_MODEL || "openai/gpt-oss-120b", jsonMode: true };
 }
 
 export function cloudflareProvider(env: Record<string, string | undefined> = process.env): CompatProvider | null {
@@ -60,7 +60,7 @@ function schemaInstruction(schema: z.ZodType): string {
 }
 
 /** Modelos de Groq preferidos si el configurado ya no existe. */
-const GROQ_PREFERENCE = [/llama-3\.3-70b/, /gpt-oss-120b/, /llama-4/, /qwen/, /gpt-oss-20b/, /llama/];
+const GROQ_PREFERENCE = [/gpt-oss-120b/, /llama-3\.3-70b/, /llama-4/, /qwen/, /gpt-oss-20b/, /llama/];
 
 async function groqFallbackModel(p: CompatProvider): Promise<string | undefined> {
   const res = await fetch(`${p.baseUrl}/models`, { headers: { Authorization: `Bearer ${p.apiKey}` }, signal: AbortSignal.timeout(8000) });
@@ -120,7 +120,8 @@ let groqModelOverride: string | undefined;
 /** Respuesta estructurada (validada con zod) desde Groq o Cloudflare. */
 export async function compatStructured<S extends z.ZodType>(p: CompatProvider, opts: StructuredRequest<S>): Promise<z.infer<S>> {
   const system = opts.system + schemaInstruction(opts.schema);
-  const maxTokens = Math.min(opts.maxTokens ?? 4000, 4096);
+  // gpt-oss razona antes de responder: se deja margen de tokens.
+  const maxTokens = Math.min((opts.maxTokens ?? 4000) + (p.name === "groq" ? 2000 : 0), p.name === "groq" ? 8192 : 4096);
   const model = (p.name === "groq" && groqModelOverride) || p.model;
   let text: string;
   try {
