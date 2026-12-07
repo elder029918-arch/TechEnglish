@@ -1,0 +1,43 @@
+import { expect, type Page } from "@playwright/test";
+import { PLACEMENT_ITEMS } from "../src/lib/placement/bank";
+
+export const PASSWORD = "clave-segura-123";
+
+export async function signUp(page: Page, email: string) {
+  await page.goto("/login");
+  await page.getByText("Crear cuenta", { exact: true }).click();
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Contraseña").fill(PASSWORD);
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  // Usuario nuevo: primero la evaluación de nivel
+  await expect(page.getByRole("heading", { name: "Antes de empezar, midamos tu nivel" })).toBeVisible();
+}
+
+/**
+ * Responde la evaluación. `knownLevels`: niveles cuyas preguntas responde bien; el resto, «No lo sé».
+ * `writing`: texto de la escritura (vacío = omitir).
+ */
+export async function takePlacement(page: Page, knownLevels: string[] = [], writing = "") {
+  await page.getByRole("button", { name: "Empezar evaluación" }).click();
+  for (let n = 0; n < PLACEMENT_ITEMS.length; n++) {
+    const prompt = (await page.locator("fieldset p.text-xl").innerText()).trim();
+    const item = PLACEMENT_ITEMS.find((i) => i.prompt === prompt);
+    if (!item) throw new Error(`Pregunta desconocida: ${prompt}`);
+    const label = knownLevels.includes(item.level) ? item.options[item.answer] : "No lo sé";
+    await page.getByRole("radio", { name: label, exact: true }).check();
+    await page.getByRole("button", { name: /Siguiente|Ir a la escritura/ }).click();
+  }
+  await expect(page.getByRole("heading", { name: "Última parte: escritura" })).toBeVisible();
+  if (writing) {
+    await page.getByLabel("Tu respuesta en inglés").fill(writing);
+    await page.getByRole("button", { name: "Terminar y ver mi nivel" }).click();
+  } else {
+    await page.getByRole("button", { name: /omitir/ }).click();
+  }
+  await expect(page.getByText("Tu nivel", { exact: true })).toBeVisible();
+}
+
+export async function startPlan(page: Page) {
+  await page.getByRole("button", { name: "Empezar mi plan" }).click();
+  await expect(page.getByRole("heading", { name: /Hola/, level: 1 })).toBeVisible();
+}

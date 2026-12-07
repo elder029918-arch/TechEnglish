@@ -8,11 +8,15 @@ import { requireProfile } from "@/lib/auth/user";
 import { getDashboardData } from "@/lib/dashboard";
 import { moduleByHref } from "@/lib/modules";
 import { formatMinutes } from "@/lib/progress/shift";
+import { goalFor, LEVEL_INFO } from "@/lib/levels";
+import { redirect } from "next/navigation";
 
 const QUICK = ["/conversacion", "/escucha", "/pronunciacion", "/vocabulario"];
 
 async function HoyContent() {
   const profile = await requireProfile();
+  // Primero se mide el nivel real; el plan arranca desde ahí.
+  if (!profile.placedAt) redirect("/evaluacion");
   const { summary: s, shift, learnedWords } = await getDashboardData(profile);
   const left = Math.max(0, profile.dailyGoalMinutes - s.todayMinutes);
 
@@ -62,11 +66,11 @@ async function HoyContent() {
       <section aria-labelledby="nivel-titulo" className="rounded-3xl bg-card p-4 shadow-soft">
         <div className="flex items-center justify-between">
           <h2 id="nivel-titulo" className="font-bold">Tu nivel</h2>
-          <span className="text-sm text-ink-2">Meta: B2</span>
+          <span className="text-sm text-ink-2">Meta: {goalFor(profile.level)}</span>
         </div>
         <div className="mt-2 flex items-center gap-4">
           <span className="text-3xl font-extrabold text-brand">{profile.level}</span>
-          <p className="text-sm text-ink-2">El examen semanal medirá tu avance y ajustará tu plan.</p>
+          <p className="text-sm text-ink-2">{LEVEL_INFO[profile.level].name}. El examen semanal medirá tu avance y ajustará tu plan.</p>
         </div>
       </section>
 

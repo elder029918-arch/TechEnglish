@@ -110,6 +110,13 @@ npx capacitor-assets generate --android --iconBackgroundColor '#4f46e5' --iconBa
 
 Ver [docs/despliegue.md](docs/despliegue.md). Se hace al terminar el proyecto (etapa 10).
 
+## Evaluación inicial de nivel
+
+Al registrarte, la app te lleva a `/evaluacion` antes de empezar: 20 preguntas de gramática y
+vocabulario (A1–C1), 6 de escucha y una respuesta escrita que Claude califica (en el servidor).
+El nivel final pondera 2/3 la parte objetiva y 1/3 la escritura (`src/lib/placement/scoring.ts`).
+Se puede repetir desde Perfil. La meta es B2, o C1 si ya estás en B2.
+
 ## Cómo funcionan las llamadas (etapa 2)
 
 1. Eliges un escenario (contraseña bloqueada, impresora, VPN…). Tú eres el agente; Claude es el cliente.

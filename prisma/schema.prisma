@@ -11,9 +11,16 @@ datasource db {
 }
 
 enum CefrLevel {
+  A1
   A2
   B1
   B2
+  C1
+}
+
+enum ExamKind {
+  PLACEMENT
+  WEEKLY
 }
 
 enum Severity {
@@ -52,6 +59,8 @@ model Profile {
   email            String
   displayName      String?
   level            CefrLevel @default(A2)
+  /// Cuándo hizo la evaluación inicial de nivel (null = aún no).
+  placedAt         DateTime?
   severity         Severity  @default(DURO)
   /// Intentos fallidos antes de mostrar la respuesta. 0 = nunca la muestra.
   maxAttempts      Int       @default(3)
@@ -150,6 +159,7 @@ model ErrorLog {
 model Exam {
   id             String     @id @default(uuid()) @db.Uuid
   userId         String     @db.Uuid
+  kind           ExamKind   @default(WEEKLY)
   startedAt      DateTime   @default(now())
   finishedAt     DateTime?
   scores         Json?

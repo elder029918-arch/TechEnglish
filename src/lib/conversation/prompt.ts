@@ -1,17 +1,20 @@
 import { scoldingInstructions, type Severity } from "@/lib/coach/persona";
+import { goalFor } from "@/lib/levels";
 import type { CefrLevel } from "@/generated/prisma/enums";
 import type { Scenario } from "./scenarios";
 import type { TurnRequest } from "./feedback";
 
 const LEVEL_STYLE: Record<CefrLevel, string> = {
+  A1: "Speak as the customer using very short, very simple sentences (A1): basic everyday words, present simple, one idea per sentence. Speak slowly. Repeat or rephrase if the agent seems lost.",
   A2: "Speak as the customer using short, simple sentences (A2): common words, present and past simple, one idea per sentence. Speak slowly and clearly.",
   B1: "Speak as the customer at B1: everyday expressions, some phrasal verbs, sentences of normal length.",
   B2: "Speak as the customer at B2: natural native speed, idioms, polite pressure and follow-up questions.",
+  C1: "Speak as the customer at C1: fast, natural and nuanced, with idioms, indirect requests and demanding follow-up questions.",
 };
 
 /** System prompt estable (se cachea): rol, escenario, nivel y tono de regaño. */
 export function buildSystemPrompt(scenario: Scenario, level: CefrLevel, severity: Severity): string {
-  return `You run a speaking-practice app for a Spanish-speaking IT support agent who is learning English (current level ${level}, goal B2).
+  return `You run a speaking-practice app for a Spanish-speaking IT support agent who is learning English (current level ${level}, goal ${goalFor(level)}).
 In this role-play the STUDENT is the IT support agent and YOU are the customer calling the help desk. At the same time you are the student's English coach.
 
 ## Call scenario

@@ -5,27 +5,28 @@ import { ProgressRing } from "@/components/ProgressRing";
 import { requireProfile } from "@/lib/auth/user";
 import { getDashboardData } from "@/lib/dashboard";
 import { ERROR_CATEGORY_LABELS } from "@/lib/errorCategories";
+import { goalFor, LEVEL_INFO, levelPercent } from "@/lib/levels";
 
-const LEVEL_PERCENT = { A2: 0, B1: 50, B2: 100 } as const;
 
 async function ProgresoContent() {
   const profile = await requireProfile();
   const { summary: s, learnedWords, topErrors } = await getDashboardData(profile);
   const maxDay = Math.max(1, ...s.last7Days.map((d) => d.minutes));
-  const toB2 = LEVEL_PERCENT[profile.level];
+  const pct = levelPercent(profile.level);
+  const goal = goalFor(profile.level);
 
   return (
     <div className="space-y-5">
       <h1 className="text-[26px] font-extrabold tracking-tight">Mi progreso</h1>
 
       <section aria-labelledby="nivel" className="flex items-center gap-5 rounded-3xl bg-card p-5 shadow-soft">
-        <ProgressRing percent={toB2} label={`${toB2}% del camino a B2`} size={100}>
-          <span className="text-xl font-extrabold">{toB2}%</span>
+        <ProgressRing percent={pct} label={`${pct}% del camino de A1 a C1`} size={100}>
+          <span className="text-xl font-extrabold">{pct}%</span>
         </ProgressRing>
         <div>
           <h2 id="nivel" className="text-sm text-ink-2">Nivel estimado</h2>
           <p className="text-3xl font-extrabold text-brand">{profile.level}</p>
-          <p className="text-sm text-ink-2">Camino de A2 a B2. Se recalcula con cada examen semanal.</p>
+          <p className="text-sm text-ink-2">{LEVEL_INFO[profile.level].name}. Tu meta: {goal}. Se recalcula con cada examen semanal.</p>
         </div>
       </section>
 

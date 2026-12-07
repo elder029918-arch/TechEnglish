@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { signUp, startPlan, takePlacement } from "./helpers";
 
 const password = "clave-segura-123";
 
@@ -10,13 +11,10 @@ test("ruta protegida sin sesión redirige a /login con next", async ({ page }) =
 
 test("registro, panel, ajustes del regaño y cierre de sesión", async ({ page }, info) => {
   const email = `e2e-${info.project.name}-${Date.now()}@example.com`;
-  await page.goto("/login");
-  await page.getByText("Crear cuenta", { exact: true }).click();
-  await page.getByLabel("Correo").fill(email);
-  await page.getByLabel("Contraseña").fill(password);
-  await page.getByRole("button", { name: "Crear cuenta" }).click();
-
-  await expect(page.getByRole("heading", { name: /Hola/, level: 1 })).toBeVisible();
+  await signUp(page, email);
+  await takePlacement(page);
+  await expect(page.getByTestId("nivel-resultado")).toHaveText("A1");
+  await startPlan(page);
   await expect(page.getByRole("img", { name: "0% de la meta diaria" })).toBeVisible();
   await expect(page.getByText("🔥 0 días")).toBeVisible();
 
@@ -24,7 +22,7 @@ test("registro, panel, ajustes del regaño y cierre de sesión", async ({ page }
   await page.getByRole("link", { name: "Practicar" }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { name: "Practicar" })).toBeVisible();
   await page.getByRole("link", { name: "Perfil" }).filter({ visible: true }).click();
-  await expect(page.getByText("Nivel A2 · meta B2")).toBeVisible();
+  await expect(page.getByText("Nivel A1 · meta B2")).toBeVisible();
   await expect(page.getByRole("radio", { name: /Duro/ })).toBeChecked();
 
   await page.getByRole("radio", { name: /Firme/ }).check();

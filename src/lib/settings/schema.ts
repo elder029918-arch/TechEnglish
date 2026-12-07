@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { SEVERITIES } from "@/lib/coach/persona";
 
-export const LEVELS = ["A2", "B1", "B2"] as const;
+export { LEVELS } from "@/lib/levels";
+import { LEVELS } from "@/lib/levels";
 export type Level = (typeof LEVELS)[number];
 
 function isValidTimeZone(tz: string): boolean {

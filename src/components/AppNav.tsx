@@ -9,7 +9,11 @@ const ICONS = { home: House, grid: LayoutGrid, cards: Layers, chart: ChartNoAxes
 
 /** Pestañas inferiores en celular; barra lateral en pantallas grandes. */
 export function AppNav() {
-  const pathname = usePathname();
+  return <NavBar pathname={usePathname()} />;
+}
+
+/** La barra en sí. Sin ruta (`null`) se dibuja sin pestaña activa: es el respaldo del Suspense. */
+export function NavBar({ pathname }: { pathname: string | null }) {
   return (
     <>
       <nav aria-label="Principal" className="hidden w-60 shrink-0 md:block">
@@ -21,7 +25,7 @@ export function AppNav() {
           <ul className="space-y-1">
             {TABS.map((t) => {
               const Icon = ICONS[t.icon];
-              const active = isTabActive(t.href, pathname);
+              const active = pathname !== null && isTabActive(t.href, pathname);
               return (
                 <li key={t.href}>
                   <Link
@@ -48,7 +52,7 @@ export function AppNav() {
         <ul className="mx-auto flex max-w-lg justify-around px-1 pt-2 pb-2">
           {TABS.map((t) => {
             const Icon = ICONS[t.icon];
-            const active = isTabActive(t.href, pathname);
+            const active = pathname !== null && isTabActive(t.href, pathname);
             return (
               <li key={t.href} className="flex-1">
                 <Link

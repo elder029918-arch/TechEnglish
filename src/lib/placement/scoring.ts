@@ -1,0 +1,51 @@
+import { LEVELS, levelAt, levelIndex, type Level } from "@/lib/levels";
+import { PLACEMENT_ITEMS, type PlacementItem } from "./bank";
+
+/** Aciertos necesarios para dar por dominado un nivel. */
+export const PASS_RATIO = 0.6;
+
+export type LevelScore = { level: Level; correct: number; total: number };
+
+/** Respuestas: id del ítem → índice ORIGINAL elegido (o ausente si no respondió). */
+export type Answers = Record<string, number | undefined>;
+
+export function scoreByLevel(answers: Answers, items: PlacementItem[] = PLACEMENT_ITEMS): LevelScore[] {
+  return LEVELS.map((level) => {
+    const its = items.filter((i) => i.level === level);
+    return { level, total: its.length, correct: its.filter((i) => answers[i.id] === i.answer).length };
+  });
+}
+
+/**
+ * Nivel por la parte objetiva: el nivel más alto dominado de forma consecutiva desde A1.
+ * Se tolera fallar un nivel si el siguiente se domina (respuestas al azar no bastan).
+ * Si no domina ni A1, queda en A1 (el punto de partida).
+ */
+export function objectiveLevel(scores: LevelScore[]): Level {
+  let reached = -1;
+  let misses = 0;
+  for (let i = 0; i < scores.length; i++) {
+    const s = scores[i];
+    const passed = s.total > 0 && s.correct / s.total >= PASS_RATIO;
+    if (passed) {
+      reached = i;
+      misses = 0;
+    } else if (++misses >= 2) {
+      break;
+    }
+  }
+  return levelAt(Math.max(0, reached));
+}
+
+/**
+ * Nivel final: 2/3 la parte objetiva + 1/3 la escritura evaluada por la IA.
+ * Sin escritura, solo la parte objetiva.
+ */
+export function finalLevel(objective: Level, writing: Level | null): Level {
+  if (!writing) return objective;
+  return levelAt((levelIndex(objective) * 2 + levelIndex(writing)) / 3);
+}
+
+export function totalCorrect(scores: LevelScore[]): { correct: number; total: number } {
+  return scores.reduce((a, s) => ({ correct: a.correct + s.correct, total: a.total + s.total }), { correct: 0, total: 0 });
+}

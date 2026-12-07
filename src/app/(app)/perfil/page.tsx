@@ -1,6 +1,8 @@
 import { Suspense } from "react";
+import { goalFor } from "@/lib/levels";
 import { PageSkeleton } from "@/components/PageSkeleton";
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { ClipboardCheck, LogOut } from "lucide-react";
 import { requireProfile } from "@/lib/auth/user";
 import { SettingsForm } from "./SettingsForm";
 
@@ -15,7 +17,7 @@ async function PerfilContent() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{p.displayName ?? p.email}</p>
-          <p className="text-sm text-ink-2">Nivel {p.level} · meta B2</p>
+          <p className="text-sm text-ink-2">Nivel {p.level} · meta {goalFor(p.level)}</p>
         </div>
         <form action="/auth/signout" method="post">
           <button type="submit" className="flex items-center gap-1.5 rounded-2xl bg-bg px-3 py-2 text-sm font-semibold text-ink-2 active:scale-95">
@@ -24,6 +26,10 @@ async function PerfilContent() {
           </button>
         </form>
       </section>
+      <Link href="/evaluacion" className="flex items-center gap-3 rounded-3xl bg-card p-4 font-semibold shadow-soft active:scale-[0.98]">
+        <ClipboardCheck className="size-5 text-brand" aria-hidden="true" />
+        {p.placedAt ? "Repetir la evaluación de nivel" : "Hacer la evaluación de nivel"}
+      </Link>
       <SettingsForm
         initial={{ severity: p.severity, maxAttempts: p.maxAttempts, timeZone: p.timeZone, level: p.level, dailyGoalMinutes: p.dailyGoalMinutes }}
       />

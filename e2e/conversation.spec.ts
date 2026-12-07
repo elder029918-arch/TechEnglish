@@ -1,13 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { signUp, startPlan, takePlacement } from "./helpers";
 
 test("llamada de soporte: regaño, repetir hasta hacerlo bien y registro del progreso", async ({ page }, info) => {
   const email = `call-${info.project.name}-${Date.now()}@example.com`;
-  await page.goto("/login");
-  await page.getByText("Crear cuenta", { exact: true }).click();
-  await page.getByLabel("Correo").fill(email);
-  await page.getByLabel("Contraseña").fill("clave-segura-123");
-  await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await expect(page.getByRole("heading", { name: /Hola/, level: 1 })).toBeVisible();
+  await signUp(page, email);
+  await takePlacement(page, ["A1", "A2"]);
+  await startPlan(page);
 
   await page.getByRole("link", { name: "Practicar" }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { name: "Practicar" })).toBeVisible();

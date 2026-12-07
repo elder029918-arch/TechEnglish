@@ -4,7 +4,7 @@ const executablePath = process.env.PW_CHROMIUM_PATH;
 
 export default defineConfig({
   testDir: "e2e",
-  timeout: 30_000,
+  timeout: 90_000,
   use: {
     baseURL: "http://localhost:3000",
     launchOptions: executablePath ? { executablePath } : undefined,

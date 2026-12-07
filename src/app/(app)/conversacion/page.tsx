@@ -5,12 +5,12 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 import { requireProfile } from "@/lib/auth/user";
 import { SCENARIOS } from "@/lib/conversation/scenarios";
 import { SEVERITY_LABELS } from "@/lib/coach/persona";
+import { levelIndex } from "@/lib/levels";
 
-const LEVEL_ORDER = { A2: 0, B1: 1, B2: 2 } as const;
 
 async function ConversacionContent() {
   const profile = await requireProfile();
-  const mine = LEVEL_ORDER[profile.level];
+  const mine = levelIndex(profile.level);
 
   return (
     <div className="space-y-5">
@@ -31,7 +31,7 @@ async function ConversacionContent() {
 
       <ul className="space-y-3">
         {SCENARIOS.map((s) => {
-          const diff = LEVEL_ORDER[s.level] - mine;
+          const diff = levelIndex(s.level) - mine;
           return (
             <li key={s.id}>
               <Link

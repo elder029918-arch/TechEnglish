@@ -6,7 +6,7 @@ const ui = Plus_Jakarta_Sans({ variable: "--font-ui", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "TechEnglish Coach",
-  description: "Entrenamiento de inglés para soporte técnico de TI, de A2 a B2.",
+  description: "Entrenamiento de inglés para soporte técnico de TI, desde tu nivel real hasta B2 o más.",
 };
 
 export const viewport: Viewport = {

@@ -16,7 +16,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <div className="flex flex-col items-center text-center">
         <BrandMark className="size-20" />
         <h1 className="mt-5 text-[30px] font-extrabold tracking-tight">TechEnglish Coach</h1>
-        <p className="mt-2 text-ink-2">Inglés para soporte técnico, de A2 a B2. Te corrijo en español y no te dejo avanzar hasta que lo digas bien.</p>
+        <p className="mt-2 text-ink-2">Inglés para soporte técnico. Medimos tu nivel real y desde ahí te llevo a B2 o más. Te corrijo en español y no te dejo avanzar hasta que lo digas bien.</p>
       </div>
       <figure className="rounded-3xl bg-card p-4 shadow-soft">
         <blockquote lang="en" className="w-fit max-w-[90%] rounded-2xl rounded-tl-md bg-bg px-4 py-3 text-[15px]">
