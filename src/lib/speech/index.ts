@@ -150,9 +150,52 @@ export async function speak(text: string, rate = 1, lang: SpeechLang = "en"): Pr
   await speakOne(text, rate, lang);
 }
 
+/**
+ * Velocidad real que se pide al motor de voz. Muchos motores (sobre todo el de Android)
+ * casi no cambian con 0.7, así que «despacio» se exagera para que se note de verdad.
+ */
+export function engineRate(rate: number): number {
+  if (rate >= 0.85) return rate;
+  return Math.max(0.4, Math.round(rate * 0.75 * 100) / 100);
+}
+
+/** Despacio: la frase se dice en grupos cortos de palabras con una pausa entre ellos. */
+export function slowChunks(text: string): string[] {
+  const words = text.split(" ").filter(Boolean);
+  if (words.length <= 2) return [text];
+  const out: string[] = [];
+  let cur: string[] = [];
+  for (const w of words) {
+    cur.push(w);
+    // Corta en 2 palabras o donde hay puntuación.
+    if (cur.length >= 2 || /[,.;:!?]$/.test(w)) {
+      out.push(cur.join(" "));
+      cur = [];
+    }
+  }
+  if (cur.length) out.push(cur.join(" "));
+  return out;
+}
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 async function speakOne(raw: string, rate: number, lang: SpeechLang): Promise<void> {
   const text = cleanForSpeech(raw);
   if (!text) return;
+  if (rate < 0.85 && lang === "en") {
+    const mine = generation;
+    const chunks = slowChunks(text);
+    for (let i = 0; i < chunks.length; i++) {
+      if (mine !== generation) return;
+      await speakRaw(chunks[i], engineRate(rate), lang);
+      if (i < chunks.length - 1) await pause(250);
+    }
+    return;
+  }
+  await speakRaw(text, rate, lang);
+}
+
+async function speakRaw(text: string, rate: number, lang: SpeechLang): Promise<void> {
   if (isNativeApp()) {
     const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
     await TextToSpeech.speak({ text, lang: TTS_LANG[lang], rate, pitch: 1, volume: 1 }).catch(() => {});
