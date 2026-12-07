@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PLACEMENT_ITEMS } from "@/lib/placement/bank";
 import { buildExam, examLevels } from "./build";
-import { scoreExam, writingScoreFrom, type ExamAnswers } from "./scoring";
+import { easyModeAfterExam, scoreExam, writingScoreFrom, type ExamAnswers } from "./scoring";
 
 function perfect(paper: ReturnType<typeof buildExam>, onlyLevel?: string): ExamAnswers {
   const ok = (level: string) => !onlyLevel || level === onlyLevel;
@@ -62,5 +62,14 @@ describe("writingScoreFrom", () => {
     expect(writingScoreFrom({ errors: [], task_completed: true, words: 30 }, 25)).toBe(100);
     expect(writingScoreFrom({ errors: [{ category: "GRAMMAR" }, { category: "TONE" }], task_completed: true, words: 30 }, 25)).toBe(83);
     expect(writingScoreFrom({ errors: [], task_completed: false, words: 10 }, 20)).toBe(50);
+  });
+});
+
+describe("modo fácil automático tras el examen", () => {
+  it("subir de nivel lo apaga; en A1 con menos del 40 % se enciende", () => {
+    expect(easyModeAfterExam("A1", { decision: "up", lowerPct: 90 })).toEqual({ easyMode: false });
+    expect(easyModeAfterExam("A1", { decision: "same", lowerPct: 30 })).toEqual({ easyMode: true });
+    expect(easyModeAfterExam("A2", { decision: "same", lowerPct: 30 })).toEqual({});
+    expect(easyModeAfterExam("B1", { decision: "same", lowerPct: 60 })).toEqual({});
   });
 });

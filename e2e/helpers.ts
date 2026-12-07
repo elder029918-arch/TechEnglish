@@ -17,7 +17,8 @@ export async function signUp(page: Page, email: string) {
  * Responde la evaluación. `knownLevels`: niveles cuyas preguntas responde bien; el resto, «No lo sé».
  * `writing`: texto de la escritura (vacío = omitir).
  */
-export async function takePlacement(page: Page, knownLevels: string[] = [], writing = "") {
+/** Por defecto domina solo A1 (queda en A1). Con `[]` no sabe nada: principiante, antes de A1. */
+export async function takePlacement(page: Page, knownLevels: string[] = ["A1"], writing = "") {
   await page.getByRole("button", { name: "Empezar evaluación" }).click();
   for (let n = 0; n < PLACEMENT_ITEMS.length; n++) {
     const prompt = (await page.locator("fieldset p.text-xl").innerText()).trim();

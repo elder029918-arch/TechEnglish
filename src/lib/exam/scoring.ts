@@ -88,6 +88,13 @@ export function scoreExam(paper: ExamPaper, answers: ExamAnswers, writingScore: 
   return { skills, lowerPct, upperPct, overall, decision, newLevel, weak };
 }
 
+/** Tras el examen semanal: subir de nivel apaga el modo fácil; en A1 con menos del 40 % se enciende. */
+export function easyModeAfterExam(level: Level, r: Pick<ExamResult, "decision" | "lowerPct">): { easyMode?: boolean } {
+  if (r.decision === "up") return { easyMode: false };
+  if (level === "A1" && r.lowerPct < 40) return { easyMode: true };
+  return {};
+}
+
 /** Nota de escritura (0-100) a partir de la corrección: errores graves pesan más; tarea y extensión cuentan. */
 export function writingScoreFrom(fb: { errors: { category: string }[]; task_completed: boolean; words: number }, minWords: number): number {
   const minor = fb.errors.filter((e) => e.category === "TONE" || e.category === "FLUENCY").length;

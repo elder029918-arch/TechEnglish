@@ -24,7 +24,7 @@ export function levelPercent(level: Level): number {
 export const LEVEL_INFO: Record<Level, { name: string; description: string }> = {
   A1: { name: "Principiante", description: "Entiendes y usas frases muy básicas. Toca construir la base." },
   A2: { name: "Básico", description: "Te defiendes en situaciones sencillas y conocidas, con frases cortas." },
-  B1: { name: "Intermedio", description: "Puedes atender problemas comunes y explicarte, aunque con errores." },
-  B2: { name: "Intermedio alto", description: "Atiendes llamadas de soporte con fluidez y con pocos errores." },
+  B1: { name: "Intermedio", description: "Te explicas en situaciones comunes del día a día y del trabajo, aunque con errores." },
+  B2: { name: "Intermedio alto", description: "Conversas con fluidez y pocos errores, incluso por teléfono o en el trabajo." },
   C1: { name: "Avanzado", description: "Te expresas con precisión y naturalidad incluso en temas complejos." },
 };

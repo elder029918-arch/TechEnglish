@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PLACEMENT_ITEMS, publicItems } from "./bank";
-import { finalLevel, objectiveLevel, scoreByLevel, type Answers, type LevelScore } from "./scoring";
+import { finalLevel, isBeginner, objectiveLevel, scoreByLevel, type Answers, type LevelScore } from "./scoring";
 
 const s = (...pairs: [number, number][]): LevelScore[] =>
   (["A1", "A2", "B1", "B2", "C1"] as const).map((level, i) => ({ level, correct: pairs[i][0], total: pairs[i][1] }));
@@ -58,5 +58,25 @@ describe("orden de la evaluación", () => {
   it("primero gramática y después escucha", () => {
     const kinds = publicItems().map((p) => p.kind);
     expect(kinds.indexOf("listening")).toBe(kinds.lastIndexOf("grammar") + 1);
+  });
+});
+
+describe("principiante (antes de A1)", () => {
+  const sc = (a1: number, a2 = 0) => [
+    { level: "A1" as const, correct: a1, total: 8 },
+    { level: "A2" as const, correct: a2, total: 5 },
+  ];
+  it("no domina A1 ni A2 y la escritura no pasa de A1", () => {
+    expect(isBeginner(sc(2), null)).toBe(true);
+    expect(isBeginner(sc(2), "A1")).toBe(true);
+  });
+  it("no es principiante si domina A1, si domina A2 o si escribe mejor que A1", () => {
+    expect(isBeginner(sc(6), null)).toBe(false);
+    expect(isBeginner(sc(2, 4), null)).toBe(false);
+    expect(isBeginner(sc(2), "A2")).toBe(false);
+  });
+  it("el banco es de inglés general e incluye preguntas iniciales muy básicas", () => {
+    expect(PLACEMENT_ITEMS.filter((i) => i.starter).length).toBeGreaterThanOrEqual(3);
+    expect(PLACEMENT_ITEMS.some((i) => /server|VPN|help desk|printer|password|laptop|log in/i.test(`${i.prompt} ${i.audio ?? ""}`))).toBe(false);
   });
 });

@@ -7,11 +7,11 @@ test("evaluación inicial: fija el nivel según respuestas y escritura", async (
   await takePlacement(
     page,
     ["A1", "A2", "B1"],
-    "Hi, I'm sorry to hear that. Is the charger connected? Please hold the power button for ten seconds and tell me if you see any light on the laptop.",
+    "Hi Sam! I'm Elder and I live in Bogota. I work as a systems engineer at a bank. In my free time I like playing football and watching movies.",
   );
   await expect(page.getByTestId("nivel-resultado")).toHaveText("B1");
   await expect(page.getByText("Intermedio", { exact: true })).toBeVisible();
-  await expect(page.getByText("Preguntas: 16 de 26 correctas")).toBeVisible();
+  await expect(page.getByText("Preguntas: 19 de 29 correctas")).toBeVisible();
   await expect(page.getByText("Escritura: B1")).toBeVisible();
   await startPlan(page);
   await expect(page.getByText("Meta: B2")).toBeVisible();
@@ -20,4 +20,15 @@ test("evaluación inicial: fija el nivel según respuestas y escritura", async (
   await page.getByRole("link", { name: "Perfil" }).filter({ visible: true }).click();
   await expect(page.getByText("Nivel B1 · meta B2")).toBeVisible();
   await expect(page.getByRole("link", { name: "Repetir la evaluación de nivel" })).toBeVisible();
+});
+
+test("evaluación inicial: si no sabe ni lo básico queda como principiante y con modo fácil", async ({ page }, info) => {
+  await signUp(page, `cero-${info.project.name}-${Date.now()}@example.com`);
+  await takePlacement(page, []);
+  await expect(page.getByTestId("nivel-resultado")).toHaveText("🌱");
+  await expect(page.getByText("Principiante (antes de A1)")).toBeVisible();
+  await startPlan(page);
+  await page.getByRole("link", { name: "Perfil" }).filter({ visible: true }).click();
+  await expect(page.getByText("Nivel A1 · meta B2")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /Modo fácil/ })).toBeChecked();
 });

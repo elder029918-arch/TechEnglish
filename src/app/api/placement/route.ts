@@ -5,7 +5,7 @@ import { apiProfile } from "@/lib/auth/apiUser";
 import { prisma } from "@/lib/db";
 import { aiErrorMessage, generateStructured, isMockAi } from "@/lib/ai";
 import { PLACEMENT_ITEMS } from "@/lib/placement/bank";
-import { finalLevel, objectiveLevel, scoreByLevel, totalCorrect } from "@/lib/placement/scoring";
+import { finalLevel, isBeginner, objectiveLevel, scoreByLevel, totalCorrect } from "@/lib/placement/scoring";
 import { mockWritingEval, WRITING_SYSTEM, writingEvalSchema, writingUserMessage, type WritingEval } from "@/lib/placement/writing";
 
 const bodySchema = z.object({
@@ -42,8 +42,10 @@ export async function POST(request: Request) {
   }
 
   const level = finalLevel(objective, writingEval?.level ?? null);
+  // Antes de A1: empieza en A1 con el modo fácil; se apaga solo al subir de nivel en el examen.
+  const beginner = isBeginner(scores, writingEval?.level ?? null);
   const now = new Date();
-  const result = { scores, total: totalCorrect(scores), objective, writing: writingEval, level };
+  const result = { scores, total: totalCorrect(scores), objective, writing: writingEval, level, beginner };
 
   await prisma.$transaction([
     prisma.exam.create({
@@ -56,7 +58,7 @@ export async function POST(request: Request) {
         estimatedLevel: level,
       },
     }),
-    prisma.profile.update({ where: { id: profile.id }, data: { level, placedAt: now } }),
+    prisma.profile.update({ where: { id: profile.id }, data: { level, placedAt: now, easyMode: beginner } }),
   ]);
   revalidatePath("/", "layout");
   return NextResponse.json(result);

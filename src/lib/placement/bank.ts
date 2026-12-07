@@ -8,6 +8,8 @@ export interface PlacementItem {
   id: string;
   level: Level;
   kind: "grammar" | "listening";
+  /** Pregunta básica para detectar si está antes de A1 (cuenta como A1). */
+  starter?: boolean;
   /** Pregunta (gramática: frase con hueco ___). */
   prompt: string;
   /** Solo escucha: lo que dice la voz. */
@@ -17,37 +19,42 @@ export interface PlacementItem {
 }
 
 export const PLACEMENT_ITEMS: PlacementItem[] = [
+  // Inglés GENERAL (no técnico): mide el nivel real, sin importar el enfoque elegido.
+  // --- Principiante (antes de A1): lo más básico ---
+  { id: "s1", level: "A1", starter: true, kind: "grammar", prompt: "Hello! I ___ Carlos.", options: ["am", "is", "are", "be"], answer: 0 },
+  { id: "s2", level: "A1", starter: true, kind: "grammar", prompt: "This is my sister. ___ name is Laura.", options: ["Her", "His", "She", "Your"], answer: 0 },
+  { id: "s3", level: "A1", starter: true, kind: "grammar", prompt: "One, two, three, ___, five.", options: ["four", "for", "fourth", "forty"], answer: 0 },
   // --- A1 ---
-  { id: "g1", level: "A1", kind: "grammar", prompt: "My name ___ Ana. I work in IT.", options: ["is", "are", "am", "be"], answer: 0 },
-  { id: "g2", level: "A1", kind: "grammar", prompt: "___ you restart the computer, please?", options: ["Can", "Do", "Are", "Does"], answer: 0 },
-  { id: "g3", level: "A1", kind: "grammar", prompt: "The printer is ___ the desk.", options: ["on", "at", "of", "to"], answer: 0 },
-  { id: "g4", level: "A1", kind: "grammar", prompt: "I ___ a new laptop.", options: ["have", "has", "am", "having"], answer: 0 },
-  { id: "l1", level: "A1", kind: "listening", audio: "Please turn on your computer.", prompt: "What does the person ask?", options: ["To turn on the computer", "To turn off the computer", "To buy a computer", "To call the office"], answer: 0 },
+  { id: "g1", level: "A1", kind: "grammar", prompt: "My parents ___ from Mexico.", options: ["are", "is", "am", "be"], answer: 0 },
+  { id: "g2", level: "A1", kind: "grammar", prompt: "___ you like coffee?", options: ["Do", "Are", "Does", "Is"], answer: 0 },
+  { id: "g3", level: "A1", kind: "grammar", prompt: "The keys are ___ the table.", options: ["on", "at", "of", "to"], answer: 0 },
+  { id: "g4", level: "A1", kind: "grammar", prompt: "She ___ two children.", options: ["has", "have", "is", "having"], answer: 0 },
+  { id: "l1", level: "A1", kind: "listening", audio: "Hi, I'm Tom. I live in London and I have a dog.", prompt: "Where does Tom live?", options: ["In London", "In New York", "With his dog", "In a hotel"], answer: 0 },
   // --- A2 ---
-  { id: "g5", level: "A2", kind: "grammar", prompt: "Yesterday I ___ the password for three users.", options: ["reset", "resets", "am resetting", "will reset"], answer: 0 },
-  { id: "g6", level: "A2", kind: "grammar", prompt: "The new server is ___ than the old one.", options: ["faster", "more fast", "fastest", "more faster"], answer: 0 },
-  { id: "g7", level: "A2", kind: "grammar", prompt: "There ___ any errors in the log.", options: ["aren't", "isn't", "not are", "don't"], answer: 0 },
-  { id: "g8", level: "A2", kind: "grammar", prompt: "Did you ___ the update?", options: ["install", "installed", "installing", "installs"], answer: 0 },
-  { id: "l2", level: "A2", kind: "listening", audio: "My email is not working since this morning, and I have a meeting at ten.", prompt: "When did the problem start?", options: ["This morning", "At ten", "Last night", "Yesterday"], answer: 0 },
+  { id: "g5", level: "A2", kind: "grammar", prompt: "Last weekend we ___ to the beach.", options: ["went", "go", "goes", "are going"], answer: 0 },
+  { id: "g6", level: "A2", kind: "grammar", prompt: "This restaurant is ___ than the one near my house.", options: ["cheaper", "more cheap", "cheapest", "more cheaper"], answer: 0 },
+  { id: "g7", level: "A2", kind: "grammar", prompt: "There ___ any milk in the fridge.", options: ["isn't", "aren't", "not is", "don't"], answer: 0 },
+  { id: "g8", level: "A2", kind: "grammar", prompt: "Did you ___ the movie last night?", options: ["watch", "watched", "watching", "watches"], answer: 0 },
+  { id: "l2", level: "A2", kind: "listening", audio: "Sorry, I'm going to be late. The bus didn't come, so I'm taking a taxi. I'll be there at eight.", prompt: "Why is the person late?", options: ["The bus didn't come", "The taxi was late", "They woke up late", "It's eight o'clock"], answer: 0 },
   // --- B1 ---
-  { id: "g9", level: "B1", kind: "grammar", prompt: "If the VPN fails again, ___ the help desk.", options: ["call", "you called", "would call", "calling"], answer: 0 },
-  { id: "g10", level: "B1", kind: "grammar", prompt: "I've been working on this ticket ___ two hours.", options: ["for", "since", "during", "from"], answer: 0 },
-  { id: "g11", level: "B1", kind: "grammar", prompt: "The issue ___ by the network team last week.", options: ["was fixed", "fixed", "has fixed", "is fixing"], answer: 0 },
-  { id: "g12", level: "B1", kind: "grammar", prompt: "Could you tell me what the error message ___?", options: ["says", "does it say", "say", "is saying it"], answer: 0 },
-  { id: "l3", level: "B1", kind: "listening", audio: "I tried to log in three times, and now the system says my account is locked.", prompt: "Why can't the user log in?", options: ["The account is locked", "The password expired", "The system is down", "The user forgot the username"], answer: 0 },
-  { id: "l4", level: "B1", kind: "listening", audio: "Could you check whether the printer on the second floor is connected to the network? It keeps showing offline.", prompt: "What is the problem with the printer?", options: ["It shows as offline", "It has no paper", "It prints very slowly", "It is on the wrong floor"], answer: 0 },
+  { id: "g9", level: "B1", kind: "grammar", prompt: "If it rains tomorrow, we ___ at home.", options: ["will stay", "stayed", "would stayed", "staying"], answer: 0 },
+  { id: "g10", level: "B1", kind: "grammar", prompt: "I've lived in this city ___ five years.", options: ["for", "since", "during", "from"], answer: 0 },
+  { id: "g11", level: "B1", kind: "grammar", prompt: "This bridge ___ in 1950.", options: ["was built", "built", "has built", "is building"], answer: 0 },
+  { id: "g12", level: "B1", kind: "grammar", prompt: "Could you tell me where the station ___?", options: ["is", "is it", "does it", "are"], answer: 0 },
+  { id: "l3", level: "B1", kind: "listening", audio: "I wanted to book a table for Friday, but they were full, so we're going to try the Italian place on Saturday instead.", prompt: "What are they going to do?", options: ["Try another restaurant on Saturday", "Eat at home on Friday", "Book the same restaurant for Saturday", "Cancel their plans"], answer: 0 },
+  { id: "l4", level: "B1", kind: "listening", audio: "The doctor said I need to rest for a few days and drink plenty of water, but I don't need any antibiotics.", prompt: "What did the doctor say?", options: ["Rest and drink water", "Take antibiotics", "Go back to work", "Come back tomorrow"], answer: 0 },
   // --- B2 ---
-  { id: "g13", level: "B2", kind: "grammar", prompt: "By the time the user called back, we ___ the problem.", options: ["had already solved", "already solve", "have already solved", "were already solving"], answer: 0 },
-  { id: "g14", level: "B2", kind: "grammar", prompt: "I'd rather you ___ the laptop until we've backed up the data.", options: ["didn't restart", "don't restart", "not restart", "won't restart"], answer: 0 },
-  { id: "g15", level: "B2", kind: "grammar", prompt: "The outage, ___ affected 300 users, lasted two hours.", options: ["which", "that", "what", "who"], answer: 0 },
-  { id: "g16", level: "B2", kind: "grammar", prompt: "We need to ___ this ticket to the network team.", options: ["escalate", "raise up", "scale", "elevate"], answer: 0 },
-  { id: "l5", level: "B2", kind: "listening", audio: "We're rolling out the update tonight, so if anything breaks, users should open a ticket rather than calling the help desk directly.", prompt: "What should users do if something breaks?", options: ["Open a ticket", "Call the help desk", "Wait until tonight", "Roll back the update"], answer: 0 },
+  { id: "g13", level: "B2", kind: "grammar", prompt: "By the time we arrived, the film ___.", options: ["had already started", "already starts", "has already started", "was already start"], answer: 0 },
+  { id: "g14", level: "B2", kind: "grammar", prompt: "I'd rather you ___ anyone about the surprise party.", options: ["didn't tell", "don't tell", "not tell", "won't tell"], answer: 0 },
+  { id: "g15", level: "B2", kind: "grammar", prompt: "My neighbour, ___ son is a pilot, travels a lot.", options: ["whose", "who", "which", "that"], answer: 0 },
+  { id: "g16", level: "B2", kind: "grammar", prompt: "I'm really looking forward ___ you next month.", options: ["to seeing", "to see", "seeing", "for seeing"], answer: 0 },
+  { id: "l5", level: "B2", kind: "listening", audio: "Although the flight was delayed by three hours, the airline gave everyone a meal voucher, so most passengers didn't complain.", prompt: "Why didn't most passengers complain?", options: ["They got a meal voucher", "The flight was on time", "The delay was short", "They changed airlines"], answer: 0 },
   // --- C1 ---
-  { id: "g17", level: "C1", kind: "grammar", prompt: "___ the patch been tested properly, the outage would never have happened.", options: ["Had", "If", "Should", "Were"], answer: 0 },
-  { id: "g18", level: "C1", kind: "grammar", prompt: "Not only ___ the backup, but they also deleted the logs.", options: ["did they delete", "they deleted", "they did delete", "had deleted they"], answer: 0 },
-  { id: "g19", level: "C1", kind: "grammar", prompt: "We need a workaround that doesn't ___ security.", options: ["compromise", "comprise", "compromit", "commit"], answer: 0 },
-  { id: "g20", level: "C1", kind: "grammar", prompt: "Hardly ___ the system when it crashed again.", options: ["had we restarted", "we had restarted", "did we restarted", "we restarted"], answer: 0 },
-  { id: "l6", level: "C1", kind: "listening", audio: "Had we not migrated the mailboxes ahead of schedule, the licensing change would have left half the department without access.", prompt: "What does the speaker mean?", options: ["Migrating early prevented a problem", "The migration caused the problem", "Half the department lost access", "The licensing change was cancelled"], answer: 0 },
+  { id: "g17", level: "C1", kind: "grammar", prompt: "___ I known about the traffic, I would have left earlier.", options: ["Had", "If", "Should", "Were"], answer: 0 },
+  { id: "g18", level: "C1", kind: "grammar", prompt: "Not only ___ late, but she also forgot the tickets.", options: ["did she arrive", "she arrived", "she did arrive", "had arrived she"], answer: 0 },
+  { id: "g19", level: "C1", kind: "grammar", prompt: "The new law has been widely criticised, but the government refuses to ___ down.", options: ["back", "put", "take", "set"], answer: 0 },
+  { id: "g20", level: "C1", kind: "grammar", prompt: "Hardly ___ home when it started to pour.", options: ["had we got", "we had got", "did we got", "we got"], answer: 0 },
+  { id: "l6", level: "C1", kind: "listening", audio: "Had it not been for my sister's advice, I would never have taken the job abroad, which turned out to be the best decision of my life.", prompt: "What does the speaker mean?", options: ["Their sister convinced them, and it went well", "They regret taking the job", "Their sister took a job abroad", "They didn't follow the advice"], answer: 0 },
 ];
 
 /** Baraja las opciones de forma determinista (misma semilla = mismo orden). */

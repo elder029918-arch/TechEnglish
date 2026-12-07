@@ -7,7 +7,7 @@ import { evaluateText } from "@/lib/coach/evaluateText";
 import { wordCount } from "@/lib/coach/textFeedback";
 import { prisma } from "@/lib/db";
 import { buildExam, EXAM_MINUTES, weekSeed } from "@/lib/exam/build";
-import { scoreExam, writingScoreFrom } from "@/lib/exam/scoring";
+import { easyModeAfterExam, scoreExam, writingScoreFrom } from "@/lib/exam/scoring";
 import { localDayKey } from "@/lib/progress/streak";
 import { taskForAi, writingTaskById } from "@/lib/writing/tasks";
 
@@ -60,7 +60,8 @@ export async function POST(request: Request) {
         estimatedLevel: result.newLevel,
       },
     }),
-    prisma.profile.update({ where: { id: profile.id }, data: { level: result.newLevel } }),
+    // Modo fácil automático: se apaga al subir de nivel y se enciende si en A1 le va muy mal.
+    prisma.profile.update({ where: { id: profile.id }, data: { level: result.newLevel, ...easyModeAfterExam(profile.level, result) } }),
     prisma.studySession.create({ data: { userId: profile.id, module: "EXAM", minutes, startedAt: new Date(Math.min(startedAt, now.getTime())) } }),
     // El plan de hoy se rehace con los nuevos puntos débiles.
     prisma.dailyPlan.deleteMany({ where: { userId: profile.id, dayKey: localDayKey(now, profile.timeZone) } }),

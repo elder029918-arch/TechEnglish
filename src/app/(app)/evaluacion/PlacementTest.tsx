@@ -17,6 +17,8 @@ interface Result {
   objective: Level;
   writing: WritingEval | null;
   level: Level;
+  /** Antes de A1: empieza en A1 con el modo fácil activado. */
+  beginner?: boolean;
 }
 
 interface Props {
@@ -119,7 +121,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
       setResult(data);
       clearProgress("evaluacion");
       setStep("result");
-      void speak(`Tu nivel es ${data.level}. ${LEVEL_INFO[data.level].name}.`, 1, "es");
+      void speak(data.beginner ? "Empiezas desde lo más básico. Activamos el modo fácil para ayudarte." : `Tu nivel es ${data.level}. ${LEVEL_INFO[data.level].name}.`, 1, "es");
     } catch {
       setError("Sin conexión. Revisa tu internet e inténtalo otra vez.");
       setStep("writing");
@@ -133,14 +135,14 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
           <ClipboardCheck className="size-10" aria-hidden="true" />
           <h1 className="mt-3 text-[26px] font-extrabold leading-tight">{retake ? "Repetir la evaluación de nivel" : "Antes de empezar, midamos tu nivel"}</h1>
           <p className="mt-2 opacity-90">
-            Así tu plan arranca desde donde realmente estás (de A1 a C1), no desde un nivel supuesto.
+            Inglés general (no técnico): así tu plan arranca desde donde realmente estás, desde «empiezo de cero» hasta C1.
           </p>
         </section>
         <ol className="space-y-3">
           {[
             { icon: <CheckCircle2 className="size-5" aria-hidden="true" />, t: "Gramática y vocabulario", d: `${grammarCount} preguntas cortas de opción múltiple.` },
-            { icon: <Headphones className="size-5" aria-hidden="true" />, t: "Escucha", d: `${listeningCount} audios de situaciones de soporte.` },
-            { icon: <PenLine className="size-5" aria-hidden="true" />, t: "Escritura", d: "Respondes a un cliente; la IA evalúa tu nivel y te explica en español." },
+            { icon: <Headphones className="size-5" aria-hidden="true" />, t: "Escucha", d: `${listeningCount} audios de situaciones cotidianas.` },
+            { icon: <PenLine className="size-5" aria-hidden="true" />, t: "Escritura", d: "Te presentas en un mensaje corto; la IA evalúa tu nivel y te explica en español." },
           ].map((p) => (
             <li key={p.t} className="flex gap-3 rounded-3xl bg-card p-4 shadow-soft">
               <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">{p.icon}</span>
@@ -219,7 +221,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
       <div className="space-y-5">
         <h1 className="text-[24px] font-extrabold tracking-tight">Última parte: escritura</h1>
         <section className="space-y-2 rounded-3xl bg-card p-5 shadow-soft">
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-2">Mensaje del cliente</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-2">Mensaje de Sam</p>
           <p className="text-lg font-semibold">«{task.customerMessage}»</p>
           <button type="button" onClick={() => void speak(task.customerMessage, ttsRate)} className="flex items-center gap-1 text-sm font-semibold text-brand">
             <Volume2 className="size-4" aria-hidden="true" /> Escuchar
@@ -270,9 +272,13 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
     <div className="space-y-5" aria-live="polite">
       <section className="bg-hero animate-pop rounded-3xl p-6 text-center text-white shadow-brand">
         <p className="font-semibold opacity-90">Tu nivel</p>
-        <p className="text-6xl font-extrabold" data-testid="nivel-resultado">{result.level}</p>
-        <p className="text-lg font-bold">{info.name}</p>
-        <p className="mt-2 opacity-90">{info.description}</p>
+        <p className="text-6xl font-extrabold" data-testid="nivel-resultado">{result.beginner ? "🌱" : result.level}</p>
+        <p className="text-lg font-bold">{result.beginner ? "Principiante (antes de A1)" : info.name}</p>
+        <p className="mt-2 opacity-90">
+          {result.beginner
+            ? "Empiezas desde lo más básico. Activamos el modo fácil: frases cortas, traducción y sugerencias. Cuando subas de nivel en el examen semanal, se apaga solo."
+            : info.description}
+        </p>
         <p className="mt-3 inline-block rounded-full bg-white/20 px-3 py-1 text-sm font-bold">Tu meta: {goalFor(result.level)}</p>
       </section>
 
