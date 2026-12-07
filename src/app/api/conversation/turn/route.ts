@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiProfile } from "@/lib/auth/apiUser";
 import { prisma } from "@/lib/db";
-import { aiErrorMessage, generateStructured, isMockAi } from "@/lib/ai/claude";
+import { aiErrorMessage, generateStructured, isMockAi } from "@/lib/ai";
 import { mockEvaluate } from "@/lib/ai/mockCoach";
 import { nextStep, normalizeFeedback, turnFeedbackSchema, turnRequestSchema } from "@/lib/conversation/feedback";
 import { buildSystemPrompt, buildTurnMessage } from "@/lib/conversation/prompt";

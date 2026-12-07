@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { aiProvider } from "@/lib/ai";
 import { connection } from "next/server";
 import { prisma } from "@/lib/db";
 
@@ -31,6 +32,8 @@ export async function GET() {
     },
     database,
     anthropicKey: Boolean(process.env.ANTHROPIC_API_KEY),
+    geminiKey: Boolean(process.env.GEMINI_API_KEY),
+    aiProvider: aiProvider(),
     supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? null,
   });
 }

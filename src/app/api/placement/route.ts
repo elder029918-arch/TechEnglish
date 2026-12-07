@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { apiProfile } from "@/lib/auth/apiUser";
 import { prisma } from "@/lib/db";
-import { aiErrorMessage, generateStructured, isMockAi } from "@/lib/ai/claude";
+import { aiErrorMessage, generateStructured, isMockAi } from "@/lib/ai";
 import { PLACEMENT_ITEMS } from "@/lib/placement/bank";
 import { finalLevel, objectiveLevel, scoreByLevel, totalCorrect } from "@/lib/placement/scoring";
 import { mockWritingEval, WRITING_SYSTEM, writingEvalSchema, writingUserMessage, type WritingEval } from "@/lib/placement/writing";

@@ -2,11 +2,10 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { z } from "zod";
+import { AiUnavailableError, type StructuredRequest } from "./types";
 
 /** Modelo configurable por variable de entorno del servidor. */
 export const MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
-
-export class AiUnavailableError extends Error {}
 
 let client: Anthropic | undefined;
 
@@ -19,22 +18,12 @@ function getClient(): Anthropic {
   return client;
 }
 
-export function isMockAi(): boolean {
-  return process.env.AI_MOCK === "1";
-}
-
 /**
  * Llama a Claude con salida estructurada validada por zod.
  * - effort "low": respuestas rápidas para una conversación en vivo.
  * - fallbacks "default": si el modelo rechaza la petición, el servidor reintenta con otro modelo.
  */
-export async function generateStructured<S extends z.ZodType>(opts: {
-  system: string;
-  user: string;
-  schema: S;
-  effort?: "low" | "medium" | "high";
-  maxTokens?: number;
-}): Promise<z.infer<S>> {
+export async function claudeStructured<S extends z.ZodType>(opts: StructuredRequest<S>): Promise<z.infer<S>> {
   const response = await getClient().beta.messages.parse({
     model: MODEL,
     max_tokens: opts.maxTokens ?? 8000,
@@ -54,11 +43,10 @@ export async function generateStructured<S extends z.ZodType>(opts: {
 }
 
 /** Mensaje en español para mostrar al usuario según el error de la API. */
-export function aiErrorMessage(error: unknown): string {
-  if (error instanceof AiUnavailableError) return error.message;
+export function claudeErrorMessage(error: unknown): string | null {
   if (error instanceof Anthropic.AuthenticationError) return "La clave de la IA no es válida. Revisa ANTHROPIC_API_KEY.";
   if (error instanceof Anthropic.RateLimitError) return "Demasiadas peticiones a la IA. Espera unos segundos e inténtalo de nuevo.";
   if (error instanceof Anthropic.APIConnectionError) return "No hay conexión con la IA. Revisa tu internet.";
   if (error instanceof Anthropic.APIError) return `La IA falló (error ${error.status}). Inténtalo de nuevo.`;
-  return "Algo salió mal al hablar con la IA. Inténtalo de nuevo.";
+  return null;
 }
