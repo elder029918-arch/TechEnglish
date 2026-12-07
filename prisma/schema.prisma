@@ -21,6 +21,8 @@ enum CefrLevel {
 enum ExamKind {
   PLACEMENT
   WEEKLY
+  /// Evaluación completa y adaptativa (aparte; no cambia el nivel salvo que el usuario lo pida).
+  FULL
 }
 
 enum Severity {

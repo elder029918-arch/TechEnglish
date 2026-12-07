@@ -8,7 +8,9 @@ test("evaluación inicial: fija el nivel según respuestas y escritura", async (
     page,
     ["A1", "A2", "B1"],
     "Hi Sam! I'm Elder and I live in Bogota. I work as a systems engineer at a bank. In my free time I like playing football and watching movies.",
+    ["My name is Elder and I am from Colombia. I work with computers in a big company in Bogota.", "Last weekend I visited my parents and we cooked together, then we watched a movie at home."],
   );
+  await expect(page.getByRole("heading", { name: /Expresión oral: / })).toBeVisible();
   await expect(page.getByTestId("nivel-resultado")).toHaveText("B1");
   await expect(page.getByText("Intermedio", { exact: true })).toBeVisible();
   await expect(page.getByText("Preguntas: 19 de 29 correctas")).toBeVisible();

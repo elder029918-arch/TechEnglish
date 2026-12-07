@@ -41,21 +41,21 @@ export function objectiveLevel(scores: LevelScore[]): Level {
  * ¿Está antes de A1? No domina ni lo más básico (A1 con sus preguntas iniciales) en las
  * preguntas, y la escritura (si la hay) tampoco pasa de A1. Empieza en A1 con el modo fácil.
  */
-export function isBeginner(scores: LevelScore[], writing: Level | null): boolean {
+export function isBeginner(scores: LevelScore[], writing: Level | null, speaking: Level | null = null): boolean {
   const a1 = scores.find((s) => s.level === "A1");
   const a2 = scores.find((s) => s.level === "A2");
   const passed = (s?: LevelScore) => Boolean(s && s.total > 0 && s.correct / s.total >= PASS_RATIO);
   if (passed(a1) || passed(a2)) return false;
-  return !writing || writing === "A1";
+  return (!writing || writing === "A1") && (!speaking || speaking === "A1");
 }
 
 /**
- * Nivel final: 2/3 la parte objetiva + 1/3 la escritura evaluada por la IA.
- * Sin escritura, solo la parte objetiva.
+ * Nivel final: la parte objetiva pesa el doble; la escritura y la parte hablada (evaluadas
+ * por la IA) suman una parte cada una. Sin ellas, solo la parte objetiva.
  */
-export function finalLevel(objective: Level, writing: Level | null): Level {
-  if (!writing) return objective;
-  return levelAt((levelIndex(objective) * 2 + levelIndex(writing)) / 3);
+export function finalLevel(objective: Level, writing: Level | null, speaking: Level | null = null): Level {
+  const parts = [levelIndex(objective), levelIndex(objective), ...(writing ? [levelIndex(writing)] : []), ...(speaking ? [levelIndex(speaking)] : [])];
+  return levelAt(parts.reduce((a, b) => a + b, 0) / parts.length);
 }
 
 export function totalCorrect(scores: LevelScore[]): { correct: number; total: number } {

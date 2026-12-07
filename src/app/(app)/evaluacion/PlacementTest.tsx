@@ -6,16 +6,19 @@ import { CheckCircle2, ClipboardCheck, Eye, Headphones, Mic, PenLine, Square, Vo
 import type { PublicItem } from "@/lib/placement/bank";
 import type { LevelScore } from "@/lib/placement/scoring";
 import type { WritingEval } from "@/lib/placement/writing";
+import { SPEAKING_PROMPTS, type SpeakingAnswer, type SpeakingEval } from "@/lib/assessment/speaking";
+import { SpeakingTask } from "@/components/assessment/SpeakingTask";
 import { goalFor, LEVEL_INFO, type Level } from "@/lib/levels";
 import { canRecognize, listen, speak, SpeechError, stopSpeaking, type Listening } from "@/lib/speech";
 
-type Step = "intro" | "questions" | "writing" | "sending" | "result";
+type Step = "intro" | "questions" | "speaking" | "writing" | "sending" | "result";
 
 interface Result {
   scores: LevelScore[];
   total: { correct: number; total: number };
   objective: Level;
   writing: WritingEval | null;
+  speaking?: SpeakingEval | null;
   level: Level;
   /** Antes de A1: empieza en A1 con el modo fácil activado. */
   beginner?: boolean;
@@ -38,6 +41,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
   const [choice, setChoice] = useState<number | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
   const [writing, setWriting] = useState("");
+  const [speaking, setSpeaking] = useState<SpeakingAnswer[]>([]);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dictating, setDictating] = useState(false);
@@ -46,8 +50,9 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
   const listening = useRef<Listening | null>(null);
 
   // Si la app se recarga a mitad de la prueba, se sigue donde ibas.
-  const inProgress = step === "questions" || step === "writing";
-  useResume("evaluacion", inProgress ? { step, index, answers, writing, startedAt } : null, (s) => {
+  const inProgress = step === "questions" || step === "speaking" || step === "writing";
+  useResume("evaluacion", inProgress ? { step, index, answers, writing, speaking, startedAt } : null, (s) => {
+    setSpeaking(s.speaking ?? []);
     if (!items[s.index]) return;
     setStartedAt(s.startedAt);
     setIndex(s.index);
@@ -80,7 +85,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
     setAnswers(updated);
     void stopSpeaking();
     if (index + 1 < items.length) show(index + 1);
-    else setStep("writing");
+    else setStep("speaking");
   }
 
   async function dictate() {
@@ -110,7 +115,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
       const res = await fetch("/api/placement", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers, writing: text, startedAt }),
+        body: JSON.stringify({ answers, writing: text, speaking, startedAt }),
       });
       const data = (await res.json().catch(() => ({}))) as Result & { error?: string };
       if (!res.ok || !data.level) {
@@ -142,6 +147,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
           {[
             { icon: <CheckCircle2 className="size-5" aria-hidden="true" />, t: "Gramática y vocabulario", d: `${grammarCount} preguntas cortas de opción múltiple.` },
             { icon: <Headphones className="size-5" aria-hidden="true" />, t: "Escucha", d: `${listeningCount} audios de situaciones cotidianas.` },
+            { icon: <Mic className="size-5" aria-hidden="true" />, t: "Parte hablada", d: "Respondes 2 preguntas en voz alta; la IA evalúa cómo hablas." },
             { icon: <PenLine className="size-5" aria-hidden="true" />, t: "Escritura", d: "Te presentas en un mensaje corto; la IA evalúa tu nivel y te explica en español." },
           ].map((p) => (
             <li key={p.t} className="flex gap-3 rounded-3xl bg-card p-4 shadow-soft">
@@ -153,7 +159,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
             </li>
           ))}
         </ol>
-        <p className="text-sm text-ink-2">Unos 12 minutos. Si no sabes una respuesta, elige «No lo sé»: adivinar solo daría un nivel equivocado.</p>
+        <p className="text-sm text-ink-2">Unos 15 minutos. Si no sabes una respuesta, elige «No lo sé»: adivinar solo daría un nivel equivocado.</p>
         <button type="button" onClick={start} className="w-full rounded-2xl bg-brand px-4 py-3.5 text-lg font-bold text-white shadow-brand active:scale-[0.98]">
           Empezar evaluación
         </button>
@@ -210,6 +216,24 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
         <button type="button" onClick={next} disabled={choice === null} className="w-full rounded-2xl bg-brand px-4 py-3.5 text-lg font-bold text-white shadow-brand disabled:opacity-40">
           {index + 1 < items.length ? "Siguiente" : "Ir a la escritura"}
         </button>
+      </div>
+    );
+  }
+
+  if (step === "speaking") {
+    return (
+      <div className="space-y-5">
+        <h1 className="text-[24px] font-extrabold tracking-tight">Parte hablada</h1>
+        <p className="text-ink-2">Responde en voz alta con lo que sepas. Aunque sean frases cortas, así medimos cómo hablas de verdad.</p>
+        <SpeakingTask
+          prompts={SPEAKING_PROMPTS.slice(0, 2)}
+          ttsRate={ttsRate}
+          doneLabel="Ir a la escritura"
+          onDone={(a) => {
+            setSpeaking(a);
+            setStep("writing");
+          }}
+        />
       </div>
     );
   }
@@ -300,6 +324,20 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
           ))}
         </ul>
       </section>
+
+      {result.speaking && (
+        <section aria-labelledby="hablada-res" className="space-y-2 rounded-3xl bg-card p-5 shadow-soft">
+          <h2 id="hablada-res" className="font-bold">Expresión oral: {result.speaking.level === "PRE_A1" ? "antes de A1" : result.speaking.level}</h2>
+          <p className="text-ink-2">{result.speaking.summary}</p>
+          {result.speaking.improvements.length > 0 && (
+            <ul className="list-disc space-y-1 pl-5 text-sm">
+              {result.speaking.improvements.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {result.writing && (
         <section aria-labelledby="escritura-res" className="space-y-2 rounded-3xl bg-card p-5 shadow-soft">

@@ -80,3 +80,12 @@ describe("principiante (antes de A1)", () => {
     expect(PLACEMENT_ITEMS.some((i) => /server|VPN|help desk|printer|password|laptop|log in/i.test(`${i.prompt} ${i.audio ?? ""}`))).toBe(false);
   });
 });
+
+describe("nivel final con la parte hablada", () => {
+  it("la parte objetiva pesa el doble; escritura y habla una parte cada una", () => {
+    expect(finalLevel("B1", "B1", "B1")).toBe("B1");
+    expect(finalLevel("B1", "A2", "A1")).toBe("A2"); // (2+2+1+0)/4 = 1.25
+    expect(finalLevel("B1", null, null)).toBe("B1");
+    expect(isBeginner(s([2, 8], [0, 5], [0, 6], [0, 5], [0, 5]), null, "A2")).toBe(false);
+  });
+});

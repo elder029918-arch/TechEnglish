@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
-import { Flame, Timer } from "lucide-react";
+import Link from "next/link";
+import { Flame, Gauge, Timer } from "lucide-react";
 import { ProgressRing } from "@/components/ProgressRing";
 import { requireProfile } from "@/lib/auth/user";
 import { SkillLevels } from "@/components/SkillLevels";
@@ -144,7 +145,7 @@ async function ProgresoContent() {
             {details.exams.map((e) => (
               <li key={e.id} className="flex items-center justify-between py-2 text-sm">
                 <span>
-                  {e.kind === "PLACEMENT" ? "Evaluación inicial" : "Examen semanal"} · {e.date.toLocaleDateString("es", { day: "numeric", month: "short" })}
+                  {e.kind === "PLACEMENT" ? "Evaluación inicial" : e.kind === "FULL" ? "Evaluación completa" : "Examen semanal"} · {e.date.toLocaleDateString("es", { day: "numeric", month: "short" })}
                 </span>
                 <span className="font-bold">
                   {e.level}
@@ -185,6 +186,14 @@ async function ProgresoContent() {
           </ul>
         )}
       </section>
+
+      <Link href="/evaluacion/completa" className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-soft active:scale-[0.98]">
+        <Gauge className="size-5 shrink-0 text-brand" aria-hidden="true" />
+        <span>
+          <span className="block font-semibold">¿Cuál es mi nivel real? Evaluación completa</span>
+          <span className="block text-sm text-ink-2">Adaptativa, con escucha, lectura, hablar y escribir. No cambia tu plan si no quieres.</span>
+        </span>
+      </Link>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { goalFor } from "@/lib/levels";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import Link from "next/link";
-import { ClipboardCheck, LogOut } from "lucide-react";
+import { ClipboardCheck, Gauge, LogOut } from "lucide-react";
 import { requireProfile } from "@/lib/auth/user";
 import { SettingsForm } from "./SettingsForm";
 
@@ -29,6 +29,13 @@ async function PerfilContent() {
       <Link href="/evaluacion" className="flex items-center gap-3 rounded-3xl bg-card p-4 font-semibold shadow-soft active:scale-[0.98]">
         <ClipboardCheck className="size-5 text-brand" aria-hidden="true" />
         {p.placedAt ? "Repetir la evaluación de nivel" : "Hacer la evaluación de nivel"}
+      </Link>
+      <Link href="/evaluacion/completa" className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-soft active:scale-[0.98]">
+        <Gauge className="size-5 shrink-0 text-brand" aria-hidden="true" />
+        <span>
+          <span className="block font-semibold">Evaluación completa: mi nivel real</span>
+          <span className="block text-sm text-ink-2">Adaptativa, con escucha, lectura, hablar y escribir (20–25 min).</span>
+        </span>
       </Link>
       <SettingsForm
         initial={{ severity: p.severity, maxAttempts: p.maxAttempts, timeZone: p.timeZone, level: p.level, dailyGoalMinutes: p.dailyGoalMinutes, focus: p.focus, easyMode: p.easyMode }}

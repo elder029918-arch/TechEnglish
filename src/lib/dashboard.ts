@@ -74,8 +74,11 @@ export async function getProgressDetails(profile: Profile, now = new Date()) {
       .map(([module, a]) => ({ module, name: MODULE_NAMES[module] ?? module, pct: Math.round((a.ok / a.total) * 100), total: a.total }))
       .sort((a, b) => a.pct - b.pct),
     exams: exams.map((e) => {
-      const s = (e.scores ?? {}) as { overall?: number; skills?: Record<string, number>; total?: number };
-      return { id: e.id, kind: e.kind, date: e.finishedAt!, level: e.estimatedLevel, overall: s.overall ?? null, skills: s.skills ?? null };
+      const s = (e.scores ?? {}) as { overall?: number | string; skills?: Record<string, number>; total?: number };
+      // En la evaluación completa «overall» es el nivel (p. ej. "PRE_A1"), no un porcentaje.
+      const full = e.kind === "FULL";
+      const level = full && s.overall === "PRE_A1" ? "Antes de A1" : e.estimatedLevel;
+      return { id: e.id, kind: e.kind, date: e.finishedAt!, level, overall: typeof s.overall === "number" ? s.overall : null, skills: full ? null : (s.skills ?? null) };
     }),
     recentErrors: recentErrors.map((e) => ({ ...e, moduleName: MODULE_NAMES[e.module] ?? e.module })),
   };
