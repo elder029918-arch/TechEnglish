@@ -30,41 +30,82 @@ function versionOf(name: string): number {
   return m ? Number(m[1]) : 0;
 }
 
-/**
- * Elige el mejor modelo Flash de los que ofrece la cuenta: estable antes que preview,
- * Flash antes que Flash-Lite y la versión más nueva primero.
- */
-export function chooseFlashModel(names: string[]): string | undefined {
-  const flash = names.map((n) => n.replace(/^models\//, "")).filter((n) => /flash/i.test(n) && !EXCLUDE.test(n));
+/** Modelos Flash disponibles, del mejor al peor: estable antes que preview, Flash antes que Lite, más nuevo primero. */
+export function rankFlashModels(names: string[]): string[] {
+  const flash = [...new Set(names.map((n) => n.replace(/^models\//, "")))].filter((n) => /flash/i.test(n) && !EXCLUDE.test(n));
   const rank = (n: string) => (/preview/i.test(n) ? 2 : 0) + (/lite/i.test(n) ? 1 : 0);
-  return flash.sort((a, b) => rank(a) - rank(b) || versionOf(b) - versionOf(a) || a.length - b.length)[0];
+  return flash.sort((a, b) => rank(a) - rank(b) || versionOf(b) - versionOf(a) || a.length - b.length);
+}
+
+export function chooseFlashModel(names: string[]): string | undefined {
+  return rankFlashModels(names)[0];
 }
 
 /** Modelo que funcionó (se recuerda mientras el servidor siga vivo). */
 let workingModel: string | undefined;
+let catalog: { at: number; models: string[] } | undefined;
 
-export async function discoverModel(): Promise<string | undefined> {
+/** Lista de modelos de la cuenta (se guarda 1 hora). */
+export async function discoverModels(): Promise<string[]> {
+  if (catalog && Date.now() - catalog.at < 3600_000) return catalog.models;
   const names: string[] = [];
   const pager = await getClient().models.list({ config: { pageSize: 100 } });
   for await (const m of pager) {
     if (m.name && (!m.supportedActions || m.supportedActions.includes("generateContent"))) names.push(m.name);
   }
-  return chooseFlashModel(names);
+  catalog = { at: Date.now(), models: rankFlashModels(names) };
+  return catalog.models;
 }
 
+export async function discoverModel(): Promise<string | undefined> {
+  return (await discoverModels())[0];
+}
+
+export function currentGeminiModel(): string {
+  return workingModel ?? GEMINI_MODEL;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** ¿Vale la pena probar con otro modelo? 404 retirado, 429 sin cupo en ese modelo, 5xx saturado. */
+const switchable = (e: unknown) => e instanceof ApiError && (e.status === 404 || e.status === 429 || e.status >= 500);
+
+/**
+ * Genera con el modelo actual. Si está saturado reintenta una vez; si sigue fallando
+ * (o no existe, o se acabó su cupo) prueba con los siguientes modelos Flash disponibles.
+ */
 export async function geminiStructured<S extends z.ZodType>(opts: StructuredRequest<S>): Promise<z.infer<S>> {
-  const model = workingModel ?? GEMINI_MODEL;
+  const first = currentGeminiModel();
+  let lastError: unknown;
   try {
-    return await generateWith(model, opts);
+    return await generateWith(first, opts);
   } catch (error) {
-    // 404: Google retiró o renombró el modelo. Se busca uno disponible y se reintenta una vez.
-    if (!(error instanceof ApiError) || error.status !== 404) throw error;
-    const next = await discoverModel().catch(() => undefined);
-    if (!next || next === model) throw error;
-    console.warn(`Gemini: el modelo ${model} no existe; se usa ${next}.`);
-    workingModel = next;
-    return generateWith(next, opts);
+    if (!switchable(error)) throw error;
+    lastError = error;
+    console.warn(`Gemini ${first}:`, (error as ApiError).status, (error as Error).message?.slice(0, 200));
+    if ((error as ApiError).status >= 500) {
+      await sleep(700);
+      try {
+        return await generateWith(first, opts);
+      } catch (again) {
+        if (!switchable(again)) throw again;
+        lastError = again;
+      }
+    }
   }
+  const others = (await discoverModels().catch(() => [] as string[])).filter((m) => m !== first).slice(0, 2);
+  for (const model of others) {
+    try {
+      const result = await generateWith(model, opts);
+      workingModel = model;
+      console.warn(`Gemini: se cambió a ${model}.`);
+      return result;
+    } catch (error) {
+      if (!switchable(error)) throw error;
+      lastError = error;
+      console.warn(`Gemini ${model}:`, (error as ApiError).status, (error as Error).message?.slice(0, 200));
+    }
+  }
+  throw lastError;
 }
 
 async function generateWith<S extends z.ZodType>(model: string, opts: StructuredRequest<S>): Promise<z.infer<S>> {

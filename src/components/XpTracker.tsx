@@ -15,7 +15,7 @@ const XP_ROUTES = /\/api\/(conversation|listening|reading|writing|pronunciation|
 const COLORS = ["#4f46e5", "#f59e0b", "#10b981", "#ef4444", "#3b82f6", "#ec4899"];
 
 /**
- * Barra fina de XP de hoy (arriba de la pantalla), aviso «+10 XP» con cada acierto y
+ * Aviso «+10 XP · 50/240» con cada acierto (progreso hacia la meta) y
  * celebración con confeti cuando se cumple la meta diaria (una vez por día).
  */
 export function XpTracker() {
@@ -64,21 +64,9 @@ export function XpTracker() {
   }, [refresh]);
 
   if (!xp) return null;
-  const pct = Math.min(100, Math.round((xp.xp / xp.goal) * 100));
 
   return (
     <>
-      <div
-        className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-40 h-1.5 bg-brand-soft"
-        role="progressbar"
-        aria-label={`XP de hoy: ${xp.xp} de ${xp.goal}`}
-        aria-valuenow={pct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div className={`h-full transition-all duration-700 ${pct >= 100 ? "bg-ok" : "bg-brand"}`} style={{ width: `${pct}%` }} />
-      </div>
-
       {toast && (
         <div key={toast.id} role="status" className="xp-toast pointer-events-none fixed top-[calc(env(safe-area-inset-top)+1rem)] left-1/2 z-50 flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-extrabold text-bg shadow-soft" onAnimationEnd={() => setToast(null)}>
           <Zap className="size-4 text-warn" aria-hidden="true" /> +{toast.gained} XP · {xp.xp}/{xp.goal}
