@@ -7,7 +7,11 @@ describe("parseSettings", () => {
   it("acepta valores válidos y convierte números", () => {
     const r = parseSettings(valid);
     expect(r.success).toBe(true);
-    if (r.success) expect(r.data).toEqual({ severity: "DURO", maxAttempts: 3, timeZone: "America/Bogota", level: "A2", dailyGoalMinutes: 480, focus: "MIXED" });
+    if (r.success) expect(r.data).toEqual({ severity: "DURO", maxAttempts: 3, timeZone: "America/Bogota", level: "A2", dailyGoalMinutes: 480, focus: "MIXED", easyMode: false });
+  });
+  it("modo fácil: la casilla marcada llega como «on»", () => {
+    const r = parseSettings({ ...valid, easyMode: "on" });
+    expect(r.success && r.data.easyMode).toBe(true);
   });
   it("rechaza severidad inválida con mensaje en español", () => {
     const r = parseSettings({ ...valid, severity: "brutal" });

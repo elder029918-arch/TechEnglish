@@ -44,27 +44,70 @@ export function shouldRevealAnswer(attempts: number, maxAttempts: number): boole
   return attempts >= maxAttempts;
 }
 
+/**
+ * Paciencia progresiva: repetir lo mismo muchas veces desespera y ya no enseña.
+ * Desde el intento CALM_AFTER el coach baja el tono y la exigencia (deja pasar detalles
+ * menores); desde GIVE_UP_AFTER siempre se puede seguir adelante (el error queda en el repaso).
+ */
+export const CALM_AFTER = 3;
+export const GIVE_UP_AFTER = 5;
+
+/** Exigencia efectiva según el intento: baja un escalón desde CALM_AFTER y queda en «Suave» desde GIVE_UP_AFTER. */
+export function patienceSeverity(severity: Severity, attempt: number): Severity {
+  if (attempt >= GIVE_UP_AFTER) return "SUAVE";
+  if (attempt >= CALM_AFTER) return severity === "DURO" ? "FIRME" : "SUAVE";
+  return severity;
+}
+
+/** ¿Puede seguir adelante sin acertar? Al llegar al máximo de intentos (o, como tope, a GIVE_UP_AFTER). */
+export function canMoveOn(attempts: number, maxAttempts: number): boolean {
+  return shouldRevealAnswer(attempts, maxAttempts) || attempts >= GIVE_UP_AFTER;
+}
+
+/** Mensaje tranquilo cuando ya van varios intentos: sin gritos, con una sola indicación concreta. */
+function calm(hint: string): string {
+  return `Tranquilo, respira. ${hint} Equivocarse varias veces es normal: así se aprende.`;
+}
+
 function errores(n: number): string {
   return n === 1 ? "1 error" : `${n} errores`;
 }
 
-/** Regaño local (sin IA), por si la API falla o para retroalimentación instantánea. */
-export function fallbackScold(severity: Severity, errorCount: number, attempt = 1): string {
+const SCOLDS: Record<Severity, { first: string[]; again: string[] }> = {
+  SUAVE: {
+    first: ["Casi. Tienes {e}. Revisa las correcciones e inténtalo otra vez.", "Vas bien, pero hay {e}. Mira abajo y repítelo.", "Buen intento. Corrige {e} y dilo de nuevo."],
+    again: ["Todavía queda {e}. Escucha la corrección y repite con calma.", "Un poco más: aún hay {e}. Fíjate en lo marcado.", "Ya casi. Te falta {e}; dilo despacio."],
+  },
+  FIRME: {
+    first: ["Tienes {e}. Así no se dice. Repítelo.", "No está bien: {e}. Lee la corrección y dilo otra vez.", "Hay {e}. Corrígelo y repite la frase completa."],
+    again: ["Otra vez {e}. Léelo con atención y repítelo bien.", "Sigue habiendo {e}. Escucha la corrección y no cambies nada.", "Todavía no: {e}. Concéntrate en lo marcado."],
+  },
+  DURO: {
+    first: ["¡Mal! {e}. Así no te entenderían. Repítelo ya.", "¡No! {e}. Mira la corrección y dilo bien.", "¡Eso no se dice así! {e}. Otra vez."],
+    again: ["¡Otra vez {e}! Te lo acabo de corregir. ¡Repítelo bien!", "¡Sigues con {e}! Escucha la corrección palabra por palabra.", "¡No, no y no! Aún {e}. ¡Dilo como está abajo!"],
+  },
+};
+
+/** Regaño local (sin IA), por si la API falla o para retroalimentación instantánea. Varía la frase. */
+export function fallbackScold(severity: Severity, errorCount: number, attempt = 1, variant?: number): string {
   const e = errores(errorCount);
-  switch (severity) {
-    case "SUAVE":
-      return `Casi. Tienes ${e}. Revisa las correcciones e inténtalo otra vez.`;
-    case "FIRME":
-      return attempt > 1
-        ? `Otra vez ${e}. Ya te lo expliqué: léelo con atención y repítelo bien.`
-        : `Tienes ${e}. Así no se dice en una llamada de soporte. Repítelo.`;
-    case "DURO":
-      if (attempt >= 3)
-        return `¡Intento ${attempt} y sigues con ${e}! Esto ya lo deberías dominar. Concéntrate, lee cada corrección palabra por palabra y repítelo ahora. No avanzas hasta que salga perfecto.`;
-      if (attempt === 2)
-        return `¡No! Otra vez ${e}. Te lo acabo de corregir. ¡Repítelo bien!`;
-      return `¡Mal! ${e}. Un cliente real no te entendería. Lee las correcciones y repítelo ya.`;
-  }
+  if (attempt >= CALM_AFTER) return calm(errorCount === 1 ? "Solo queda 1 cosa: copia la corrección de abajo tal cual." : `Ve por partes: corrige primero la primera marca de abajo (quedan ${e}).`);
+  const pool = SCOLDS[severity][attempt > 1 ? "again" : "first"];
+  return (variant === undefined ? pick(pool) : pool[variant % pool.length]).replace("{e}", e);
+}
+
+/** Cuando ya lo intentó varias veces: se sigue adelante con la versión corregida. */
+export function forgiveMessage(errorCount: number): string {
+  const pool =
+    errorCount <= 1
+      ? ["¡Casi perfecto! Te lo doy por bueno; fíjate en el detalle de abajo.", "Muy cerca. Seguimos; ese detalle lo repasamos después.", "Ya casi lo tienes. Sigamos con la conversación."]
+      : ["Buen esfuerzo. Seguimos con la versión corregida; este error queda en tu repaso.", "Vamos a seguir. Escucha bien la corrección: la volverás a practicar en el repaso.", "No pasa nada, seguimos. Lo importante es que ya sabes cómo se dice."];
+  return pick(pool);
+}
+
+/** Elige una frase al azar para que el coach no repita siempre lo mismo. */
+export function pick<T>(xs: readonly T[]): T {
+  return xs[Math.floor(Math.random() * xs.length)];
 }
 
 /** Mensaje cuando por fin lo hace bien. */
@@ -74,6 +117,7 @@ export function praise(attempts: number): string {
 
 /** Regaño de tarjetas: cuando escribe/dice mal la palabra. Sube de tono con cada intento. */
 export function vocabScold(severity: Severity, attempt: number, meaningEs: string): string {
+  if (attempt >= CALM_AFTER) return calm(`Piensa en «${meaningEs}» y usa la pista.`);
   switch (severity) {
     case "SUAVE":
       return attempt > 1 ? `Todavía no. Piensa en cómo se dice «${meaningEs}» en inglés.` : "Casi. Inténtalo otra vez.";
@@ -89,6 +133,7 @@ export function vocabScold(severity: Severity, attempt: number, meaningEs: strin
 /** Regaño de escucha: cuando el dictado o los huecos no coinciden con lo que se oyó. */
 export function listeningScold(severity: Severity, attempt: number, wrongCount: number): string {
   const p = wrongCount === 1 ? "1 palabra mal" : `${wrongCount} palabras mal`;
+  if (attempt >= CALM_AFTER) return calm(`Te faltan ${p}. Ponlo más lento y fíjate solo en esas.`);
   switch (severity) {
     case "SUAVE":
       return `Casi. Tienes ${p}. Escucha otra vez con calma.`;
@@ -103,6 +148,7 @@ export function listeningScold(severity: Severity, attempt: number, wrongCount: 
 
 /** Regaño de comprensión lectora (respuesta equivocada). */
 export function readingScold(severity: Severity, attempt: number): string {
+  if (attempt >= CALM_AFTER) return calm("Busca en el texto la frase que responde y descarta las que ya fallaste.");
   switch (severity) {
     case "SUAVE":
       return "No es esa. Vuelve a leer el párrafo con calma.";
@@ -117,6 +163,7 @@ export function readingScold(severity: Severity, attempt: number): string {
 
 /** Regaño del repaso de errores: repetiste un error que ya habías cometido. */
 export function reviewScold(severity: Severity, attempt: number): string {
+  if (attempt >= CALM_AFTER) return calm("Mira la forma correcta de abajo y cópiala letra por letra.");
   switch (severity) {
     case "SUAVE":
       return "Ese es el mismo error de antes. Lee la explicación y escríbelo bien.";
@@ -141,6 +188,7 @@ export function challengeVerdict(severity: Severity, correct: number, total: num
 /** Regaño de pronunciación: el reconocedor no entendió algunas palabras. */
 export function pronunciationScold(severity: Severity, attempt: number, missed: string[]): string {
   const words = missed.slice(0, 3).join(", ");
+  if (attempt >= CALM_AFTER) return calm(`Escucha el modelo despacio y repite solo: ${words}.`);
   switch (severity) {
     case "SUAVE":
       return `Casi. No se entendió: ${words}. Escucha el modelo y repite despacio.`;

@@ -7,6 +7,7 @@ import { nextStep, normalizeFeedback, turnFeedbackSchema, turnRequestSchema } fr
 import { buildSystemPrompt, buildTurnMessage } from "@/lib/conversation/prompt";
 import { scenarioById } from "@/lib/conversation/scenarios";
 import { findScenario } from "@/lib/generated/store";
+import { forgiveMessage } from "@/lib/coach/persona";
 
 export async function POST(request: Request) {
   const profile = await apiProfile();
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
     raw = isMockAi()
       ? mockEvaluate(req)
       : await generateStructured({
-          system: buildSystemPrompt(scenario, profile.level, profile.severity),
+          system: buildSystemPrompt(scenario, profile.level, profile.severity, profile.easyMode),
           user: buildTurnMessage(req, scenario.opener, scenario.topic === "general"),
           schema: turnFeedbackSchema,
         });
@@ -34,8 +35,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: aiErrorMessage(error) }, { status: 502 });
   }
 
-  const feedback = normalizeFeedback(raw, profile.severity, req.attemptNo);
-  const step = nextStep(feedback, req.attemptNo, profile.maxAttempts);
+  const easy = profile.easyMode;
+  const feedback = normalizeFeedback(raw, profile.severity, req.attemptNo, { utterance: req.utterance, inputMode: req.inputMode, accept: req.accept, easy });
+  const step = nextStep(feedback, req.attemptNo, profile.maxAttempts, easy);
+  // Tras varios intentos se sigue con la versión corregida: mensaje de ánimo en vez de regaño.
+  if (step.kind === "advance" && step.forgiven) feedback.scold = forgiveMessage(feedback.errors.length);
   const prompt = req.history.findLast((h) => h.role === "customer")?.text ?? scenario.opener;
 
   await prisma.$transaction([

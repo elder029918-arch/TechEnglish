@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { callMinutes, isAcceptable, nextStep, normalizeFeedback, turnRequestSchema, type TurnFeedback } from "./feedback";
+import { callMinutes, isAcceptable, matchesAccepted, nextStep, normalizeFeedback, turnRequestSchema, type TurnFeedback } from "./feedback";
 
 const base: TurnFeedback = {
   corrected: "I have a problem.",
@@ -72,13 +72,50 @@ describe("normalizeFeedback", () => {
 });
 
 describe("nextStep", () => {
+  const two = [err("GRAMMAR", "a", "b"), err("ARTICLES", "c", "d")];
   it("avanza cuando está bien", () => {
-    expect(nextStep({ acceptable: true, call_resolved: true }, 2, 3)).toEqual({ kind: "advance", resolved: true });
+    expect(nextStep({ acceptable: true, call_resolved: true, errors: [] }, 2, 3)).toEqual({ kind: "advance", resolved: true });
   });
-  it("repite; permite saltar solo al agotar intentos (0 = nunca)", () => {
-    expect(nextStep({ acceptable: false, call_resolved: false }, 1, 3)).toEqual({ kind: "retry", attemptNo: 2, canSkip: false });
-    expect(nextStep({ acceptable: false, call_resolved: false }, 3, 3)).toEqual({ kind: "retry", attemptNo: 4, canSkip: true });
-    expect(nextStep({ acceptable: false, call_resolved: false }, 30, 0)).toEqual({ kind: "retry", attemptNo: 31, canSkip: false });
+  it("repite; permite saltar al agotar intentos (0 = nunca, salvo el tope de paciencia)", () => {
+    expect(nextStep({ acceptable: false, call_resolved: false, errors: two }, 1, 3)).toEqual({ kind: "retry", attemptNo: 2, canSkip: false });
+    expect(nextStep({ acceptable: false, call_resolved: false, errors: two }, 3, 3)).toEqual({ kind: "retry", attemptNo: 4, canSkip: true });
+    expect(nextStep({ acceptable: false, call_resolved: false, errors: two }, 3, 0)).toEqual({ kind: "retry", attemptNo: 4, canSkip: false });
+  });
+  it("desde el 4.º intento basta con un solo error; en el 5.º sigue sola", () => {
+    expect(nextStep({ acceptable: false, call_resolved: false, errors: [two[0]] }, 4, 0)).toEqual({ kind: "advance", resolved: false, forgiven: true });
+    expect(nextStep({ acceptable: false, call_resolved: false, errors: two }, 4, 0).kind).toBe("retry");
+    expect(nextStep({ acceptable: false, call_resolved: false, errors: two }, 5, 0)).toEqual({ kind: "advance", resolved: false, forgiven: true });
+  });
+  it("modo fácil: sigue sola en el 3.er intento", () => {
+    expect(nextStep({ acceptable: false, call_resolved: false, errors: two }, 3, 0, true).kind).toBe("advance");
+  });
+});
+
+describe("respuestas habladas", () => {
+  it("ignora errores de solo puntuación o mayúsculas", () => {
+    const fb = normalizeFeedback({ ...base, errors: [err("GRAMMAR", "hello sir", "Hello, sir.")] }, "DURO", 1, { utterance: "hello sir", inputMode: "voice" });
+    expect(fb.errors).toEqual([]);
+    expect(fb.acceptable).toBe(true);
+    expect(fb.corrected).toBe("hello sir");
+  });
+  it("por voz no corrige ortografía ni puntuación", () => {
+    const fb = normalizeFeedback(
+      { ...base, errors: [err("SPELLING", "recieve", "receive"), err("GRAMMAR", "its", "it's"), { ...err("TONE", "ok", "okay"), explanation: "Falta la coma después de okay." }] },
+      "DURO",
+      1,
+      { utterance: "x", inputMode: "voice" },
+    );
+    expect(fb.errors.map((e) => e.category)).toEqual(["GRAMMAR"]);
+  });
+  it("si dice la versión natural o una sugerencia, no se corrige otra vez", () => {
+    const raw = { ...base, errors: [err("VOCABULARY", "issue", "problem")] };
+    const fb = normalizeFeedback(raw, "DURO", 2, { utterance: "i'm having an issue", inputMode: "voice", accept: ["I'm having an issue."] });
+    expect(fb.acceptable).toBe(true);
+    expect(matchesAccepted("could you please restart the computer now", ["Could you please restart your computer now?"])).toBe(true);
+    expect(matchesAccepted("restart it", ["Could you please restart your computer now?"])).toBe(false);
+  });
+  it("modo fácil tolera un error", () => {
+    expect(normalizeFeedback({ ...base, errors: [err("GRAMMAR", "a", "b")] }, "DURO", 1, { easy: true }).acceptable).toBe(true);
   });
 });
 

@@ -21,6 +21,17 @@ export function SettingsForm({ initial }: { initial: Settings }) {
 
   return (
     <form action={action} className="space-y-5">
+      <label className="flex cursor-pointer gap-3 rounded-3xl border-2 border-transparent bg-card p-5 shadow-soft has-[:checked]:border-ok has-[:checked]:bg-ok-soft">
+        <input type="checkbox" name="easyMode" defaultChecked={initial.easyMode} className="mt-1 size-5 accent-[#16a34a]" />
+        <span>
+          <span className="block font-bold">🌱 Modo fácil (estoy empezando)</span>
+          <span className="block text-sm text-ink-2">
+            En las conversaciones te hablan con frases cortas y simples, ves la traducción y sugerencias de qué responder, solo te corrige lo básico y la voz va más
+            despacio. Si fallas 2 veces, la conversación sigue.
+          </span>
+        </span>
+      </label>
+
       <fieldset className="rounded-3xl bg-card p-5 shadow-soft">
         <legend className="sr-only">¿Qué tan duro quieres que te regañe?</legend>
         <p aria-hidden="true" className="font-bold">¿Qué tan duro quieres que te regañe?</p>
@@ -37,7 +48,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
               <span>
                 <span className="block font-bold">{SEVERITY_EMOJI[s]} {SEVERITY_LABELS[s].label}</span>
                 <span className="block text-sm text-ink-2">{SEVERITY_LABELS[s].description}</span>
-                <span className="mt-1 block text-sm italic">“{fallbackScold(s, 2, 2)}”</span>
+                <span className="mt-1 block text-sm italic">“{fallbackScold(s, 2, 2, 0)}”</span>
               </span>
             </label>
           ))}

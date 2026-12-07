@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ChevronLeft, Keyboard, Lightbulb, Megaphone, MegaphoneOff, Mic, PhoneOff, Send, Square, Volume2 } from "lucide-react";
+import { ChevronLeft, HelpCircle, Keyboard, Lightbulb, Loader2, Megaphone, MegaphoneOff, Mic, PhoneOff, Send, Square, Volume2 } from "lucide-react";
 import type { Severity } from "@/lib/coach/persona";
 import type { NextStep, TurnFeedback } from "@/lib/conversation/feedback";
 import { canRecognize, listen, speak, speakSequence, SpeechError, stopSpeaking, type Listening, type SpeechPart } from "@/lib/speech";
@@ -17,9 +17,21 @@ interface Props {
   severity: Severity;
   maxAttempts: number;
   ttsRate: number;
+  /** Modo fácil (principiantes): voz más lenta, traducción y sugerencias siempre visibles. */
+  easy?: boolean;
 }
 
+interface Suggestions {
+  translation: string;
+  suggestions: { en: string; es: string }[];
+}
+
+/** Voz de las correcciones: algo más lenta la primera vez y despacio (por partes) desde el 2.º intento. */
+const CORRECTION_RATE = 0.85;
+const SLOW_RATE = 0.7;
+
 const noopSubscribe = () => () => {};
+const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, "").replace(/\s+/g, " ").trim();
 
 interface LastTurn {
   said: string;
@@ -28,7 +40,8 @@ interface LastTurn {
   step: NextStep;
 }
 
-export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) {
+export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate, easy = false }: Props) {
+  const ttsRate = easy ? Math.min(baseRate, 0.85) : baseRate;
   const [lines, setLines] = useState<Line[]>([{ role: "customer", text: scenario.opener }]);
   const [phase, setPhase] = useState<Phase>("idle");
   const [attemptNo, setAttemptNo] = useState(1);
@@ -39,6 +52,8 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
   const [error, setError] = useState<string | null>(null);
   const [showTips, setShowTips] = useState(false);
   const [stats, setStats] = useState({ turns: 0, errors: 0, minutes: 0 });
+  // «¿Qué digo?»: ideas de respuesta para la última frase (se piden una vez por turno).
+  const [ideas, setIdeas] = useState<{ at: number; data: Suggestions | null; loading: boolean; open: boolean } | null>(null);
   // Soporte de voz: solo se sabe en el cliente (en el servidor se asume que sí).
   const voiceOk = useSyncExternalStore(noopSubscribe, canRecognize, () => true);
   // Voz del coach: lee el regaño en español (se puede silenciar; se recuerda en este dispositivo).
@@ -61,6 +76,35 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
 
   const customerLine = [...lines].reverse().find((l) => l.role === "customer")?.text ?? scenario.opener;
 
+  async function loadIdeas(open: boolean, at = lines.length, history = lines.slice(1)) {
+    if (ideas?.at === at && (ideas.data || ideas.loading)) {
+      setIdeas({ ...ideas, open: open || ideas.open });
+      return;
+    }
+    setIdeas({ at, data: null, loading: true, open });
+    try {
+      const res = await fetch("/api/conversation/suggest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scenarioId: scenario.id, history }),
+      });
+      const data = (await res.json().catch(() => ({}))) as Suggestions & { error?: string };
+      if (!res.ok || !data.suggestions) throw new Error(data.error ?? "No se pudieron cargar las sugerencias.");
+      setIdeas((cur) => (cur && cur.at !== at ? cur : { at, data, loading: false, open: cur?.open ?? open }));
+    } catch (e) {
+      setIdeas((cur) => (cur && cur.at !== at ? cur : null));
+      if (open) setError(e instanceof Error ? e.message : "No se pudieron cargar las sugerencias.");
+    }
+  }
+
+  // Modo fácil: traducción y sugerencias aparecen solas con cada frase nueva.
+  useEffect(() => {
+    if (!easy || phase === "done") return;
+    const t = setTimeout(() => void loadIdeas(true), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [easy, lines.length]);
+
   async function finish(stopVoice = true) {
     if (phase === "done") return;
     listening.current?.stop();
@@ -79,22 +123,32 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
     }
   }
 
-  function advance(agentText: string, customerReply: string, resolved: boolean, coachText?: string) {
+  function advance(agentText: string, customerReply: string, resolved: boolean, coachText?: string, showCorrection?: string) {
     setLines((ls) => [...ls, { role: "agent", text: agentText }, { role: "customer", text: customerReply }]);
     setAttemptNo(1);
     const parts: SpeechPart[] = [];
     if (coachVoice && coachText) parts.push({ text: coachText, lang: "es" });
+    // Si se siguió sin decirlo perfecto, se escucha una vez más la forma correcta, despacio.
+    if (showCorrection) {
+      if (coachVoice) parts.push({ text: "Se dice así:", lang: "es" });
+      parts.push({ text: showCorrection, lang: "en", rate: SLOW_RATE });
+    }
     parts.push({ text: customerReply, lang: "en", rate: ttsRate });
     void speakSequence(parts);
     // Al terminar la llamada se deja que la despedida se escuche completa.
     if (resolved) void finish(false);
   }
 
-  /** Regaño en voz alta y la frase corregida en inglés para que la repita. */
-  function sayScold(fb: TurnFeedback) {
+  /** Regaño en voz alta, la frase corregida (más despacio en cada intento) y la sugerencia natural. */
+  function sayScold(fb: TurnFeedback, attempt: number) {
     const parts: SpeechPart[] = [];
+    const rate = attempt >= 2 || easy ? SLOW_RATE : Math.min(CORRECTION_RATE, ttsRate);
     if (coachVoice) parts.push({ text: fb.scold, lang: "es" }, { text: "Dilo así:", lang: "es" });
-    parts.push({ text: fb.corrected, lang: "en", rate: Math.max(0.7, ttsRate * 0.9) });
+    parts.push({ text: fb.corrected, lang: "en", rate });
+    if (fb.natural && plain(fb.natural) !== plain(fb.corrected)) {
+      if (coachVoice) parts.push({ text: "O, más natural:", lang: "es" });
+      parts.push({ text: fb.natural, lang: "en", rate: Math.min(CORRECTION_RATE, ttsRate) });
+    }
     void speakSequence(parts);
   }
 
@@ -111,7 +165,19 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
       const res = await fetch("/api/conversation/turn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scenarioId: scenario.id, history: lines.slice(1), utterance: text, attemptNo, inputMode }),
+        body: JSON.stringify({
+          scenarioId: scenario.id,
+          history: lines.slice(1),
+          utterance: text,
+          attemptNo,
+          inputMode,
+          // Lo que el coach ya dio por bueno: si lo repite, no se vuelve a corregir.
+          accept: [
+            ...(last && attemptNo > 1 ? [last.feedback.corrected, last.feedback.natural] : []),
+            ...(ideas?.at === lines.length ? (ideas.data?.suggestions.map((x) => x.en) ?? []) : []),
+          ].filter(Boolean),
+          prevScold: last && attemptNo > 1 ? last.feedback.scold : undefined,
+        }),
       });
       const data = (await res.json().catch(() => ({}))) as { feedback?: TurnFeedback; step?: NextStep; error?: string };
       if (!res.ok || !data.feedback || !data.step) {
@@ -124,10 +190,12 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
       setStats((s) => ({ ...s, turns: s.turns + 1, errors: s.errors + feedback.errors.length }));
       setTyped("");
       setPhase("idle");
-      if (step.kind === "advance") advance(text, feedback.customer_reply, step.resolved, feedback.scold);
-      else {
+      if (step.kind === "advance") {
+        const forgiven = Boolean(step.forgiven);
+        advance(forgiven ? feedback.corrected : text, feedback.customer_reply, step.resolved, feedback.scold, forgiven ? feedback.corrected : undefined);
+      } else {
         setAttemptNo(step.attemptNo);
-        sayScold(feedback);
+        sayScold(feedback, attemptNo);
       }
     } catch {
       setError("Sin conexión. Revisa tu internet e inténtalo otra vez.");
@@ -214,6 +282,9 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
             >
               <p className="text-[11px] font-bold uppercase tracking-wide opacity-70">{l.role === "agent" ? "Tú" : (scenario.partnerLabel ?? "Cliente")}</p>
               <p className="leading-snug">{l.text}</p>
+              {easy && l.role === "customer" && i === lines.length - 1 && ideas?.at === lines.length && ideas.data?.translation && (
+                <p className="mt-1 text-sm italic text-ink-2" lang="es">🇪🇸 {ideas.data.translation}</p>
+              )}
               {l.role === "customer" && (
                 <button
                   type="button"
@@ -230,7 +301,7 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
       </ol>
 
       <div aria-live="polite" className="space-y-3">
-        {last && <FeedbackCard key={`${lines.length}-${last.attempt}`} said={last.said} feedback={last.feedback} severity={severity} />}
+        {last && <FeedbackCard key={`${lines.length}-${last.attempt}`} said={last.said} feedback={last.feedback} severity={severity} ttsRate={ttsRate} />}
 
         {retrying && last?.step.kind === "retry" && (
           <div className="rounded-3xl bg-warn-soft p-4 text-warn-ink">
@@ -277,6 +348,37 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
         </section>
       ) : (
         <div className="sticky bottom-24 z-10 space-y-3 rounded-3xl bg-bg/90 py-2 backdrop-blur md:bottom-2">
+          {ideas?.open && ideas.at === lines.length && (
+            <section aria-label="Ideas de qué responder" className="space-y-2 rounded-3xl bg-card p-4 shadow-soft">
+              <p className="flex items-center justify-between text-sm font-bold">
+                <span>💬 Podrías decir… <span className="font-normal text-ink-2">(toca para escuchar)</span></span>
+                {!easy && (
+                  <button type="button" onClick={() => setIdeas({ ...ideas, open: false })} className="text-xs font-semibold text-ink-2 underline">
+                    Ocultar
+                  </button>
+                )}
+              </p>
+              {ideas.loading && (
+                <p className="flex items-center gap-2 text-sm text-ink-2">
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Buscando ideas…
+                </p>
+              )}
+              {ideas.data?.suggestions.map((x) => (
+                <button
+                  key={x.en}
+                  type="button"
+                  onClick={() => void speak(x.en, Math.min(ttsRate, CORRECTION_RATE))}
+                  className="flex w-full items-start gap-2 rounded-2xl border border-edge p-3 text-left active:scale-[0.99]"
+                >
+                  <Volume2 className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                  <span>
+                    <span className="block font-semibold" lang="en">{x.en}</span>
+                    <span className="block text-sm text-ink-2">{x.es}</span>
+                  </span>
+                </button>
+              ))}
+            </section>
+          )}
           {showTips && (
             <ul className="space-y-1 rounded-3xl bg-card p-4 text-sm shadow-soft">
               {scenario.tips.map((t) => (
@@ -309,6 +411,16 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate }: Props) 
             </form>
           )}
           <div className="flex items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => (ideas?.open && ideas.at === lines.length ? setIdeas({ ...ideas, open: false }) : void loadIdeas(true))}
+              disabled={phase !== "idle"}
+              aria-pressed={Boolean(ideas?.open && ideas.at === lines.length)}
+              aria-label="¿Qué digo? Ideas de respuesta"
+              className="flex h-12 items-center gap-1.5 rounded-2xl bg-card px-3 text-sm font-bold text-brand shadow-soft disabled:opacity-50"
+            >
+              <HelpCircle className="size-5" aria-hidden="true" /> ¿Qué digo?
+            </button>
             <button
               type="button"
               onClick={() => setShowTips((v) => !v)}

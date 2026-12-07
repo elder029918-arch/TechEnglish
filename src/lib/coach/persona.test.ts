@@ -80,7 +80,7 @@ describe("vocabScold", () => {
   it("sube de tono en modo Duro y menciona el significado desde el 2.º intento", () => {
     expect(vocabScold("DURO", 1, "cortafuegos")).toBe("¡Mal! Esa no es. Otra vez.");
     expect(vocabScold("DURO", 2, "cortafuegos")).toContain("«cortafuegos»");
-    expect(vocabScold("DURO", 4, "cortafuegos")).toContain("¡Intento 4!");
+    expect(vocabScold("DURO", 4, "cortafuegos")).toContain("Tranquilo"); // desde el 3.er intento, calma
     expect(vocabScold("SUAVE", 1, "x")).toBe("Casi. Inténtalo otra vez.");
   });
 });
@@ -88,7 +88,7 @@ describe("vocabScold", () => {
 describe("listeningScold", () => {
   it("cuenta las palabras mal y sube de tono en modo Duro", () => {
     expect(listeningScold("DURO", 1, 2)).toBe("¡Mal! 2 palabras mal. Así no entiendes a un cliente. Otra vez.");
-    expect(listeningScold("DURO", 3, 1)).toContain("¡Intento 3");
+    expect(listeningScold("DURO", 3, 1)).toContain("Tranquilo");
     expect(listeningScold("SUAVE", 1, 1)).toContain("1 palabra mal");
     for (const s of SEVERITIES) for (let a = 1; a <= 4; a++) for (const w of BANNED) expect(listeningScold(s, a, 2).toLowerCase()).not.toContain(w);
   });

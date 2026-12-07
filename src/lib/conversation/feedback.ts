@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { fallbackScold, praise, shouldRevealAnswer, type Severity } from "@/lib/coach/persona";
+import { canMoveOn, fallbackScold, patienceSeverity, praise, type Severity } from "@/lib/coach/persona";
+import { normalizeWord, tokenize, wordDiff } from "@/lib/text/diff";
 
 export const ERROR_CATEGORIES = [
   "GRAMMAR", "VERB_TENSE", "ARTICLES", "PREPOSITIONS", "WORD_ORDER",
@@ -40,6 +41,10 @@ export const turnRequestSchema = z.object({
   utterance: z.string().trim().min(1, "Di o escribe algo primero.").max(600, "Máximo 600 caracteres."),
   attemptNo: z.number().int().min(1).max(50),
   inputMode: z.enum(["voice", "text"]).default("text"),
+  /** Frases que el coach ya dio como correctas (corrección, versión natural, sugerencias). */
+  accept: z.array(z.string().max(600)).max(10).optional(),
+  /** Regaño anterior, para que el siguiente no se repita igual. */
+  prevScold: z.string().max(600).optional(),
 });
 export type TurnRequest = z.infer<typeof turnRequestSchema>;
 
@@ -53,30 +58,72 @@ export function isAcceptable(errors: TurnError[], severity: Severity): boolean {
   return severity === "SUAVE" && errors.length === 1 && MINOR.has(errors[0].category);
 }
 
+/** Solo letras y números: «Hello, Sir.» y «hello sir» son iguales. */
+export function plainWords(s: string): string {
+  return tokenize(s).map(normalizeWord).filter(Boolean).join(" ");
+}
+
+/**
+ * ¿Dijo una de las frases que el coach ya dio por buenas? Se ignoran puntuación y mayúsculas,
+ * y en frases largas se perdona una palabra mal reconocida por el micrófono.
+ */
+export function matchesAccepted(said: string, accepted: readonly string[] = []): boolean {
+  const a = plainWords(said);
+  if (!a) return false;
+  return accepted.some((x) => {
+    const b = plainWords(x);
+    if (!b) return false;
+    if (a === b) return true;
+    const words = b.split(" ").length;
+    const changes = wordDiff(a, b).filter((t) => t.type !== "same").length;
+    return words >= 6 && changes <= 2;
+  });
+}
+
+/** Errores que no aplican a algo dicho en voz alta (puntuación, mayúsculas, ortografía). */
+const WRITING_ONLY = /puntuaci|\bcomas?\b|\bpunto\b|mayúscul|signo de|ortograf|apóstrofo|punctuation|capital/i;
+
+export interface NormalizeOptions {
+  utterance?: string;
+  inputMode?: "voice" | "text";
+  accept?: readonly string[];
+  easy?: boolean;
+}
+
 /**
  * Limpia la respuesta del modelo y aplica las reglas de la app (no las del modelo):
  * se decide si el turno pasa según los errores encontrados y la severidad.
  */
-export function normalizeFeedback(raw: TurnFeedback, severity: Severity, attemptNo: number): TurnFeedback {
+export function normalizeFeedback(raw: TurnFeedback, severity: Severity, attemptNo: number, opts: NormalizeOptions = {}): TurnFeedback {
+  const voice = opts.inputMode === "voice";
   const seen = new Set<string>();
-  const errors: TurnError[] = [];
+  let errors: TurnError[] = [];
   for (const e of raw.errors) {
     const original = clean(e.original);
     const correction = clean(e.correction);
     if (!original && !correction) continue;
-    if (original.toLowerCase() === correction.toLowerCase()) continue; // no es un error real
+    // Solo cambia puntuación o mayúsculas: no es un error al hablar (ni importa en una conversación).
+    if (plainWords(original) === plainWords(correction)) continue;
+    if (voice && (e.category === "SPELLING" || WRITING_ONLY.test(e.explanation))) continue;
     const key = `${original.toLowerCase()}→${correction.toLowerCase()}`;
     if (seen.has(key)) continue;
     seen.add(key);
     errors.push({ category: e.category, original, correction, explanation: clean(e.explanation) });
     if (errors.length === MAX_ERRORS) break;
   }
-  const acceptable = isAcceptable(errors, severity);
+  // Si repite la corrección, la versión natural o una sugerencia, está bien: no se corrige otra vez.
+  if (opts.utterance && matchesAccepted(opts.utterance, opts.accept)) errors = [];
+  const acceptable = opts.easy ? errors.length <= 1 : isAcceptable(errors, patienceSeverity(severity, attemptNo));
   const scold = acceptable
-    ? praise(attemptNo)
+    ? errors.length
+      ? `${praise(attemptNo)} Solo un detalle: mira la corrección.`
+      : praise(attemptNo)
     : clean(raw.scold) || fallbackScold(severity, errors.length, attemptNo);
+  let corrected = clean(raw.corrected);
+  // Sin errores reales, la «corrección» es lo que dijo (no se muestran cambios de puntuación).
+  if (!errors.length && opts.utterance) corrected = clean(opts.utterance);
   return {
-    corrected: clean(raw.corrected),
+    corrected,
     natural: clean(raw.natural),
     errors,
     acceptable,
@@ -87,13 +134,21 @@ export function normalizeFeedback(raw: TurnFeedback, severity: Severity, attempt
 }
 
 export type NextStep =
-  | { kind: "advance"; resolved: boolean }
+  | { kind: "advance"; resolved: boolean; forgiven?: boolean }
   | { kind: "retry"; attemptNo: number; canSkip: boolean };
 
+/** Desde este intento basta con decirlo «casi bien» (un solo error) para seguir. */
+export const NEAR_AFTER = 4;
+/** En este intento la conversación sigue sola con la versión corregida (el error queda en el repaso). */
+export const AUTO_CONTINUE = 5;
+export const EASY_AUTO_CONTINUE = 3;
+
 /** Tras evaluar: avanzar la llamada o repetir. `canSkip` según el máximo de intentos (0 = nunca). */
-export function nextStep(fb: Pick<TurnFeedback, "acceptable" | "call_resolved">, attemptNo: number, maxAttempts: number): NextStep {
+export function nextStep(fb: Pick<TurnFeedback, "acceptable" | "call_resolved" | "errors">, attemptNo: number, maxAttempts: number, easy = false): NextStep {
   if (fb.acceptable) return { kind: "advance", resolved: fb.call_resolved };
-  return { kind: "retry", attemptNo: attemptNo + 1, canSkip: shouldRevealAnswer(attemptNo, maxAttempts) };
+  const near = attemptNo >= NEAR_AFTER && fb.errors.length <= 1;
+  if (near || attemptNo >= (easy ? EASY_AUTO_CONTINUE : AUTO_CONTINUE)) return { kind: "advance", resolved: false, forgiven: true };
+  return { kind: "retry", attemptNo: attemptNo + 1, canSkip: canMoveOn(attemptNo, maxAttempts) };
 }
 
 /** Minutos de estudio de una llamada: redondeo hacia arriba, mínimo 1, máximo 120. */

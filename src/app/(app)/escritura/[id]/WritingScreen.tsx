@@ -1,5 +1,6 @@
 "use client";
 
+import { MoveOnButton } from "@/components/coach/MoveOnButton";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Loader2, Send, Volume2 } from "lucide-react";
@@ -28,12 +29,14 @@ export function WritingScreen({ task, nextId, severity, ttsRate }: Props) {
   const [attempt, setAttempt] = useState(1);
   const [feedback, setFeedback] = useState<TextResult | null>(null);
   const [canReveal, setCanReveal] = useState(false);
+  const [canSkip, setCanSkip] = useState(false);
+  const [skipped, setSkipped] = useState(false);
   const [showPhrases, setShowPhrases] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const words = wordCount(text);
-  const done = feedback?.acceptable ?? false;
+  const done = (feedback?.acceptable ?? false) || skipped;
 
   useEffect(() => () => void stopSpeaking(), []);
 
@@ -53,6 +56,7 @@ export function WritingScreen({ task, nextId, severity, ttsRate }: Props) {
       setFeedback(fb);
       setSubmitted(text);
       setCanReveal(Boolean(data.canReveal));
+      setCanSkip(Boolean(data.canMoveOn));
       if (fb.acceptable) {
         if (coachVoice) void speakSequence([{ text: fb.scold, lang: "es" }]);
       } else {
@@ -145,6 +149,7 @@ export function WritingScreen({ task, nextId, severity, ttsRate }: Props) {
           </p>
         )}
         {feedback && <TextFeedbackCard text={submitted} feedback={feedback} severity={severity} showModel={done || canReveal} />}
+        {feedback && !done && canSkip && <MoveOnButton attempts={attempt - 1} onClick={() => { setSkipped(true); void stopSpeaking(); }} />}
         {feedback && !done && canReveal && <p className="text-sm text-ink-2">Ya ves la respuesta modelo: úsala para corregir tu texto, pero escríbelo tú.</p>}
         {done && (
           <div className="flex gap-2">

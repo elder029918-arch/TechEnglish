@@ -1,4 +1,7 @@
-import { CheckCircle2, Sparkles, XCircle } from "lucide-react";
+"use client";
+
+import { CheckCircle2, Snail, Sparkles, Volume2, XCircle } from "lucide-react";
+import { speak } from "@/lib/speech";
 import type { Severity } from "@/lib/coach/persona";
 import type { TurnFeedback } from "@/lib/conversation/feedback";
 import { ERROR_CATEGORY_LABELS } from "@/lib/errorCategories";
@@ -11,7 +14,21 @@ const SCOLD_STYLE: Record<Severity, string> = {
 };
 
 /** Resultado de un turno: transcripción, versión corregida, errores en español y versión natural. */
-export function FeedbackCard({ said, feedback, severity }: { said: string; feedback: TurnFeedback; severity: Severity }) {
+/** Botones para escuchar una frase normal o despacio. */
+function Listen({ text, rate, label }: { text: string; rate: number; label: string }) {
+  return (
+    <span className="mt-1.5 flex flex-wrap gap-2">
+      <button type="button" onClick={() => void speak(text, Math.min(rate, 0.9))} className="flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand" aria-label={`Escuchar ${label}`}>
+        <Volume2 className="size-3.5" aria-hidden="true" /> Escuchar
+      </button>
+      <button type="button" onClick={() => void speak(text, 0.6)} className="flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand" aria-label={`Escuchar ${label} despacio`}>
+        <Snail className="size-3.5" aria-hidden="true" /> Despacio
+      </button>
+    </span>
+  );
+}
+
+export function FeedbackCard({ said, feedback, severity, ttsRate = 1 }: { said: string; feedback: TurnFeedback; severity: Severity; ttsRate?: number }) {
   const ok = feedback.acceptable;
   const diff = wordDiff(said, feedback.corrected || said);
 
@@ -48,6 +65,7 @@ export function FeedbackCard({ said, feedback, severity }: { said: string; feedb
               ),
             )}
           </p>
+          <Listen text={feedback.corrected} rate={ttsRate} label="la corrección" />
         </div>
       )}
 
@@ -71,6 +89,8 @@ export function FeedbackCard({ said, feedback, severity }: { said: string; feedb
             <Sparkles className="size-3.5" aria-hidden="true" /> Más natural
           </h3>
           <p>{feedback.natural}</p>
+          <Listen text={feedback.natural} rate={ttsRate} label="la versión natural" />
+          <p className="mt-1 text-xs text-ink-2">También vale: si lo dices así, cuenta como correcto.</p>
         </div>
       )}
     </article>

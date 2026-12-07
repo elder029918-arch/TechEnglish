@@ -3,7 +3,7 @@ import { z } from "zod";
 import { aiErrorMessage } from "@/lib/ai";
 import { apiProfile } from "@/lib/auth/apiUser";
 import { evaluateText } from "@/lib/coach/evaluateText";
-import { shouldRevealAnswer } from "@/lib/coach/persona";
+import { canMoveOn, shouldRevealAnswer } from "@/lib/coach/persona";
 import { prisma } from "@/lib/db";
 import { findWriting } from "@/lib/generated/store";
 import { taskForAi, writingTaskById } from "@/lib/writing/tasks";
@@ -48,5 +48,5 @@ export async function POST(request: Request) {
       data: feedback.errors.map((e) => ({ userId: profile.id, module: "WRITING" as const, category: e.category, original: e.original, correction: e.correction, explanation: e.explanation })),
     }),
   ]);
-  return NextResponse.json({ feedback, canReveal: shouldRevealAnswer(attemptNo, profile.maxAttempts) });
+  return NextResponse.json({ feedback, canReveal: shouldRevealAnswer(attemptNo, profile.maxAttempts), canMoveOn: canMoveOn(attemptNo, profile.maxAttempts) });
 }

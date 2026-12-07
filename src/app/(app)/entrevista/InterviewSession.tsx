@@ -1,5 +1,6 @@
 "use client";
 
+import { MoveOnButton } from "@/components/coach/MoveOnButton";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Briefcase, Lightbulb, Loader2, Mic, PartyPopper, Send, Square, Volume2 } from "lucide-react";
@@ -40,6 +41,7 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
   const [attempt, setAttempt] = useState(1);
   const [feedback, setFeedback] = useState<TextResult | null>(null);
   const [canReveal, setCanReveal] = useState(false);
+  const [canSkip, setCanSkip] = useState(false);
   const [showTip, setShowTip] = useState(false);
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
@@ -97,6 +99,7 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
       setFeedback(fb);
       setSubmitted(text);
       setCanReveal(Boolean(data.canReveal));
+      setCanSkip(Boolean(data.canMoveOn));
       if (fb.acceptable) {
         setResults((r) => [...r, { attempts: attempt }]);
         if (coachVoice) void speakSequence([{ text: fb.scold, lang: "es" }]);
@@ -120,6 +123,7 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
     setAttempt(1);
     setFeedback(null);
     setCanReveal(false);
+    setCanSkip(false);
     setShowTip(false);
     setError(null);
     ask(i);
@@ -262,6 +266,16 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
           </p>
         )}
         {feedback && <TextFeedbackCard text={submitted} feedback={feedback} severity={severity} showModel={passed || canReveal} />}
+        {feedback && !passed && canSkip && (
+          <MoveOnButton
+            attempts={attempt - 1}
+            onClick={() => {
+              setResults((r) => [...r, { attempts: attempt - 1 }]);
+              void stopSpeaking();
+              next();
+            }}
+          />
+        )}
         {passed && (
           <button type="button" onClick={next} autoFocus className="w-full rounded-2xl bg-brand px-4 py-3 font-bold text-white shadow-brand">
             {index + 1 < questions.length ? "Siguiente pregunta" : "Terminar entrevista"}

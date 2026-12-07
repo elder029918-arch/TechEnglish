@@ -20,6 +20,7 @@ async function CallContent({ params }: { params: Promise<{ id: string }> }) {
       scenario={{ id: scenario.id, title: scenario.title, opener: scenario.opener, tips: scenario.tips, level: scenario.level, partnerLabel: scenario.partnerLabel, studentRole: scenario.studentRole }}
       severity={profile.severity}
       maxAttempts={profile.maxAttempts}
+      easy={profile.easyMode}
       ttsRate={profile.ttsRate}
     />
   );

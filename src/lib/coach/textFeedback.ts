@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ERROR_CATEGORIES, type ErrorCategory } from "@/lib/conversation/feedback";
-import { fallbackScold, praise, type Severity } from "./persona";
+import { fallbackScold, patienceSeverity, praise, type Severity } from "./persona";
 
 /** Corrección de un texto largo (escritura, respuesta de entrevista). Salida estructurada de la IA. */
 export const textFeedbackSchema = z.object({
@@ -64,7 +64,8 @@ export function normalizeTextFeedback(
     if (errors.length === MAX_ERRORS) break;
   }
   const words = wordCount(opts.text);
-  const acceptable = isTextAcceptable(errors, severity, { taskCompleted: raw.task_completed, words, minWords: opts.minWords });
+  // Tras varios intentos se exige menos: los detalles menores ya no bloquean.
+  const acceptable = isTextAcceptable(errors, patienceSeverity(severity, attemptNo), { taskCompleted: raw.task_completed, words, minWords: opts.minWords });
   let scold: string;
   if (acceptable) scold = praise(attemptNo);
   else if (words < opts.minWords) scold = `Muy corto: escribiste ${words} palabras y se piden al menos ${opts.minWords}. Desarrolla tu respuesta.`;

@@ -27,12 +27,22 @@ ${scoldingInstructions(severity)}`;
 }
 
 export function buildTextCoachMessage(task: string, text: string, attemptNo: number): string {
-  const retry = attemptNo > 1 ? `\nThis is attempt number ${attemptNo}: earlier attempts had errors. Repeated mistakes deserve a stronger reaction, according to the tone.` : "";
   return `Task:
 ${task}
 
 Student's answer:
-"""${text}"""${retry}
+"""${text}"""${retryNote(attemptNo)}
 
 Correct it.`;
+}
+
+/**
+ * Nota según el intento. Desde el 3.º el estudiante suele estar frustrado: el coach se calma,
+ * no busca detalles nuevos y se centra en lo que de verdad falta.
+ */
+export function retryNote(attemptNo: number): string {
+  if (attemptNo >= 3)
+    return `\nThis is attempt number ${attemptNo}. The student has already tried several times and may be frustrated. In "scold" be calm and encouraging (no shouting, whatever the tone below says) and name only the ONE most important thing left to fix. Do NOT report new minor issues (style, tone, fluency, word choice that is already acceptable); report only real grammar or meaning errors that are still there.`;
+  if (attemptNo === 2) return "\nThis is attempt number 2: the first attempt had errors. Repeated mistakes deserve a stronger reaction, according to the tone.";
+  return "";
 }
