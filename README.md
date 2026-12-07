@@ -12,10 +12,12 @@ Stack: Next.js 16 (App Router) · Capacitor 8 (Android) · TypeScript · Tailwin
 |---|---|---|
 | 1 | Base, autenticación, esquema, panel, ajustes del coach | ✅ |
 | 1b | Diseño móvil + app Android (Capacitor) | ✅ |
-| 2 | Conversación hablada (llamadas de soporte con regaño) | ✅ |
-| 3–8 | Vocabulario, escucha, escritura, lectura, pronunciación, entrevista | ⏳ |
+| 2 | Conversación hablada (llamadas de soporte con regaño y voz del coach) | ✅ |
+| 2b | Evaluación inicial de nivel (A1–C1) | ✅ |
+| 3 | Tarjetas de vocabulario con SM-2 | ✅ |
+| 4–8 | Escucha, escritura, lectura, pronunciación, entrevista | ⏳ |
 | 9 | Examen semanal, plan diario, panel completo | ⏳ |
-| 10 | Despliegue en Cloudflare | ⏳ |
+| 10 | Despliegue en Netlify + Supabase | ✅ en línea: https://techenglissh.netlify.app |
 
 ## Correr en local
 
