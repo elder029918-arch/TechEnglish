@@ -3,7 +3,7 @@ import { z } from "zod";
 
 vi.mock("server-only", () => ({}));
 const { aiProvider } = await import("./index");
-const { geminiSchema } = await import("./gemini");
+const { chooseFlashModel, geminiSchema } = await import("./gemini");
 
 describe("aiProvider", () => {
   it("elige Gemini si hay su clave, Claude si no, y respeta AI_PROVIDER", () => {
@@ -19,5 +19,23 @@ describe("geminiSchema", () => {
     expect(s.$schema).toBeUndefined();
     expect(s.type).toBe("object");
     expect(s.required).toEqual(["level", "tips"]);
+  });
+});
+
+describe("chooseFlashModel", () => {
+  it("elige el Flash estable más nuevo y descarta imagen, audio y vistas previas", () => {
+    const names = [
+      "models/gemini-2.0-flash",
+      "models/gemini-2.5-flash",
+      "models/gemini-2.5-flash-lite",
+      "models/gemini-3.5-flash-preview",
+      "models/gemini-3-flash",
+      "models/gemini-3-flash-image",
+      "models/gemini-3-pro",
+      "models/text-embedding-004",
+    ];
+    expect(chooseFlashModel(names)).toBe("gemini-3-flash");
+    expect(chooseFlashModel(["models/gemini-2.5-flash-lite", "models/gemini-9-flash-preview"])).toBe("gemini-2.5-flash-lite");
+    expect(chooseFlashModel(["models/gemini-3-pro"])).toBeUndefined();
   });
 });
