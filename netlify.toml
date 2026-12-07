@@ -1,0 +1,11 @@
+# Netlify detecta Next.js y usa su adaptador oficial automáticamente.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Valores PÚBLICOS de Supabase (van al navegador de todas formas; no son secretos).
+  NEXT_PUBLIC_SUPABASE_URL = "https://kwufmbegcihphcqmrktb.supabase.co"
+  NEXT_PUBLIC_SUPABASE_ANON_KEY = "sb_publishable_NCwL5331IQ3Oqugv4USTsg_LXf8rQGq"
+  # Los SECRETOS (DATABASE_URL, ANTHROPIC_API_KEY) se ponen solo en el panel de Netlify.
