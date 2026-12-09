@@ -77,12 +77,12 @@ export function WritingScreen({ task, nextId, severity, ttsRate }: Props) {
         <CoachVoiceToggle />
       </BackHeader>
 
-      <article aria-label="Mensaje del cliente" className="space-y-2 rounded-3xl bg-card p-4 shadow-soft">
+      <article aria-label="Mensaje del cliente" className="sheet space-y-2 p-4">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-2">
+          <p className="text-sm font-bold text-ink-2">
             {task.kind} · de {task.from} · {task.level}
           </p>
-          <button type="button" onClick={() => void speak(task.message, ttsRate)} className="flex items-center gap-1 text-sm font-semibold text-brand">
+          <button type="button" onClick={() => void speak(task.message, ttsRate)} className="flex min-h-11 items-center gap-1 text-sm font-bold underline underline-offset-4">
             <Volume2 className="size-4" aria-hidden="true" /> Escuchar
           </button>
         </div>
@@ -91,10 +91,10 @@ export function WritingScreen({ task, nextId, severity, ttsRate }: Props) {
         </p>
       </article>
 
-      <section className="rounded-3xl bg-brand-soft p-4">
-        <h2 className="text-xs font-bold uppercase tracking-wide text-brand">Tu tarea</h2>
+      <section className="note-ink p-4">
+        <h2 className="hand text-xl">Tu tarea</h2>
         <p className="mt-1">{task.instruction}</p>
-        <button type="button" onClick={() => setShowPhrases(!showPhrases)} aria-expanded={showPhrases} className="mt-2 flex items-center gap-1 text-sm font-semibold text-brand">
+        <button type="button" onClick={() => setShowPhrases(!showPhrases)} aria-expanded={showPhrases} className="mt-2 flex min-h-11 items-center gap-1 text-sm font-bold underline underline-offset-4">
           <BookOpen className="size-4" aria-hidden="true" /> {showPhrases ? "Ocultar frases útiles" : "Ver frases útiles"}
         </button>
         {showPhrases && (
@@ -125,7 +125,7 @@ export function WritingScreen({ task, nextId, severity, ttsRate }: Props) {
           rows={8}
           lang="en"
           spellCheck={false}
-          className={`w-full rounded-2xl border-2 bg-card px-4 py-3 text-base leading-relaxed ${feedback && !done ? "border-bad" : done ? "border-ok" : "border-edge"}`}
+          className={`field text-base leading-relaxed ${feedback && !done ? "!border-bad" : done ? "!border-ok" : ""}`}
           aria-describedby="contador-palabras"
         />
         <div className="flex items-center justify-between text-sm">
@@ -135,7 +135,7 @@ export function WritingScreen({ task, nextId, severity, ttsRate }: Props) {
           {attempt > 1 && !done && <span className="text-ink-2">Intento {attempt}</span>}
         </div>
         {!done && (
-          <button type="submit" disabled={!text.trim() || loading} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 font-bold text-white shadow-brand disabled:opacity-40">
+          <button type="submit" disabled={!text.trim() || loading} className="btn-primary w-full">
             {loading ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Send className="size-5" aria-hidden="true" />}
             {loading ? "Corrigiendo…" : attempt > 1 ? "Enviar corrección" : "Corregir"}
           </button>
@@ -144,7 +144,7 @@ export function WritingScreen({ task, nextId, severity, ttsRate }: Props) {
 
       <div aria-live="polite" className="space-y-3">
         {error && (
-          <p role="alert" className="rounded-2xl bg-bad-soft p-3 font-semibold text-bad-ink">
+          <p role="alert" className="note-bad p-3 font-semibold">
             {error}
           </p>
         )}
@@ -153,11 +153,11 @@ export function WritingScreen({ task, nextId, severity, ttsRate }: Props) {
         {feedback && !done && canReveal && <p className="text-sm text-ink-2">Ya ves la respuesta modelo: úsala para corregir tu texto, pero escríbelo tú.</p>}
         {done && (
           <div className="flex gap-2">
-            <Link href="/escritura" className="flex-1 rounded-2xl bg-card px-4 py-3 text-center font-bold shadow-soft">
+            <Link href="/escritura" className="sheet flex-1 px-4 py-3 text-center font-bold">
               Ver tareas
             </Link>
             {nextId && (
-              <Link href={`/escritura/${nextId}`} className="flex-1 rounded-2xl bg-brand px-4 py-3 text-center font-bold text-white shadow-brand">
+              <Link href={`/escritura/${nextId}`} className="btn-primary flex-1 px-4 py-3 text-center">
                 Siguiente tarea
               </Link>
             )}

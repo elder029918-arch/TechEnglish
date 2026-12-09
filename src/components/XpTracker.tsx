@@ -12,7 +12,7 @@ interface Xp {
 
 /** Envíos que pueden dar XP (respuestas de ejercicios). */
 const XP_ROUTES = /\/api\/(conversation|listening|reading|writing|pronunciation|interview|vocab\/review|errors|challenge|exam)/;
-const COLORS = ["#4f46e5", "#f59e0b", "#10b981", "#ef4444", "#3b82f6", "#ec4899"];
+const COLORS = ["#ffcc00", "#3ccf8e", "#ff6b6b", "#14213d", "#ffffff", "#ffcc00"];
 
 /**
  * Aviso «+10 XP · 50/240» con cada acierto (progreso hacia la meta) y
@@ -68,8 +68,8 @@ export function XpTracker() {
   return (
     <>
       {toast && (
-        <div key={toast.id} role="status" className="xp-toast pointer-events-none fixed top-[calc(env(safe-area-inset-top)+1rem)] left-1/2 z-50 flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-extrabold text-bg shadow-soft" onAnimationEnd={() => setToast(null)}>
-          <Zap className="size-4 text-warn" aria-hidden="true" /> +{toast.gained} XP · {xp.xp}/{xp.goal}
+        <div key={toast.id} role="status" className="xp-toast font-display pointer-events-none fixed top-[calc(env(safe-area-inset-top)+1rem)] left-1/2 z-50 flex items-center gap-1.5 rounded-[4px_12px_5px_11px] border-2 border-yellow bg-bar px-4 py-2 text-xl leading-none font-black text-on-bar" onAnimationEnd={() => setToast(null)}>
+          <Zap className="size-4 text-yellow" aria-hidden="true" /> +{toast.gained} XP · {xp.xp}/{xp.goal}
         </div>
       )}
 
@@ -84,13 +84,13 @@ export function XpTracker() {
               />
             ))}
           </div>
-          <div className="animate-pop relative w-full max-w-sm space-y-3 rounded-3xl bg-card p-6 text-center shadow-soft">
-            <PartyPopper className="mx-auto size-14 text-brand" aria-hidden="true" />
-            <h2 id="meta-cumplida" className="text-2xl font-extrabold">¡Meta diaria cumplida!</h2>
+          <div className="animate-pop sheet relative w-full max-w-sm space-y-3 p-6 text-center">
+            <PartyPopper className="mx-auto size-14 text-pitch" aria-hidden="true" />
+            <h2 id="meta-cumplida" className="display-title text-4xl">¡Meta diaria cumplida!</h2>
             <p className="text-ink-2">
               Ganaste <strong>{xp.xp} XP</strong> hoy. Tu racha sigue viva. ¡Así se aprende!
             </p>
-            <button type="button" autoFocus onClick={() => setCelebrate(false)} className="w-full rounded-2xl bg-brand px-4 py-3 font-bold text-white shadow-brand">
+            <button type="button" autoFocus onClick={() => setCelebrate(false)} className="btn-primary w-full">
               ¡Seguir practicando!
             </button>
           </div>

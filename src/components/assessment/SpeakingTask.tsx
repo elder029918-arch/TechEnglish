@@ -87,15 +87,15 @@ export function SpeakingTask({ prompts, ttsRate, onDone, disabled = false, doneL
       <p className="text-sm font-semibold text-ink-2">
         Pregunta {index + 1} de {prompts.length} · responde en voz alta, con calma. Puedes hacer pausas.
       </p>
-      <section className="space-y-3 rounded-3xl bg-card p-5 shadow-soft">
+      <section className="sheet space-y-3 p-5">
         <p className="text-xl font-bold leading-snug" lang="en" data-testid="pregunta-hablada">
           {prompt.question}
         </p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => void speak(prompt.question, Math.min(ttsRate, 0.9))} className="flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1.5 text-sm font-bold text-brand">
+          <button type="button" onClick={() => void speak(prompt.question, Math.min(ttsRate, 0.9))} className="btn-secondary !min-h-11 !px-3 !py-1.5 !text-sm">
             <Volume2 className="size-4" aria-hidden="true" /> Escuchar
           </button>
-          <button type="button" onClick={() => setShowEs((v) => !v)} aria-pressed={showEs} className="flex items-center gap-1 rounded-full bg-bg px-3 py-1.5 text-sm font-bold text-ink-2">
+          <button type="button" onClick={() => setShowEs((v) => !v)} aria-pressed={showEs} className="btn-secondary !min-h-11 !px-3 !py-1.5 !text-sm">
             <Languages className="size-4" aria-hidden="true" /> {showEs ? "Ocultar" : "¿Qué pregunta?"}
           </button>
         </div>
@@ -104,7 +104,7 @@ export function SpeakingTask({ prompts, ttsRate, onDone, disabled = false, doneL
 
       {typing ? (
         <div>
-          <label htmlFor="respuesta-hablada" className="font-semibold">
+          <label htmlFor="respuesta-hablada" className="font-bold">
             Tu respuesta en inglés (escrita)
           </label>
           <textarea
@@ -114,7 +114,7 @@ export function SpeakingTask({ prompts, ttsRate, onDone, disabled = false, doneL
             rows={4}
             maxLength={2000}
             disabled={disabled}
-            className="mt-1 w-full rounded-2xl border border-edge bg-card p-4 shadow-soft"
+            className="field mt-1"
           />
         </div>
       ) : (
@@ -124,14 +124,14 @@ export function SpeakingTask({ prompts, ttsRate, onDone, disabled = false, doneL
             onClick={() => void record()}
             disabled={disabled}
             aria-pressed={recording}
-            className={`flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-4 text-lg font-bold text-white shadow-brand ${recording ? "animate-pulse bg-bad" : "bg-brand"}`}
+            className={`flex min-h-14 w-full items-center justify-center gap-2 rounded-[4px_12px_6px_10px] border-2 border-line px-4 py-3 text-lg font-bold ${recording ? "animate-pulse bg-[#d7262c] text-white" : "bg-yellow text-[#14213d]"}`}
           >
             {recording ? <Square className="size-6" aria-hidden="true" /> : text ? <RotateCcw className="size-6" aria-hidden="true" /> : <Mic className="size-6" aria-hidden="true" />}
             {recording ? "Escuchando… toca para terminar" : text ? "Grabar de nuevo" : "Responder hablando"}
           </button>
           {text && (
-            <p className="rounded-2xl bg-card p-4 shadow-soft" aria-live="polite">
-              <span className="block text-xs font-bold uppercase tracking-wide text-ink-2">Se entendió</span>
+            <p className="sheet p-4" aria-live="polite">
+              <span className="hand block text-lg">Se entendió</span>
               <span lang="en">«{text}»</span>
             </p>
           )}
@@ -139,7 +139,7 @@ export function SpeakingTask({ prompts, ttsRate, onDone, disabled = false, doneL
       )}
 
       {error && (
-        <p role="alert" className="rounded-2xl bg-bad-soft p-3 font-semibold text-bad-ink">
+        <p role="alert" className="note-bad p-3 font-semibold">
           {error}
         </p>
       )}
@@ -148,16 +148,16 @@ export function SpeakingTask({ prompts, ttsRate, onDone, disabled = false, doneL
         type="button"
         onClick={() => save()}
         disabled={disabled || recording || words < 1}
-        className="w-full rounded-2xl bg-brand px-4 py-3.5 text-lg font-bold text-white shadow-brand disabled:opacity-40"
+        className="btn-primary w-full"
       >
         {index + 1 < prompts.length ? "Siguiente pregunta" : doneLabel}
       </button>
       <div className="flex items-center justify-between text-sm">
-        <button type="button" onClick={() => save(true)} disabled={disabled || recording} className="font-semibold text-ink-2 underline">
+        <button type="button" onClick={() => save(true)} disabled={disabled || recording} className="min-h-11 font-bold text-ink-2 underline underline-offset-4">
           No sé qué decir (saltar)
         </button>
         {voiceOk && (
-          <button type="button" onClick={() => setMode(typing ? "voice" : "text")} disabled={recording} className="flex items-center gap-1 font-semibold text-brand">
+          <button type="button" onClick={() => setMode(typing ? "voice" : "text")} disabled={recording} className="flex min-h-11 items-center gap-1 font-bold underline underline-offset-4">
             {typing ? <Mic className="size-4" aria-hidden="true" /> : <Keyboard className="size-4" aria-hidden="true" />}
             {typing ? "Prefiero hablar" : "Prefiero escribir"}
           </button>

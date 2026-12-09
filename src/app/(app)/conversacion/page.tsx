@@ -21,18 +21,18 @@ async function ConversacionContent() {
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-3">
-        <Link href="/practicar" aria-label="Volver a Practicar" className="grid size-10 place-items-center rounded-2xl bg-card shadow-soft">
+        <Link href="/practicar" aria-label="Volver a Practicar" className="btn-icon">
           <ChevronLeft className="size-5" aria-hidden="true" />
         </Link>
-        <h1 className="text-[22px] font-extrabold tracking-tight">{general ? "Conversaciones" : profile.focus === "IT" ? "Llamadas de soporte" : "Llamadas y conversaciones"}</h1>
+        <h1 className="display-title text-[30px]">{general ? "Conversaciones" : profile.focus === "IT" ? "Llamadas de soporte" : "Llamadas y conversaciones"}</h1>
       </div>
 
-      <section className="bg-hero rounded-3xl p-5 text-white shadow-brand">
-        <p className="text-sm font-semibold opacity-90">{general ? "Situaciones de la vida diaria" : profile.focus === "IT" ? "Tú eres el agente de soporte" : "Soporte TI y vida diaria"}</p>
+      <section className="rule-b pb-4">
+        <p className="text-sm font-bold text-ink-2">{general ? "Situaciones de la vida diaria" : profile.focus === "IT" ? "Tú eres el agente de soporte" : "Soporte TI y vida diaria"}</p>
         <p className="mt-1 text-lg font-bold leading-snug">
           {general ? "Hotel, restaurante, médico, tiendas… Habla en inglés hablando o escribiendo." : profile.focus === "IT" ? "Un cliente llama con un problema. Respóndele en inglés hablando o escribiendo." : "Un cliente llama con un problema o vives una situación diaria. Responde en inglés hablando o escribiendo."}
         </p>
-        <p className="mt-2 text-sm opacity-90">
+        <p className="mt-2 text-sm text-ink-2">
           Coach en modo <strong>{SEVERITY_LABELS[profile.severity].label}</strong>: si te equivocas, repites la frase hasta decirla bien.
         </p>
       </section>
@@ -45,9 +45,9 @@ async function ConversacionContent() {
             <li key={s.id}>
               <Link
                 href={`/conversacion/${s.id}`}
-                className="flex items-center gap-4 rounded-3xl bg-card p-4 shadow-soft transition-transform active:scale-[0.98]"
+                className="sheet flex items-center gap-4 p-4 transition-transform active:scale-[0.98]"
               >
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
+                <span className="note-ink grid size-12 shrink-0 place-items-center">
                   <PhoneIncoming className="size-6" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -55,7 +55,7 @@ async function ConversacionContent() {
                     <span className="font-bold">{s.title}</span>
                     <TopicBadge topic={s.topic} generated={s.id.startsWith("gen-")} show={profile.focus === "MIXED"} />
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                      className={`tag ${
                         diff <= 0 ? "bg-ok-soft text-ok-ink" : diff === 1 ? "bg-warn-soft text-warn-ink" : "bg-bad-soft text-bad-ink"
                       }`}
                     >

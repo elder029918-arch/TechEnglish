@@ -7,6 +7,9 @@ import type { Severity } from "@/lib/coach/persona";
 import type { NextStep, TurnFeedback } from "@/lib/conversation/feedback";
 import { canRecognize, listen, speak, speakSequence, SpeechError, stopSpeaking, type Listening, type SpeechPart } from "@/lib/speech";
 import { useStoredFlag } from "@/lib/hooks/useStoredFlag";
+import { xpForAttempt } from "@/lib/progress/xp";
+import type { CardKind } from "@/components/coach/RefCard";
+import { MatchSummary, type Fix } from "@/components/coach/MatchSummary";
 import { FeedbackCard } from "./FeedbackCard";
 
 type Line = { role: "customer" | "agent"; text: string };
@@ -51,7 +54,9 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
   const [typingPref, setTyping] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showTips, setShowTips] = useState(false);
-  const [stats, setStats] = useState({ turns: 0, errors: 0, minutes: 0 });
+  const [stats, setStats] = useState({ turns: 0, errors: 0, minutes: 0, good: 0, yellow: 0, red: 0, xp: 0 });
+  // Lo que el DT corrigió en esta llamada (una vez por turno), para el resumen «Final del partido».
+  const [fixes, setFixes] = useState<Fix[]>([]);
   // «¿Qué digo?»: ideas de respuesta para la última frase (se piden una vez por turno).
   const [ideas, setIdeas] = useState<{ at: number; data: Suggestions | null; loading: boolean; open: boolean } | null>(null);
   // Soporte de voz: solo se sabe en el cliente (en el servidor se asume que sí).
@@ -187,7 +192,22 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
       }
       const { feedback, step } = data;
       setLast({ said: text, attempt: attemptNo, feedback, step });
-      setStats((s) => ({ ...s, turns: s.turns + 1, errors: s.errors + feedback.errors.length }));
+      // Tarjetas (solo presentación): el primer fallo del turno es amarilla; los siguientes, roja (en modo fácil, siempre amarilla).
+      const failed = !feedback.acceptable;
+      const isRed = failed && !easy && attemptNo > 1;
+      setStats((s) => ({
+        ...s,
+        turns: s.turns + 1,
+        errors: s.errors + feedback.errors.length,
+        good: s.good + (failed ? 0 : 1),
+        yellow: s.yellow + (failed && !isRed ? 1 : 0),
+        red: s.red + (isRed ? 1 : 0),
+        xp: s.xp + xpForAttempt({ module: "CONVERSATION", correct: feedback.acceptable, attemptNo, score: null }),
+      }));
+      if (failed) {
+        const turn = lines.length;
+        setFixes((fs) => (fs.some((f) => f.turn === turn) ? fs : [...fs, { turn, said: text, corrected: feedback.corrected, focus: feedback.errors[0]?.correction }]));
+      }
       setTyped("");
       setPhase("idle");
       if (step.kind === "advance") {
@@ -236,15 +256,17 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
   const typing = typingPref || !voiceOk;
   const busy = phase === "thinking" || phase === "listening";
   const retrying = last?.step.kind === "retry" && attemptNo > 1;
+  // Tarjeta del último intento fallido: amarilla o roja (en modo fácil, nunca roja).
+  const cardKind: CardKind | null = last && !last.feedback.acceptable ? (!easy && last.attempt > 1 ? "roja" : "amarilla") : null;
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <Link href="/conversacion" aria-label="Volver a la lista de llamadas" className="grid size-10 place-items-center rounded-2xl bg-card shadow-soft">
+        <Link href="/conversacion" aria-label="Volver a la lista de llamadas" className="btn-icon">
           <ChevronLeft className="size-5" aria-hidden="true" />
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[20px] font-extrabold tracking-tight">{scenario.title}</h1>
+          <h1 className="display-title text-[clamp(20px,6vw,28px)] leading-none [overflow-wrap:anywhere]">{scenario.title}</h1>
           <p className="text-xs text-ink-2">{scenario.partnerLabel ? `Conversación ${scenario.level} · hablas con: ${scenario.partnerLabel}` : `Llamada ${scenario.level} · tú eres el agente`}</p>
         </div>
         <button
@@ -256,31 +278,27 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
           aria-pressed={coachVoice}
           aria-label={coachVoice ? "Silenciar la voz del coach" : "Activar la voz del coach"}
           title={coachVoice ? "Voz del coach activada" : "Voz del coach silenciada"}
-          className={`grid size-10 place-items-center rounded-2xl shadow-soft ${coachVoice ? "bg-brand-soft text-brand" : "bg-card text-ink-2"}`}
+          className={`btn-icon ${coachVoice ? "!bg-yellow !text-[#14213d]" : "text-ink-2"}`}
         >
           {coachVoice ? <Megaphone className="size-5" aria-hidden="true" /> : <MegaphoneOff className="size-5" aria-hidden="true" />}
         </button>
         {phase !== "done" && (
-          <button
-            type="button"
-            onClick={() => void finish()}
-            className="flex items-center gap-1.5 rounded-2xl bg-bad px-3 py-2 text-sm font-bold text-white shadow-soft"
-          >
+          <button type="button" onClick={() => void finish()} className="btn-danger !px-3">
             <PhoneOff className="size-4" aria-hidden="true" /> Colgar
           </button>
         )}
       </div>
 
       {/* Transcripción de la llamada: subtítulos de todo lo que dice el cliente. */}
-      <ol aria-label="Transcripción de la llamada" className="space-y-2">
+      <ol aria-label="Transcripción de la llamada" className="space-y-2.5">
         {lines.map((l, i) => (
           <li key={i} className={`flex ${l.role === "agent" ? "justify-end" : "justify-start"}`}>
             <div
-              className={`max-w-[85%] rounded-3xl px-4 py-2.5 shadow-soft ${
-                l.role === "agent" ? "rounded-br-lg bg-brand text-white" : "rounded-bl-lg bg-card"
-              } ${i === lines.length - 1 ? "animate-pop" : ""}`}
+              className={`max-w-[88%] px-4 py-2.5 ${
+                l.role === "agent" ? "rounded-[12px_4px_12px_12px] bg-ink text-on-ink" : "sheet !rounded-[4px_14px_14px_14px]"
+              }  ${i === lines.length - 1 ? "animate-pop" : ""}`}
             >
-              <p className="text-[11px] font-bold uppercase tracking-wide opacity-70">{l.role === "agent" ? "Tú" : (scenario.partnerLabel ?? "Cliente")}</p>
+              <p className="text-xs font-bold opacity-75">{l.role === "agent" ? "Tú" : (scenario.partnerLabel ?? "Cliente")}</p>
               <p className="leading-snug">{l.text}</p>
               {easy && l.role === "customer" && i === lines.length - 1 && ideas?.at === lines.length && ideas.data?.translation && (
                 <p className="mt-1 text-sm italic text-ink-2" lang="es">🇪🇸 {ideas.data.translation}</p>
@@ -289,10 +307,10 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
                 <button
                   type="button"
                   onClick={() => void speak(l.text, ttsRate)}
-                  className="mt-1 flex items-center gap-1 text-xs font-semibold text-brand"
+                  className="-mb-1 mt-0.5 flex min-h-11 items-center gap-1 text-sm font-bold underline decoration-2 underline-offset-4"
                   aria-label={`Escuchar otra vez: ${l.text}`}
                 >
-                  <Volume2 className="size-3.5" aria-hidden="true" /> Escuchar
+                  <Volume2 className="size-4" aria-hidden="true" /> Escuchar
                 </button>
               )}
             </div>
@@ -300,15 +318,15 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
         ))}
       </ol>
 
-      <div aria-live="polite" className="space-y-3">
-        {last && <FeedbackCard key={`${lines.length}-${last.attempt}`} said={last.said} feedback={last.feedback} severity={severity} ttsRate={ttsRate} />}
+      <div aria-live="polite" className="space-y-4">
+        {last && <FeedbackCard key={`${lines.length}-${last.attempt}`} said={last.said} feedback={last.feedback} severity={severity} ttsRate={ttsRate} card={cardKind} easy={easy} />}
 
         {retrying && last?.step.kind === "retry" && (
-          <div className="rounded-3xl bg-warn-soft p-4 text-warn-ink">
+          <div className="note-warn p-4">
             <p className="font-bold">Repite tu respuesta corregida (intento {attemptNo}{maxAttempts > 0 ? ` de ${maxAttempts}` : ""}).</p>
             <p className="text-sm">{scenario.partnerLabel ? `${scenario.partnerLabel} sigue esperando` : "El cliente sigue esperando"}: «{customerLine}»</p>
             {last.step.canSkip && (
-              <button type="button" onClick={skip} className="mt-2 text-sm font-bold underline">
+              <button type="button" onClick={skip} className="mt-2 min-h-11 text-sm font-bold underline underline-offset-4">
                 Seguir con la versión corregida
               </button>
             )}
@@ -316,44 +334,43 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
         )}
 
         {phase === "listening" && (
-          <p className="rounded-3xl bg-card p-4 text-center shadow-soft">
-            <span className="block text-xs font-bold uppercase text-brand">Escuchando…</span>
+          <p className="sheet p-4 text-center">
+            <span className="hand block text-lg">Escuchando…</span>
             <span className="text-lg">{partial || "Habla en inglés"}</span>
           </p>
         )}
         {phase === "thinking" && (
-          <p role="status" className="rounded-3xl bg-card p-4 text-center text-ink-2 shadow-soft">
+          <p role="status" className="sheet p-4 text-center text-ink-2">
             El coach está revisando tu respuesta…
           </p>
         )}
         {error && (
-          <p role="alert" className="animate-shake rounded-3xl bg-bad-soft p-4 font-semibold text-bad-ink">
+          <p role="alert" className="note-bad animate-shake p-4 font-semibold">
             {error}
           </p>
         )}
       </div>
 
       {phase === "done" ? (
-        <section aria-labelledby="fin" className="animate-pop space-y-3 rounded-3xl bg-card p-5 text-center shadow-soft">
-          <h2 id="fin" className="text-xl font-extrabold">{scenario.partnerLabel ? "Conversación terminada" : "Llamada terminada"}</h2>
-          <dl className="grid grid-cols-3 gap-2">
-            <div className="rounded-2xl bg-brand-soft p-2"><dt className="text-xs text-ink-2">Turnos</dt><dd className="text-lg font-extrabold">{stats.turns}</dd></div>
-            <div className="rounded-2xl bg-bad-soft p-2"><dt className="text-xs text-ink-2">Errores</dt><dd className="text-lg font-extrabold">{stats.errors}</dd></div>
-            <div className="rounded-2xl bg-ok-soft p-2"><dt className="text-xs text-ink-2">Minutos</dt><dd className="text-lg font-extrabold">{stats.minutes}</dd></div>
-          </dl>
-          <div className="flex justify-center gap-2">
-            <Link href="/conversacion" className="rounded-2xl bg-brand px-4 py-2.5 font-bold text-white shadow-brand">{scenario.partnerLabel ? "Otra conversación" : "Otra llamada"}</Link>
-            <Link href="/progreso" className="rounded-2xl bg-brand-soft px-4 py-2.5 font-bold text-brand">Ver progreso</Link>
-          </div>
-        </section>
+        <MatchSummary
+          partner={Boolean(scenario.partnerLabel)}
+          stats={stats}
+          fixes={fixes}
+          actions={
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Link href="/conversacion" className="btn-primary flex-1">{scenario.partnerLabel ? "Otra conversación" : "Otra llamada"}</Link>
+              <Link href="/progreso" className="btn-secondary flex-1">Ver progreso</Link>
+            </div>
+          }
+        />
       ) : (
-        <div className="sticky bottom-24 z-10 space-y-3 rounded-3xl bg-bg/90 py-2 backdrop-blur md:bottom-2">
+        <div className="sticky bottom-[4.5rem] z-10 -mx-1 space-y-3 bg-bg/95 px-1 py-2 backdrop-blur md:bottom-2">
           {ideas?.open && ideas.at === lines.length && (
-            <section aria-label="Ideas de qué responder" className="space-y-2 rounded-3xl bg-card p-4 shadow-soft">
+            <section aria-label="Ideas de qué responder" className="sheet space-y-2 p-4">
               <p className="flex items-center justify-between text-sm font-bold">
                 <span>💬 Podrías decir… <span className="font-normal text-ink-2">(toca para escuchar)</span></span>
                 {!easy && (
-                  <button type="button" onClick={() => setIdeas({ ...ideas, open: false })} className="text-xs font-semibold text-ink-2 underline">
+                  <button type="button" onClick={() => setIdeas({ ...ideas, open: false })} className="min-h-11 px-1 text-xs font-semibold text-ink-2 underline">
                     Ocultar
                   </button>
                 )}
@@ -368,11 +385,11 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
                   key={x.en}
                   type="button"
                   onClick={() => void speak(x.en, Math.min(ttsRate, CORRECTION_RATE))}
-                  className="flex w-full items-start gap-2 rounded-2xl border border-edge p-3 text-left active:scale-[0.99]"
+                  className="flex w-full items-start gap-2 rounded-hand-sm border-2 border-dashed border-rule p-3 text-left active:scale-[0.99]"
                 >
-                  <Volume2 className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                  <Volume2 className="mt-0.5 size-4 shrink-0 text-pitch" aria-hidden="true" />
                   <span>
-                    <span className="block font-semibold" lang="en">{x.en}</span>
+                    <span className="block font-bold" lang="en">{x.en}</span>
                     <span className="block text-sm text-ink-2">{x.es}</span>
                   </span>
                 </button>
@@ -380,7 +397,7 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
             </section>
           )}
           {showTips && (
-            <ul className="space-y-1 rounded-3xl bg-card p-4 text-sm shadow-soft">
+            <ul className="sheet space-y-1 p-4 text-sm">
               {scenario.tips.map((t) => (
                 <li key={t}>• {t}</li>
               ))}
@@ -403,21 +420,21 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
                 autoComplete="off"
                 placeholder="Escribe tu respuesta en inglés"
                 disabled={busy}
-                className="min-w-0 flex-1 rounded-2xl border border-edge bg-card px-4 py-3 shadow-soft"
+                className="field min-w-0 flex-1"
               />
-              <button type="submit" disabled={busy || !typed.trim()} aria-label="Enviar respuesta" className="grid size-12 place-items-center rounded-2xl bg-brand text-white shadow-brand disabled:opacity-50">
+              <button type="submit" disabled={busy || !typed.trim()} aria-label="Enviar respuesta" className="btn-primary !size-12 !p-0">
                 <Send className="size-5" aria-hidden="true" />
               </button>
             </form>
           )}
-          <div className="flex items-center justify-center gap-4">
+          <div className="flex items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => (ideas?.open && ideas.at === lines.length ? setIdeas({ ...ideas, open: false }) : void loadIdeas(true))}
               disabled={phase !== "idle"}
               aria-pressed={Boolean(ideas?.open && ideas.at === lines.length)}
               aria-label="¿Qué digo? Ideas de respuesta"
-              className="flex h-12 items-center gap-1.5 rounded-2xl bg-card px-3 text-sm font-bold text-brand shadow-soft disabled:opacity-50"
+              className="btn-secondary !px-3 text-sm"
             >
               <HelpCircle className="size-5" aria-hidden="true" /> ¿Qué digo?
             </button>
@@ -426,7 +443,7 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
               onClick={() => setShowTips((v) => !v)}
               aria-pressed={showTips}
               aria-label="Frases útiles"
-              className="grid size-12 place-items-center rounded-2xl bg-card text-warn shadow-soft"
+              className={`btn-icon ${showTips ? "!bg-yellow !text-[#14213d]" : ""}`}
             >
               <Lightbulb className="size-5" aria-hidden="true" />
             </button>
@@ -437,8 +454,8 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
                 disabled={phase === "thinking"}
                 aria-pressed={phase === "listening"}
                 aria-label={phase === "listening" ? "Terminar de hablar" : "Hablar"}
-                className={`grid size-20 place-items-center rounded-full text-white shadow-brand transition-transform active:scale-95 disabled:opacity-50 ${
-                  phase === "listening" ? "animate-pulse bg-bad" : "bg-hero"
+                className={`grid size-[72px] place-items-center rounded-full border-2 border-line transition-transform active:scale-95 disabled:opacity-50 ${
+                  phase === "listening" ? "animate-pulse bg-[#d7262c] text-white" : "bg-yellow text-[#14213d]"
                 }`}
               >
                 {phase === "listening" ? <Square className="size-7" aria-hidden="true" /> : <Mic className="size-8" aria-hidden="true" />}
@@ -449,7 +466,7 @@ export function CallScreen({ scenario, severity, maxAttempts, ttsRate: baseRate,
               onClick={() => setTyping((v) => !v)}
               aria-pressed={typing}
               aria-label="Escribir en vez de hablar"
-              className="grid size-12 place-items-center rounded-2xl bg-card text-brand shadow-soft"
+              className={`btn-icon ${typing ? "!bg-yellow !text-[#14213d]" : ""}`}
             >
               <Keyboard className="size-5" aria-hidden="true" />
             </button>

@@ -46,13 +46,13 @@ export function GenerateButton({ kind, label, hrefBase, onDone, className }: Pro
         type="button"
         onClick={() => void generate()}
         disabled={loading}
-        className={className ?? "flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-brand bg-brand-soft px-4 py-3 font-bold text-brand disabled:opacity-60"}
+        className={className ?? "flex min-h-12 w-full items-center justify-center gap-2 rounded-hand-sm border-2 border-dashed border-line bg-card/70 px-4 py-3 font-bold text-ink disabled:opacity-60"}
       >
         {loading ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Sparkles className="size-5" aria-hidden="true" />}
         {loading ? "Creando con IA… (unos segundos)" : label}
       </button>
       {error && (
-        <p role="alert" className="rounded-2xl bg-bad-soft p-3 text-sm font-semibold text-bad-ink">
+        <p role="alert" className="note-bad p-3 text-sm font-semibold">
           {error}
         </p>
       )}

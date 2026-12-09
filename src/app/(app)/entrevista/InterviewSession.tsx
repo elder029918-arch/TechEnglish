@@ -132,7 +132,7 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
   const header = (
     <div className="flex items-start justify-between gap-3">
       <div>
-        <h1 className="text-[26px] font-extrabold tracking-tight">Entrevista</h1>
+        <h1 className="display-title text-[36px]">Entrevista</h1>
         <p className="text-sm text-ink-2">{general ? "Simulacro de entrevista de trabajo" : "Simulacro para soporte TI bilingüe"} · respuestas de mínimo {minWords} palabras</p>
       </div>
       <CoachVoiceToggle />
@@ -143,19 +143,19 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
     return (
       <div className="space-y-5">
         {header}
-        <section className="bg-hero space-y-3 rounded-3xl p-5 text-white shadow-brand">
-          <Briefcase className="size-10" aria-hidden="true" />
+        <section className="sheet space-y-3 p-5">
+          <Briefcase className="size-10 text-pitch" aria-hidden="true" />
           <p className="text-lg font-bold leading-snug">
             Una reclutadora te hará {questions.length} preguntas en inglés, como en una entrevista real.
           </p>
-          <p className="text-sm opacity-90">Responde hablando o escribiendo. Si tu respuesta tiene errores, el coach te regaña y la repites hasta que quede bien. También te dice si convencerías al entrevistador.</p>
+          <p className="text-sm text-ink-2">Responde hablando o escribiendo. Si tu respuesta tiene errores, el coach te regaña y la repites hasta que quede bien. También te dice si convencerías al entrevistador.</p>
           <button
             type="button"
             onClick={() => {
               setStarted(true);
               ask(0);
             }}
-            className="w-full rounded-2xl bg-white px-4 py-3 font-bold text-brand"
+            className="btn-primary w-full"
           >
             Empezar entrevista
           </button>
@@ -169,9 +169,9 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
     return (
       <div className="space-y-5">
         {header}
-        <section className="animate-pop space-y-3 rounded-3xl bg-card p-6 text-center shadow-soft">
-          <PartyPopper className="mx-auto size-12 text-brand" aria-hidden="true" />
-          <h2 className="text-xl font-extrabold">¡Entrevista terminada!</h2>
+        <section className="sheet animate-pop space-y-3 p-6 text-center">
+          <PartyPopper className="mx-auto size-12 text-pitch" aria-hidden="true" />
+          <h2 className="display-title text-[30px]">¡Entrevista terminada!</h2>
           <p className="text-ink-2">
             Respondiste {results.length} preguntas · {first} sin errores a la primera.
           </p>
@@ -184,7 +184,7 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
               setResults([]);
               router.refresh();
             }}
-            className="rounded-2xl bg-brand px-4 py-2.5 font-bold text-white shadow-brand"
+            className="btn-primary px-5"
           >
             Otra entrevista
           </button>
@@ -202,9 +202,9 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
         Pregunta {index + 1} de {questions.length} · {q.kind}
       </p>
 
-      <article key={q.id} aria-label="Pregunta del entrevistador" className="animate-pop space-y-3 rounded-3xl bg-card p-5 shadow-soft">
+      <article key={q.id} aria-label="Pregunta del entrevistador" className="sheet animate-pop space-y-3 p-5">
         <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-soft text-xl">
+          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-[4px_10px_5px_9px] border-2 border-dashed border-rule text-xl">
             👩‍💼
           </span>
           <p className="text-xl font-bold leading-snug" lang="en">
@@ -212,14 +212,14 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => void speak(q.question, ttsRate)} className="flex items-center gap-1 text-sm font-semibold text-brand">
+          <button type="button" onClick={() => void speak(q.question, ttsRate)} className="flex min-h-11 items-center gap-1 text-sm font-bold underline underline-offset-4">
             <Volume2 className="size-4" aria-hidden="true" /> Repetir pregunta
           </button>
-          <button type="button" onClick={() => setShowTip(!showTip)} aria-expanded={showTip} className="flex items-center gap-1 text-sm font-semibold text-brand">
+          <button type="button" onClick={() => setShowTip(!showTip)} aria-expanded={showTip} className="flex min-h-11 items-center gap-1 text-sm font-bold underline underline-offset-4">
             <Lightbulb className="size-4" aria-hidden="true" /> {showTip ? "Ocultar pista" : "¿Qué esperan oír?"}
           </button>
         </div>
-        {showTip && <p className="rounded-2xl bg-warn-soft p-3 text-sm text-warn-ink">{q.tip}</p>}
+        {showTip && <p className="note-warn p-3 text-sm">{q.tip}</p>}
       </article>
 
       <form
@@ -240,10 +240,10 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
             onChange={(e) => setText(e.target.value)}
             rows={5}
             lang="en"
-            className={`min-w-0 flex-1 rounded-2xl border-2 bg-card px-4 py-3 leading-relaxed ${feedback && !passed ? "border-bad" : passed ? "border-ok" : "border-edge"}`}
+            className={`field min-w-0 flex-1 leading-relaxed ${feedback && !passed ? "!border-bad" : passed ? "!border-ok" : ""}`}
           />
           {voiceOk && !passed && (
-            <button type="button" onClick={dictate} aria-pressed={listening} aria-label={listening ? "Detener" : "Responder hablando"} className={`grid size-14 shrink-0 place-items-center self-start rounded-2xl text-white shadow-brand ${listening ? "animate-pulse bg-bad" : "bg-brand"}`}>
+            <button type="button" onClick={dictate} aria-pressed={listening} aria-label={listening ? "Detener" : "Responder hablando"} className={`grid size-14 shrink-0 place-items-center self-start rounded-hand-sm border-2 border-line ${listening ? "animate-pulse bg-[#d7262c] text-white" : "bg-yellow text-[#14213d]"}`}>
               {listening ? <Square className="size-6" aria-hidden="true" /> : <Mic className="size-6" aria-hidden="true" />}
             </button>
           )}
@@ -252,7 +252,7 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
           {words} / {minWords} palabras
         </p>
         {!passed && (
-          <button type="submit" disabled={!text.trim() || loading} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 font-bold text-white shadow-brand disabled:opacity-40">
+          <button type="submit" disabled={!text.trim() || loading} className="btn-primary w-full">
             {loading ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Send className="size-5" aria-hidden="true" />}
             {loading ? "Evaluando…" : attempt > 1 ? "Enviar de nuevo" : "Enviar respuesta"}
           </button>
@@ -261,7 +261,7 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
 
       <div aria-live="polite" className="space-y-3">
         {error && (
-          <p role="alert" className="rounded-2xl bg-bad-soft p-3 font-semibold text-bad-ink">
+          <p role="alert" className="note-bad p-3 font-semibold">
             {error}
           </p>
         )}
@@ -277,7 +277,7 @@ export function InterviewSession({ questions, minWords, severity, ttsRate, gener
           />
         )}
         {passed && (
-          <button type="button" onClick={next} autoFocus className="w-full rounded-2xl bg-brand px-4 py-3 font-bold text-white shadow-brand">
+          <button type="button" onClick={next} autoFocus className="btn-primary w-full">
             {index + 1 < questions.length ? "Siguiente pregunta" : "Terminar entrevista"}
           </button>
         )}

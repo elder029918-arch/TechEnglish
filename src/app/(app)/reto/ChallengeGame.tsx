@@ -129,14 +129,14 @@ export function ChallengeGame({ questions, best, seconds, severity, ttsRate }: P
     return (
       <div className="space-y-5">
         {header}
-        <section className="bg-hero space-y-3 rounded-3xl p-5 text-white shadow-brand">
-          <Zap className="size-10" aria-hidden="true" />
+        <section className="sheet space-y-3 p-5">
+          <Zap className="size-10 text-pitch" aria-hidden="true" />
           <p className="text-lg font-bold leading-snug">{seconds} segundos. Responde todas las que puedas.</p>
-          <p className="text-sm opacity-90">Vocabulario, completar frases, gramática y escucha, mezclados. Cada acierto vale 10 puntos; desde 3 seguidos, +5 de bono. Si fallas, la racha vuelve a cero.</p>
+          <p className="text-sm text-ink-2">Vocabulario, completar frases, gramática y escucha, mezclados. Cada acierto vale 10 puntos; desde 3 seguidos, +5 de bono. Si fallas, la racha vuelve a cero.</p>
           <p className="flex items-center gap-2 font-bold">
             <Trophy className="size-5" aria-hidden="true" /> Tu récord: {best} puntos
           </p>
-          <button type="button" onClick={start} className="w-full rounded-2xl bg-white px-4 py-3 text-lg font-extrabold text-brand">
+          <button type="button" onClick={start} className="btn-primary w-full">
             ¡Empezar!
           </button>
         </section>
@@ -148,10 +148,10 @@ export function ChallengeGame({ questions, best, seconds, severity, ttsRate }: P
     return (
       <div className="space-y-5">
         {header}
-        <section className="animate-pop space-y-3 rounded-3xl bg-card p-6 text-center shadow-soft">
-          <Trophy className={`mx-auto size-14 ${outcome?.record ? "text-warn" : "text-brand"}`} aria-hidden="true" />
-          <h2 className="text-xl font-extrabold">{outcome?.record ? "¡Nuevo récord!" : "¡Tiempo!"}</h2>
-          <p className="text-4xl font-extrabold text-brand" data-testid="puntos-reto">
+        <section className="sheet animate-pop space-y-3 p-6 text-center">
+          <Trophy className={`mx-auto size-14 ${outcome?.record ? "text-warn" : "text-pitch"}`} aria-hidden="true" />
+          <h2 className="display-title text-[30px]">{outcome?.record ? "¡Nuevo récord!" : "¡Tiempo!"}</h2>
+          <p className="font-display text-[64px] leading-none font-black text-pitch" data-testid="puntos-reto">
             {points} puntos
           </p>
           <p className="text-ink-2">
@@ -164,7 +164,7 @@ export function ChallengeGame({ questions, best, seconds, severity, ttsRate }: P
               setPhase("intro");
               router.refresh();
             }}
-            className="w-full rounded-2xl bg-brand px-4 py-3 font-bold text-white shadow-brand"
+            className="btn-primary w-full"
           >
             Jugar otra vez
           </button>
@@ -178,28 +178,28 @@ export function ChallengeGame({ questions, best, seconds, severity, ttsRate }: P
   return (
     <div className="space-y-4">
       {header}
-      <div className="flex items-center justify-between gap-3 font-extrabold">
-        <span className={`flex items-center gap-1 text-2xl ${left <= 10 ? "text-bad-ink" : ""}`} role="timer" aria-label={`Quedan ${left} segundos`}>
+      <div className="font-display flex items-center justify-between gap-3 font-black">
+        <span className={`flex items-center gap-1 text-[34px] leading-none ${left <= 10 ? "text-pen-ink" : ""}`} role="timer" aria-label={`Quedan ${left} segundos`}>
           <Timer className="size-6" aria-hidden="true" /> {left}s
         </span>
         {combo >= 2 && (
-          <span className="animate-pop flex items-center gap-1 rounded-full bg-warn-soft px-3 py-1 text-warn-ink" key={combo}>
+          <span className="animate-pop tag !border-warn !bg-warn-soft !text-warn-ink flex items-center gap-1 !text-base" key={combo}>
             <Flame className="size-4" aria-hidden="true" /> x{combo}
           </span>
         )}
-        <span className="text-2xl text-brand" aria-live="polite">
+        <span className="text-[34px] leading-none" aria-live="polite">
           {points} pts
         </span>
       </div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-card">
-        <div className={`h-full rounded-full transition-all duration-300 ${left <= 10 ? "bg-bad" : "bg-brand"}`} style={{ width: `${timePct}%` }} />
+      <div className="bar-track h-3">
+        <div className={`bar-fill transition-all duration-300 ${left <= 10 ? "bar-bad" : ""}`} style={{ width: `${timePct}%` }} />
       </div>
 
       {q && (
-        <article key={q.id} aria-label="Pregunta del reto" className={`space-y-4 rounded-3xl bg-card p-5 shadow-soft ${picked && !picked.ok ? "animate-shake" : "animate-pop"}`}>
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-2">{q.label}</p>
+        <article key={q.id} aria-label="Pregunta del reto" className={`sheet space-y-4 p-5 ${picked && !picked.ok ? "animate-shake" : "animate-pop"}`}>
+          <p className="hand text-lg">{q.label}</p>
           {q.audio ? (
-            <button type="button" onClick={() => void speak(q.audio!, ttsRate)} className="flex items-center gap-2 rounded-2xl bg-brand-soft px-4 py-3 font-bold text-brand">
+            <button type="button" onClick={() => void speak(q.audio!, ttsRate)} className="btn-secondary">
               <Volume2 className="size-5" aria-hidden="true" /> Escuchar otra vez
             </button>
           ) : (
@@ -217,7 +217,7 @@ export function ChallengeGame({ questions, best, seconds, severity, ttsRate }: P
                   onClick={() => answer(o)}
                   disabled={Boolean(picked)}
                   lang="en"
-                  className={`rounded-2xl border-2 px-4 py-3 text-left text-lg font-semibold transition-colors ${state === "ok" ? "border-ok bg-ok-soft" : state === "bad" ? "border-bad bg-bad-soft" : "border-edge active:scale-[0.98]"}`}
+                  className={`min-h-12 rounded-[4px_10px_5px_9px] border-2 bg-card px-4 py-3 text-left text-lg font-bold transition-colors ${state === "ok" ? "border-ok bg-ok-soft" : state === "bad" ? "border-bad bg-bad-soft" : "border-line active:scale-[0.98]"}`}
                 >
                   {o}
                 </button>

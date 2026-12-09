@@ -6,12 +6,12 @@ export function TopicBadge({ topic, generated = false, show = true }: { topic?: 
   return (
     <>
       {show && (
-        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${topic === "general" ? "bg-warn-soft text-warn-ink" : "bg-brand-soft text-brand"}`}>
+        <span className={`tag ${topic === "general" ? "!border-warn !bg-warn-soft !text-warn-ink" : ""}`}>
           {topic === "general" ? "General" : "TI"}
         </span>
       )}
       {generated && (
-        <span className="flex items-center gap-0.5 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand">
+        <span className="tag flex items-center gap-0.5">
           <Sparkles className="size-3" aria-hidden="true" /> IA
         </span>
       )}

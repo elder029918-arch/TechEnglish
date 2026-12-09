@@ -183,7 +183,7 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
 
   const header = <BackHeader href="/perfil" label="Volver al perfil" title="Evaluación completa" />;
   const errorBox = error && (
-    <p role="alert" className="rounded-2xl bg-bad-soft p-3 font-semibold text-bad-ink">
+    <p role="alert" className="note-bad p-3 font-semibold">
       {error}
     </p>
   );
@@ -192,10 +192,10 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
     return (
       <div className="space-y-5">
         {header}
-        <section className="bg-hero space-y-2 rounded-3xl p-6 text-white shadow-brand">
-          <Gauge className="size-10" aria-hidden="true" />
-          <h1 className="text-[24px] font-extrabold leading-tight">¿Cuál es tu nivel real de inglés?</h1>
-          <p className="opacity-90">
+        <section className="sheet space-y-2 p-5">
+          <Gauge className="size-10 text-pitch" aria-hidden="true" />
+          <h1 className="display-title text-[34px]">¿Cuál es tu nivel real de inglés?</h1>
+          <p className="text-ink-2">
             Una evaluación más larga y rigurosa que la inicial, de inglés general. Es adaptativa (como las de Cambridge o EF SET): las preguntas se
             vuelven más difíciles o más fáciles según tus respuestas, hasta encontrar tu nivel.
           </p>
@@ -207,8 +207,8 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
             { icon: <Mic className="size-5" aria-hidden="true" />, t: "Expresión oral", d: "3 preguntas que respondes hablando." },
             { icon: <PenLine className="size-5" aria-hidden="true" />, t: "Expresión escrita", d: "Un texto corto según tu nivel." },
           ].map((p) => (
-            <li key={p.t} className="flex gap-3 rounded-3xl bg-card p-4 shadow-soft">
-              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">{p.icon}</span>
+            <li key={p.t} className="sheet flex gap-3 p-4">
+              <span className="note-ink grid size-10 shrink-0 place-items-center">{p.icon}</span>
               <span>
                 <span className="block font-bold">{p.t}</span>
                 <span className="block text-sm text-ink-2">{p.d}</span>
@@ -221,7 +221,7 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
           <li>Sin traductor ni ayuda: si no sabes, elige «No lo sé». Adivinar solo te da un nivel falso.</li>
           <li>No cambia el nivel de tu plan (ahora {currentLevel}): al final decides si quieres usar el resultado.</li>
         </ul>
-        <button type="button" onClick={start} className="w-full rounded-2xl bg-brand px-4 py-3.5 text-lg font-bold text-white shadow-brand active:scale-[0.98]">
+        <button type="button" onClick={start} className="btn-primary w-full">
           Empezar evaluación completa
         </button>
       </div>
@@ -235,19 +235,19 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
         <p className="text-sm font-semibold text-ink-2">Pregunta {answered + 1} · parte 1 de 3 (comprensión)</p>
         {errorBox}
         {loading || !item ? (
-          <p role="status" className="flex items-center justify-center gap-2 rounded-3xl bg-card p-6 text-ink-2 shadow-soft">
+          <p role="status" className="sheet flex items-center justify-center gap-2 p-6 text-ink-2">
             <Loader2 className="size-5 animate-spin" aria-hidden="true" /> {error ? "" : "Preparando la siguiente pregunta…"}
           </p>
         ) : (
-          <fieldset key={item.id} className="animate-pop space-y-4 rounded-3xl bg-card p-5 shadow-soft">
+          <fieldset key={item.id} className="sheet animate-pop space-y-4 p-5">
             <legend className="sr-only">{item.prompt}</legend>
             {item.passage && (
-              <p className="rounded-2xl bg-bg p-4 leading-relaxed" lang="en" data-testid="texto-lectura">
+              <p className="note-ink p-4 leading-relaxed" lang="en" data-testid="texto-lectura">
                 {item.passage}
               </p>
             )}
             {item.audio && (
-              <button type="button" onClick={() => void speak(item.audio!, ttsRate)} className="flex items-center gap-2 rounded-2xl bg-brand-soft px-4 py-3 font-bold text-brand">
+              <button type="button" onClick={() => void speak(item.audio!, ttsRate)} className="btn-secondary">
                 <Volume2 className="size-5" aria-hidden="true" /> Escuchar el audio
               </button>
             )}
@@ -258,22 +258,22 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
               {[...item.options, { label: "No lo sé", value: SKIP }].map((o) => (
                 <label
                   key={o.value}
-                  className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-edge p-3 has-[:checked]:border-brand has-[:checked]:bg-brand-soft"
+                  className="flex cursor-pointer items-center gap-3 rounded-hand-sm border-2 border-line p-3 has-[:checked]:bg-warn-soft"
                 >
-                  <input type="radio" name={item.id} checked={choice === o.value} onChange={() => setChoice(o.value)} className="size-5 accent-[#4f46e5]" />
+                  <input type="radio" name={item.id} checked={choice === o.value} onChange={() => setChoice(o.value)} className="size-5 accent-[#14213d]" />
                   <span lang={o.value === SKIP ? "es" : "en"} className={o.value === SKIP ? "italic text-ink-2" : "font-semibold"}>
                     {o.label}
                   </span>
                 </label>
               ))}
             </div>
-            <button type="button" onClick={next} disabled={choice === null} className="w-full rounded-2xl bg-brand px-4 py-3.5 text-lg font-bold text-white shadow-brand disabled:opacity-40">
+            <button type="button" onClick={next} disabled={choice === null} className="btn-primary w-full">
               Siguiente
             </button>
           </fieldset>
         )}
         {error && !loading && (
-          <button type="button" onClick={() => void fetchNext(seed, answers)} className="w-full rounded-2xl bg-brand-soft px-4 py-3 font-bold text-brand">
+          <button type="button" onClick={() => void fetchNext(seed, answers)} className="btn-secondary w-full">
             Reintentar
           </button>
         )}
@@ -307,7 +307,7 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
         {header}
         <p className="text-sm font-semibold text-ink-2">Parte 3 de 3 · expresión escrita</p>
         {writingTask && (
-          <section className="space-y-2 rounded-3xl bg-card p-5 shadow-soft">
+          <section className="sheet space-y-2 p-5">
             <p className="text-lg font-semibold" lang="en">
               {writingTask.prompt}
             </p>
@@ -315,7 +315,7 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
           </section>
         )}
         <div>
-          <label htmlFor="escritura-completa" className="font-semibold">
+          <label htmlFor="escritura-completa" className="font-bold">
             Tu texto en inglés
           </label>
           <textarea
@@ -326,17 +326,17 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
             maxLength={3000}
             disabled={sending}
             autoComplete="off"
-            className="mt-1 w-full rounded-2xl border border-edge bg-card p-4 shadow-soft"
+            className="field mt-1"
           />
           <p className="mt-1 text-sm text-ink-2">
             {words} palabras{writingTask ? ` · se piden al menos ${writingTask.minWords}` : ""}
           </p>
         </div>
         {errorBox}
-        <button type="button" onClick={() => void finish()} disabled={sending || words < 2} className="w-full rounded-2xl bg-brand px-4 py-3.5 text-lg font-bold text-white shadow-brand disabled:opacity-40">
+        <button type="button" onClick={() => void finish()} disabled={sending || words < 2} className="btn-primary w-full">
           {sending ? "Calculando tu nivel…" : "Terminar y ver mi nivel"}
         </button>
-        <button type="button" onClick={() => void finish()} disabled={sending} className="w-full text-sm font-semibold text-ink-2 underline">
+        <button type="button" onClick={() => void finish()} disabled={sending} className="min-h-11 w-full text-sm font-bold text-ink-2 underline underline-offset-4">
           Todavía no puedo escribir en inglés (omitir)
         </button>
       </div>
@@ -348,16 +348,18 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
   return (
     <div className="space-y-5" aria-live="polite">
       {header}
-      <section className="bg-hero animate-pop rounded-3xl p-6 text-center text-white shadow-brand">
-        <p className="font-semibold opacity-90">Tu nivel general</p>
-        <p className="text-5xl font-extrabold" data-testid="nivel-completo">
+      <section className="scoreboard on-dark animate-pop px-5 py-6 text-center">
+        <span aria-hidden="true" className="tape tape-l" />
+        <span aria-hidden="true" className="tape tape-r" />
+        <p className="font-bold text-on-bar-2">Tu nivel general</p>
+        <p className="font-display text-[80px] leading-[0.95] font-black text-yellow" data-testid="nivel-completo">
           {result.overall === "PRE_A1" ? "🌱" : result.overall}
         </p>
-        <p className="text-lg font-bold">{RATED_LABEL[result.overall]}</p>
-        <p className="mt-2 opacity-90">{DESCRIPTION[result.overall]}</p>
+        <p className="font-display text-[28px] leading-tight font-black">{RATED_LABEL[result.overall]}</p>
+        <p className="mt-2 text-on-bar-2">{DESCRIPTION[result.overall]}</p>
       </section>
 
-      <section aria-labelledby="por-habilidad" className="space-y-3 rounded-3xl bg-card p-5 shadow-soft">
+      <section aria-labelledby="por-habilidad" className="sheet space-y-3 p-5">
         <h2 id="por-habilidad" className="font-bold">
           Por habilidad
         </h2>
@@ -365,8 +367,8 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
           {(Object.keys(SKILL_NAMES) as SkillKey[]).map((k) => (
             <li key={k} className="flex items-center gap-3 text-sm">
               <span className="w-32 font-medium">{SKILL_NAMES[k]}</span>
-              <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-bg">
-                <span className="block h-full rounded-full bg-brand" style={{ width: `${pct(result.skills[k])}%` }} />
+              <span className="bar-track h-3 flex-1">
+                <span className="bar-fill block" style={{ width: `${pct(result.skills[k])}%` }} />
               </span>
               <span className="w-16 text-right font-bold">{result.skills[k] === "PRE_A1" ? "< A1" : result.skills[k]}</span>
             </li>
@@ -384,7 +386,7 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
       ].map(
         ({ t, e }) =>
           e && (
-            <section key={t} className="space-y-2 rounded-3xl bg-card p-5 shadow-soft">
+            <section key={t} className="sheet space-y-2 p-5">
               <h2 className="font-bold">
                 {t}: {e.level === "PRE_A1" ? "antes de A1" : e.level}
               </h2>
@@ -400,16 +402,16 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
           ),
       )}
 
-      <section className="space-y-3 rounded-3xl bg-card p-5 shadow-soft">
+      <section className="sheet space-y-3 p-5">
         <p className="text-sm">
           Nivel de tu plan ahora: <strong>{result.currentLevel}</strong>.
         </p>
         {applied ? (
-          <p role="status" className="rounded-2xl bg-ok-soft p-3 font-semibold text-ok-ink">
+          <p role="status" className="note-ok p-3 font-semibold">
             {applied}
           </p>
         ) : differs ? (
-          <button type="button" onClick={() => void apply()} className="w-full rounded-2xl bg-brand px-4 py-3 font-bold text-white shadow-brand">
+          <button type="button" onClick={() => void apply()} className="btn-primary w-full">
             Usar este nivel en mi plan
           </button>
         ) : (
@@ -418,18 +420,18 @@ export function FullAssessment({ ttsRate, currentLevel }: { ttsRate: number; cur
         {errorBox}
       </section>
 
-      <section className="space-y-2 rounded-3xl bg-card p-5 text-sm shadow-soft">
+      <section className="sheet space-y-2 p-5 text-sm">
         <h2 className="font-bold">¿Quieres comparar con otra prueba gratuita?</h2>
         <p className="text-ink-2">Ninguna prueba es perfecta. Si haces una de estas y te da un nivel parecido, puedes confiar en el resultado.</p>
-        <a href="https://www.cambridgeenglish.org/es/test-your-english/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-semibold text-brand">
+        <a href="https://www.cambridgeenglish.org/es/test-your-english/" target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4">
           <ExternalLink className="size-4" aria-hidden="true" /> Cambridge English · Test your English
         </a>
-        <a href="https://www.efset.org/es/quick-check/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-semibold text-brand">
+        <a href="https://www.efset.org/es/quick-check/" target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4">
           <ExternalLink className="size-4" aria-hidden="true" /> EF SET · Quick check
         </a>
       </section>
 
-      <Link href="/" className="block rounded-2xl bg-brand-soft px-4 py-3 text-center font-bold text-brand">
+      <Link href="/" className="btn-secondary w-full">
         Volver al inicio
       </Link>
     </div>

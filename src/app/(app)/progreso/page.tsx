@@ -22,42 +22,42 @@ async function ProgresoContent() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-[26px] font-extrabold tracking-tight">Mi progreso</h1>
+      <h1 className="display-title text-[36px]">Mi progreso</h1>
 
-      <section aria-labelledby="nivel" className="flex items-center gap-5 rounded-3xl bg-card p-5 shadow-soft">
+      <section aria-labelledby="nivel" className="sheet flex items-center gap-5 p-5">
         <ProgressRing percent={pct} label={`${pct}% del camino de A1 a C1`} size={100}>
-          <span className="text-xl font-extrabold">{pct}%</span>
+          <span className="display-title text-[30px]">{pct}%</span>
         </ProgressRing>
         <div>
-          <h2 id="nivel" className="text-sm text-ink-2">Nivel estimado</h2>
-          <p className="text-3xl font-extrabold text-brand">{profile.level}</p>
+          <h2 id="nivel" className="text-sm font-bold text-ink-2">Nivel estimado</h2>
+          <p className="big-level text-3xl">{profile.level}</p>
           <p className="text-sm text-ink-2">{LEVEL_INFO[profile.level].name}. Tu meta: {goal}. Se recalcula con cada examen semanal.</p>
         </div>
       </section>
 
-      <section aria-labelledby="habilidades" className="space-y-3 rounded-3xl bg-card p-4 shadow-soft">
-        <h2 id="habilidades" className="font-bold">Nivel por habilidad</h2>
+      <section aria-labelledby="habilidades" className="space-y-2">
+        <h2 id="habilidades" className="display-title text-[28px]">Nivel por habilidad</h2>
         <SkillLevels skills={skills} />
         <p className="text-xs text-ink-2">Según tus aciertos a la primera de los últimos 30 días y tu último examen. ↑ = fuerte, ↓ = por reforzar.</p>
       </section>
 
       <dl className="grid grid-cols-3 gap-3">
-        <div className="rounded-3xl bg-card p-3 shadow-soft">
+        <div className="sheet p-3">
           <dt className="text-xs text-ink-2">Racha</dt>
-          <dd className="flex items-center gap-1 text-lg font-extrabold"><Flame className="size-4 text-warn" aria-hidden="true" />{s.streak} d</dd>
+          <dd className="font-display flex items-center gap-1 text-[30px] leading-none font-black"><Flame className="size-5" aria-hidden="true" />{s.streak} d</dd>
         </div>
-        <div className="rounded-3xl bg-card p-3 shadow-soft">
+        <div className="sheet p-3">
           <dt className="text-xs text-ink-2">Semana</dt>
-          <dd className="flex items-center gap-1 text-lg font-extrabold"><Timer className="size-4 text-brand" aria-hidden="true" />{Math.round((s.weekMinutes / 60) * 10) / 10} h</dd>
+          <dd className="font-display flex items-center gap-1 text-[30px] leading-none font-black"><Timer className="size-5" aria-hidden="true" />{Math.round((s.weekMinutes / 60) * 10) / 10} h</dd>
         </div>
-        <div className="rounded-3xl bg-card p-3 shadow-soft">
+        <div className="sheet p-3">
           <dt className="text-xs text-ink-2">Palabras</dt>
-          <dd className="text-lg font-extrabold">📚 {learnedWords}</dd>
+          <dd className="font-display text-[30px] leading-none font-black">📚 {learnedWords}</dd>
         </div>
       </dl>
 
-      <section aria-labelledby="semana" className="rounded-3xl bg-card p-5 shadow-soft">
-        <h2 id="semana" className="font-bold">Últimos 7 días</h2>
+      <section aria-labelledby="semana" className="sheet p-5">
+        <h2 id="semana" className="display-title text-[28px]">Últimos 7 días</h2>
         <table className="mt-3 w-full">
           <caption className="sr-only">Minutos estudiados por día</caption>
           <tbody>
@@ -68,8 +68,8 @@ async function ProgresoContent() {
                 </th>
                 <td className="py-1">
                   <div className="flex items-center gap-2">
-                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-edge">
-                      <div className="h-full rounded-full bg-gradient-to-r from-brand to-sky" style={{ width: `${(d.minutes / maxDay) * 100}%` }} />
+                    <div className="bar-track h-3.5 flex-1">
+                      <div className="bar-fill" style={{ width: `${(d.minutes / maxDay) * 100}%` }} />
                     </div>
                     <span className="w-14 text-right text-sm font-semibold">{d.minutes} min</span>
                   </div>
@@ -80,8 +80,8 @@ async function ProgresoContent() {
         </table>
       </section>
 
-      <section aria-labelledby="modulos" className="rounded-3xl bg-card p-5 shadow-soft">
-        <h2 id="modulos" className="font-bold">Tiempo por módulo (7 días)</h2>
+      <section aria-labelledby="modulos" className="sheet p-5">
+        <h2 id="modulos" className="display-title text-[28px]">Tiempo por módulo (7 días)</h2>
         {details.moduleMinutes.length === 0 ? (
           <p className="mt-2 text-sm text-ink-2">Aún no hay tiempo registrado esta semana.</p>
         ) : (
@@ -93,8 +93,8 @@ async function ProgresoContent() {
                   <th scope="row" className="w-28 py-1 text-left text-sm font-medium text-ink-2">{m.name}</th>
                   <td className="py-1">
                     <div className="flex items-center gap-2">
-                      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-edge">
-                        <div className="h-full rounded-full bg-brand" style={{ width: `${(m.minutes / maxModule) * 100}%` }} />
+                      <div className="bar-track h-3.5 flex-1">
+                        <div className="bar-fill" style={{ width: `${(m.minutes / maxModule) * 100}%` }} />
                       </div>
                       <span className="w-14 text-right text-sm font-semibold">{m.minutes} min</span>
                     </div>
@@ -106,16 +106,16 @@ async function ProgresoContent() {
         )}
       </section>
 
-      <section aria-labelledby="precision" className="rounded-3xl bg-card p-5 shadow-soft">
-        <h2 id="precision" className="font-bold">Aciertos a la primera (30 días)</h2>
+      <section aria-labelledby="precision">
+        <h2 id="precision" className="display-title text-[28px]">Aciertos a la primera (30 días)</h2>
         {details.accuracy.length === 0 ? (
           <p className="mt-2 text-sm text-ink-2">Practica algún módulo para ver tu precisión.</p>
         ) : (
           <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {details.accuracy.map((a) => (
-              <li key={a.module} className={`rounded-2xl p-3 ${a.pct < 50 ? "bg-bad-soft text-bad-ink" : a.pct < 75 ? "bg-warn-soft text-warn-ink" : "bg-ok-soft text-ok-ink"}`}>
+              <li key={a.module} className={`p-3 ${a.pct < 50 ? "note-bad" : a.pct < 75 ? "note-warn" : "note-ok"}`}>
                 <span className="block text-sm font-semibold">{a.name}</span>
-                <span className="block text-xl font-extrabold">{a.pct}%</span>
+                <span className="font-display block text-[30px] leading-none font-black">{a.pct}%</span>
                 <span className="block text-xs opacity-80">{a.total} ejercicios</span>
               </li>
             ))}
@@ -123,15 +123,15 @@ async function ProgresoContent() {
         )}
       </section>
 
-      <section aria-labelledby="examenes" className="rounded-3xl bg-card p-5 shadow-soft">
-        <h2 id="examenes" className="font-bold">Exámenes</h2>
+      <section aria-labelledby="examenes">
+        <h2 id="examenes" className="display-title text-[28px]">Exámenes</h2>
         {lastWeekly?.skills && (
           <ul className="mt-3 space-y-2" aria-label="Último examen semanal por habilidad">
             {SKILLS.map((k) => (
               <li key={k} className="flex items-center gap-3">
                 <span className="w-24 text-sm">{SKILL_LABELS[k]}</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-edge" role="img" aria-label={`${SKILL_LABELS[k]}: ${lastWeekly.skills![k] ?? 0}%`}>
-                  <div className="h-full rounded-full bg-brand" style={{ width: `${lastWeekly.skills![k] ?? 0}%` }} />
+                <div className="bar-track h-3.5 flex-1" role="img" aria-label={`${SKILL_LABELS[k]}: ${lastWeekly.skills![k] ?? 0}%`}>
+                  <div className="bar-fill" style={{ width: `${lastWeekly.skills![k] ?? 0}%` }} />
                 </div>
                 <span className="w-10 text-right text-sm font-semibold">{lastWeekly.skills![k] ?? 0}%</span>
               </li>
@@ -141,9 +141,9 @@ async function ProgresoContent() {
         {details.exams.length === 0 ? (
           <p className="mt-2 text-sm text-ink-2">Todavía no hay exámenes.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-edge">
+          <ul className="ruled mt-3">
             {details.exams.map((e) => (
-              <li key={e.id} className="flex items-center justify-between py-2 text-sm">
+              <li key={e.id} className="flex items-center justify-between py-2.5 text-sm">
                 <span>
                   {e.kind === "PLACEMENT" ? "Evaluación inicial" : e.kind === "FULL" ? "Evaluación completa" : "Examen semanal"} · {e.date.toLocaleDateString("es", { day: "numeric", month: "short" })}
                 </span>
@@ -157,8 +157,8 @@ async function ProgresoContent() {
         )}
       </section>
 
-      <section aria-labelledby="errores" className="rounded-3xl bg-card p-5 shadow-soft">
-        <h2 id="errores" className="font-bold">Errores que más repites</h2>
+      <section aria-labelledby="errores">
+        <h2 id="errores" className="display-title text-[28px]">Errores que más repites</h2>
         {topErrors.length === 0 ? (
           <p className="mt-2 text-sm text-ink-2">
             Todavía no hay errores registrados. Cuando practiques llamadas o escritura, aquí verás en qué fallas más.
@@ -166,19 +166,19 @@ async function ProgresoContent() {
         ) : (
           <ul className="mt-3 flex flex-wrap gap-2">
             {topErrors.map((e, i) => (
-              <li key={e.category} className={`rounded-full px-3 py-1 text-sm font-bold ${i === 0 ? "bg-bad-soft text-bad-ink" : "bg-warn-soft text-warn-ink"}`}>
+              <li key={e.category} className={`tag !text-sm !px-3 !py-1 ${i === 0 ? "!border-bad !bg-bad-soft !text-bad-ink" : "!border-warn !bg-warn-soft !text-warn-ink"}`}>
                 {ERROR_CATEGORY_LABELS[e.category] ?? e.category} · {e.count}
               </li>
             ))}
           </ul>
         )}
         {details.recentErrors.length > 0 && (
-          <ul className="mt-4 space-y-2" aria-label="Errores recientes">
+          <ul className="ruled mt-4" aria-label="Errores recientes">
             {details.recentErrors.map((e) => (
-              <li key={e.id} className="rounded-2xl border border-edge p-3 text-sm">
+              <li key={e.id} className="py-2.5 text-sm">
                 <span className="text-xs font-bold text-ink-2">{e.moduleName} · {ERROR_CATEGORY_LABELS[e.category] ?? e.category}</span>
                 <p className="mt-1">
-                  <span className="text-bad-ink line-through">{e.original}</span> → <strong className="text-ok-ink">{e.correction}</strong>
+                  <s className="decoration-pen decoration-2 text-ink-2">{e.original}</s> → <strong className="hand text-[19px] font-bold">{e.correction}</strong>
                 </p>
                 <p className="text-ink-2">{e.explanation}</p>
               </li>
@@ -187,8 +187,8 @@ async function ProgresoContent() {
         )}
       </section>
 
-      <Link href="/evaluacion/completa" className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-soft active:scale-[0.98]">
-        <Gauge className="size-5 shrink-0 text-brand" aria-hidden="true" />
+      <Link href="/evaluacion/completa" className="sheet flex min-h-14 items-center gap-3 p-4 active:scale-[0.98]">
+        <Gauge className="size-5 shrink-0 text-pitch" aria-hidden="true" />
         <span>
           <span className="block font-semibold">¿Cuál es mi nivel real? Evaluación completa</span>
           <span className="block text-sm text-ink-2">Adaptativa, con escucha, lectura, hablar y escribir. No cambia tu plan si no quieres.</span>

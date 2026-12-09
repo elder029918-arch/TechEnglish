@@ -20,7 +20,7 @@ export function CoachVoiceToggle() {
       }}
       aria-pressed={on}
       aria-label={on ? "Silenciar la voz del coach" : "Activar la voz del coach"}
-      className={`grid size-10 shrink-0 place-items-center rounded-2xl shadow-soft ${on ? "bg-brand-soft text-brand" : "bg-card text-ink-2"}`}
+      className={`btn-icon ${on ? "!bg-yellow !text-[#14213d]" : "text-ink-2"}`}
     >
       {on ? <Megaphone className="size-5" aria-hidden="true" /> : <MegaphoneOff className="size-5" aria-hidden="true" />}
     </button>

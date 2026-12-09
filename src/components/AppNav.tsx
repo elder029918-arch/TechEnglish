@@ -17,9 +17,9 @@ export function NavBar({ pathname }: { pathname: string | null }) {
   return (
     <>
       <nav aria-label="Principal" className="hidden w-60 shrink-0 md:block">
-        <div className="sticky top-6 space-y-6">
-          <Link href="/" className="flex items-center gap-3 font-extrabold">
-            <BrandMark className="size-10" />
+        <div className="on-dark sticky top-6 space-y-5 rounded-[6px] bg-bar p-4 text-on-bar">
+          <Link href="/" className="font-display flex items-center gap-3 text-2xl leading-none font-black">
+            <BrandMark className="size-11" />
             TechEnglish Coach
           </Link>
           <ul className="space-y-1">
@@ -31,8 +31,8 @@ export function NavBar({ pathname }: { pathname: string | null }) {
                   <Link
                     href={t.href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-2xl px-4 py-3 font-semibold transition-colors ${
-                      active ? "bg-card text-brand shadow-soft" : "text-ink-2 hover:bg-card/60 hover:text-ink"
+                    className={`flex min-h-11 items-center gap-3 rounded-[3px_10px_5px_9px] px-3 py-2.5 font-bold transition-colors ${
+                      active ? "bg-yellow text-[#14213d]" : "text-on-bar-2 hover:bg-white/10 hover:text-on-bar"
                     }`}
                   >
                     <Icon className="size-5" aria-hidden="true" />
@@ -47,9 +47,9 @@ export function NavBar({ pathname }: { pathname: string | null }) {
 
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-edge bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="on-dark fixed inset-x-0 bottom-0 z-40 bg-bar pb-[env(safe-area-inset-bottom)] text-on-bar md:hidden"
       >
-        <ul className="mx-auto flex max-w-lg justify-around px-1 pt-2 pb-2">
+        <ul className="mx-auto flex max-w-lg justify-around px-1">
           {TABS.map((t) => {
             const Icon = ICONS[t.icon];
             const active = pathname !== null && isTabActive(t.href, pathname);
@@ -58,15 +58,10 @@ export function NavBar({ pathname }: { pathname: string | null }) {
                 <Link
                   href={t.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-1 rounded-xl py-1 text-[11px] font-semibold ${active ? "text-brand" : "text-ink-2"}`}
+                  className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-xs font-bold ${active ? "text-yellow" : "text-on-bar-2"}`}
                 >
-                  <span
-                    className={`grid h-8 w-14 place-items-center rounded-full transition-all duration-300 active:scale-90 ${
-                      active ? "bg-brand-soft" : ""
-                    }`}
-                  >
-                    <Icon className="size-[22px]" aria-hidden="true" />
-                  </span>
+                  {active && <span aria-hidden="true" className="absolute inset-x-3 top-0 h-[3px] rounded-b bg-yellow" />}
+                  <Icon className="size-[22px]" aria-hidden="true" />
                   {t.label}
                 </Link>
               </li>

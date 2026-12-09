@@ -110,17 +110,17 @@ export function ReadingScreen({ text, questions, nextId, severity, maxAttempts, 
         <CoachVoiceToggle />
       </BackHeader>
 
-      <article aria-labelledby="titulo-lectura" className="space-y-3 rounded-3xl bg-card p-5 shadow-soft">
+      <article aria-labelledby="titulo-lectura" className="sheet space-y-3 p-5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-2">
+          <p className="text-sm font-bold text-ink-2">
             {text.kind} · {text.level}
           </p>
-          <button type="button" onClick={readAloud} aria-pressed={reading} className="flex items-center gap-1 text-sm font-semibold text-brand">
+          <button type="button" onClick={readAloud} aria-pressed={reading} className="flex min-h-11 items-center gap-1 text-sm font-bold underline underline-offset-4">
             {reading ? <Square className="size-4" aria-hidden="true" /> : <Volume2 className="size-4" aria-hidden="true" />}
             {reading ? "Detener" : "Escuchar el texto"}
           </button>
         </div>
-        <h2 id="titulo-lectura" className="text-xl font-extrabold" lang="en">
+        <h2 id="titulo-lectura" className="display-title text-[30px]" lang="en">
           {text.title}
         </h2>
         <div className="space-y-3 text-lg leading-relaxed" lang="en">
@@ -135,7 +135,7 @@ export function ReadingScreen({ text, questions, nextId, severity, maxAttempts, 
                       const g = text.glossary.find((x) => x.term === part.term)!;
                       setSelected({ term: g.term, es: g.es, sentence: sentenceWith(g.term) });
                     }}
-                    className="rounded font-semibold text-brand underline decoration-dotted decoration-2 underline-offset-4"
+                    className="highlighter rounded-sm font-bold underline decoration-dotted decoration-2 underline-offset-4"
                     aria-label={`${part.text}: ver significado`}
                   >
                     {part.text}
@@ -150,27 +150,27 @@ export function ReadingScreen({ text, questions, nextId, severity, maxAttempts, 
       </article>
 
       {selected && (
-        <aside aria-label="Glosario" className="animate-pop sticky bottom-24 z-10 space-y-2 rounded-3xl border-2 border-brand bg-card p-4 shadow-soft md:bottom-4">
+        <aside aria-label="Glosario" className="animate-pop sheet sticky bottom-[4.75rem] z-10 space-y-2 p-4 shadow-[3px_4px_0_rgb(20_33_61/0.25)] md:bottom-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-xl font-extrabold" lang="en">
+              <p className="display-title text-[30px]" lang="en">
                 {selected.term}
               </p>
               <p className="text-lg">{selected.es}</p>
             </div>
-            <button type="button" onClick={() => setSelected(null)} aria-label="Cerrar glosario" className="grid size-9 place-items-center rounded-full bg-bg">
+            <button type="button" onClick={() => setSelected(null)} aria-label="Cerrar glosario" className="btn-icon">
               <X className="size-4" aria-hidden="true" />
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void speak(selected.term, ttsRate)} className="flex items-center gap-1 rounded-2xl bg-brand-soft px-3 py-2 text-sm font-semibold text-brand">
+            <button type="button" onClick={() => void speak(selected.term, ttsRate)} className="btn-secondary !px-3 !text-sm">
               <Volume2 className="size-4" aria-hidden="true" /> Escuchar
             </button>
             <button
               type="button"
               disabled={Boolean(saved[selected.term])}
               onClick={() => void saveCard(selected.term, selected.es, selected.sentence)}
-              className="flex items-center gap-1 rounded-2xl bg-brand px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+              className="btn-primary !px-3 !text-lg"
             >
               <BookmarkPlus className="size-4" aria-hidden="true" /> Guardar en tarjetas
             </button>
@@ -184,14 +184,14 @@ export function ReadingScreen({ text, questions, nextId, severity, maxAttempts, 
       )}
 
       <section aria-labelledby="preguntas" className="space-y-4">
-        <h2 id="preguntas" className="font-bold">
+        <h2 id="preguntas" className="display-title text-[26px]">
           Comprensión
         </h2>
         {questions.map((q, i) => {
           const st = qs[i];
           const revealed = !st.correct && shouldRevealAnswer(st.attempts, maxAttempts);
           return (
-            <fieldset key={i} className="space-y-3 rounded-3xl bg-card p-4 shadow-soft">
+            <fieldset key={i} className="sheet space-y-3 p-4">
               <legend className="sr-only">Pregunta {i + 1}</legend>
               <p className="font-bold" lang="en">
                 {i + 1}. {q.q}
@@ -203,7 +203,7 @@ export function ReadingScreen({ text, questions, nextId, severity, maxAttempts, 
                   return (
                     <label
                       key={o.value}
-                      className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-3 py-2.5 ${isRight ? "border-ok bg-ok-soft" : isWrong ? "border-bad bg-bad-soft line-through opacity-70" : st.choice === o.value ? "border-brand" : "border-edge"}`}
+                      className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-hand-sm border-2 px-3 py-2.5 ${isRight ? "border-ok bg-ok-soft" : isWrong ? "border-bad bg-bad-soft line-through opacity-70" : st.choice === o.value ? "border-line bg-warn-soft" : "border-dashed border-rule"}`}
                     >
                       <input
                         type="radio"
@@ -212,7 +212,7 @@ export function ReadingScreen({ text, questions, nextId, severity, maxAttempts, 
                         checked={st.choice === o.value}
                         disabled={st.correct || isWrong}
                         onChange={() => update(i, { choice: o.value })}
-                        className="size-4 accent-[var(--brand)]"
+                        className="size-5 accent-[#14213d]"
                       />
                       <span lang="en">{o.label}</span>
                     </label>
@@ -220,7 +220,7 @@ export function ReadingScreen({ text, questions, nextId, severity, maxAttempts, 
                 })}
               </div>
               {!st.correct && (
-                <button type="button" disabled={st.choice === null} onClick={() => void check(i)} className="w-full rounded-2xl bg-brand px-4 py-2.5 font-bold text-white shadow-brand disabled:opacity-40">
+                <button type="button" disabled={st.choice === null} onClick={() => void check(i)} className="btn-primary w-full">
                   Comprobar
                 </button>
               )}
@@ -235,24 +235,24 @@ export function ReadingScreen({ text, questions, nextId, severity, maxAttempts, 
       </section>
 
       {error && (
-        <p role="alert" className="rounded-2xl bg-bad-soft p-3 font-semibold text-bad-ink">
+        <p role="alert" className="note-bad p-3 font-semibold">
           {error}
         </p>
       )}
 
       {allDone && (
-        <section className="animate-pop space-y-3 rounded-3xl bg-card p-6 text-center shadow-soft">
-          <PartyPopper className="mx-auto size-12 text-brand" aria-hidden="true" />
-          <h2 className="text-xl font-extrabold">¡Lectura completada!</h2>
+        <section className="sheet animate-pop space-y-3 p-6 text-center">
+          <PartyPopper className="mx-auto size-12 text-pitch" aria-hidden="true" />
+          <h2 className="display-title text-[30px]">¡Lectura completada!</h2>
           <p className="flex items-center justify-center gap-1 text-ink-2">
             <CheckCircle2 className="size-4 text-ok" aria-hidden="true" /> {firstTry} de {questions.length} a la primera.
           </p>
           <div className="flex gap-2">
-            <Link href="/lectura" className="flex-1 rounded-2xl bg-bg px-4 py-3 font-bold">
+            <Link href="/lectura" className="btn-secondary flex-1">
               Ver lecturas
             </Link>
             {nextId && (
-              <Link href={`/lectura/${nextId}`} className="flex-1 rounded-2xl bg-brand px-4 py-3 font-bold text-white shadow-brand">
+              <Link href={`/lectura/${nextId}`} className="btn-primary flex-1">
                 Siguiente lectura
               </Link>
             )}

@@ -3,14 +3,14 @@ import { useActionState } from "react";
 import { Plus } from "lucide-react";
 import { addCard, type AddCardState } from "./actions";
 
-const field = "mt-1 w-full rounded-2xl border border-edge bg-card px-4 py-3";
+const field = "field mt-1";
 
 export function AddCardForm() {
   const [state, action, pending] = useActionState<AddCardState, FormData>(addCard, {});
   return (
-    <details className="rounded-3xl bg-card p-4 shadow-soft">
-      <summary className="flex cursor-pointer items-center gap-2 font-bold">
-        <Plus className="size-5 text-brand" aria-hidden="true" /> Añadir una palabra propia
+    <details className="sheet p-4">
+      <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-bold">
+        <Plus className="size-5 text-pitch" aria-hidden="true" /> Añadir una palabra propia
       </summary>
       <form action={action} className="mt-3 space-y-3">
         <div>
@@ -25,7 +25,7 @@ export function AddCardForm() {
           <label htmlFor="example" className="font-semibold">Ejemplo en inglés (opcional)</label>
           <input id="example" name="example" maxLength={200} autoComplete="off" className={field} placeholder="Incluye la palabra para practicarla en contexto" />
         </div>
-        <button type="submit" disabled={pending} className="rounded-2xl bg-brand px-4 py-2.5 font-bold text-white shadow-brand disabled:opacity-50">
+        <button type="submit" disabled={pending} className="btn-primary px-5">
           {pending ? "Guardando…" : "Añadir"}
         </button>
         {state.ok && <p role="status" className="animate-pop font-semibold text-ok-ink">{state.ok}</p>}

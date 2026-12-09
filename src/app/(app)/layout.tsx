@@ -13,7 +13,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={null}>
         <XpTracker />
       </Suspense>
-      <main id="contenido" className="mx-auto w-full max-w-2xl min-w-0 flex-1" tabIndex={-1}>
+      <main id="contenido" className="relative mx-auto w-full max-w-2xl min-w-0 flex-1 pl-6 md:pl-0" tabIndex={-1}>
+        <span aria-hidden="true" className="margin-line" />
         <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
       </main>
     </div>

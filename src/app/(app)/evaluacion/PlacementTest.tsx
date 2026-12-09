@@ -136,10 +136,10 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
   if (step === "intro") {
     return (
       <div className="space-y-5">
-        <section className="bg-hero rounded-3xl p-6 text-white shadow-brand">
-          <ClipboardCheck className="size-10" aria-hidden="true" />
-          <h1 className="mt-3 text-[26px] font-extrabold leading-tight">{retake ? "Repetir la evaluación de nivel" : "Antes de empezar, midamos tu nivel"}</h1>
-          <p className="mt-2 opacity-90">
+        <section className="sheet p-5">
+          <ClipboardCheck className="size-10 text-pitch" aria-hidden="true" />
+          <h1 className="display-title mt-3 text-[34px]">{retake ? "Repetir la evaluación de nivel" : "Antes de empezar, midamos tu nivel"}</h1>
+          <p className="mt-2 text-ink-2">
             Inglés general (no técnico): así tu plan arranca desde donde realmente estás, desde «empiezo de cero» hasta C1.
           </p>
         </section>
@@ -150,8 +150,8 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
             { icon: <Mic className="size-5" aria-hidden="true" />, t: "Parte hablada", d: "Respondes 2 preguntas en voz alta; la IA evalúa cómo hablas." },
             { icon: <PenLine className="size-5" aria-hidden="true" />, t: "Escritura", d: "Te presentas en un mensaje corto; la IA evalúa tu nivel y te explica en español." },
           ].map((p) => (
-            <li key={p.t} className="flex gap-3 rounded-3xl bg-card p-4 shadow-soft">
-              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">{p.icon}</span>
+            <li key={p.t} className="sheet flex gap-3 p-4">
+              <span className="note-ink grid size-10 shrink-0 place-items-center">{p.icon}</span>
               <span>
                 <span className="block font-bold">{p.t}</span>
                 <span className="block text-sm text-ink-2">{p.d}</span>
@@ -160,7 +160,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
           ))}
         </ol>
         <p className="text-sm text-ink-2">Unos 15 minutos. Si no sabes una respuesta, elige «No lo sé»: adivinar solo daría un nivel equivocado.</p>
-        <button type="button" onClick={start} className="w-full rounded-2xl bg-brand px-4 py-3.5 text-lg font-bold text-white shadow-brand active:scale-[0.98]">
+        <button type="button" onClick={start} className="btn-primary w-full">
           Empezar evaluación
         </button>
       </div>
@@ -179,21 +179,21 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
               {index + 1} / {items.length}
             </span>
           </div>
-          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-card" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Avance de la evaluación">
-            <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${progress}%` }} />
+          <div className="bar-track mt-2 h-3" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Avance de la evaluación">
+            <div className="bar-fill transition-all" style={{ width: `${progress}%` }} />
           </div>
         </div>
 
-        <fieldset key={item.id} className="animate-pop space-y-4 rounded-3xl bg-card p-5 shadow-soft">
+        <fieldset key={item.id} className="sheet animate-pop space-y-4 p-5">
           {isListening && (
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => void speak(item.audio ?? "", ttsRate)} className="flex items-center gap-2 rounded-2xl bg-brand px-4 py-2.5 font-bold text-white shadow-brand">
+              <button type="button" onClick={() => void speak(item.audio ?? "", ttsRate)} className="btn-primary !text-lg">
                 <Volume2 className="size-5" aria-hidden="true" /> Escuchar
               </button>
-              <button type="button" onClick={() => setShowTranscript((v) => !v)} aria-pressed={showTranscript} className="flex items-center gap-2 rounded-2xl bg-brand-soft px-4 py-2.5 font-semibold text-brand">
+              <button type="button" onClick={() => setShowTranscript((v) => !v)} aria-pressed={showTranscript} className="btn-secondary">
                 <Eye className="size-5" aria-hidden="true" /> Subtítulos
               </button>
-              {showTranscript && <p className="w-full rounded-2xl bg-bg p-3 italic">«{item.audio}»</p>}
+              {showTranscript && <p className="note-ink w-full p-3 italic">«{item.audio}»</p>}
             </div>
           )}
           <legend className="sr-only">Pregunta {index + 1}</legend>
@@ -202,18 +202,18 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
             {[...item.options, { label: "No lo sé", value: SKIP }].map((o) => (
               <label
                 key={o.value}
-                className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-3.5 transition-colors ${
-                  choice === o.value ? "border-brand bg-brand-soft" : "border-edge"
-                } ${o.value === SKIP ? "text-ink-2" : "font-semibold"}`}
+                className={`flex cursor-pointer items-center gap-3 rounded-hand-sm border-2 p-3.5 transition-colors ${
+                  choice === o.value ? "border-line bg-warn-soft" : "border-dashed border-rule"
+                }  ${o.value === SKIP ? "text-ink-2" : "font-semibold"}`}
               >
-                <input type="radio" name={item.id} value={o.value} checked={choice === o.value} onChange={() => setChoice(o.value)} className="size-5 accent-[var(--brand)]" />
+                <input type="radio" name={item.id} value={o.value} checked={choice === o.value} onChange={() => setChoice(o.value)} className="size-5 accent-[#14213d]" />
                 {o.label}
               </label>
             ))}
           </div>
         </fieldset>
 
-        <button type="button" onClick={next} disabled={choice === null} className="w-full rounded-2xl bg-brand px-4 py-3.5 text-lg font-bold text-white shadow-brand disabled:opacity-40">
+        <button type="button" onClick={next} disabled={choice === null} className="btn-primary w-full">
           {index + 1 < items.length ? "Siguiente" : "Ir a la escritura"}
         </button>
       </div>
@@ -223,7 +223,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
   if (step === "speaking") {
     return (
       <div className="space-y-5">
-        <h1 className="text-[24px] font-extrabold tracking-tight">Parte hablada</h1>
+        <h1 className="display-title text-[34px]">Parte hablada</h1>
         <p className="text-ink-2">Responde en voz alta con lo que sepas. Aunque sean frases cortas, así medimos cómo hablas de verdad.</p>
         <SpeakingTask
           prompts={SPEAKING_PROMPTS.slice(0, 2)}
@@ -243,17 +243,17 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
     const sending = step === "sending";
     return (
       <div className="space-y-5">
-        <h1 className="text-[24px] font-extrabold tracking-tight">Última parte: escritura</h1>
-        <section className="space-y-2 rounded-3xl bg-card p-5 shadow-soft">
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-2">Mensaje de Sam</p>
+        <h1 className="display-title text-[34px]">Última parte: escritura</h1>
+        <section className="sheet space-y-2 p-5">
+          <p className="text-sm font-bold text-ink-2">Mensaje de Sam</p>
           <p className="text-lg font-semibold">«{task.customerMessage}»</p>
-          <button type="button" onClick={() => void speak(task.customerMessage, ttsRate)} className="flex items-center gap-1 text-sm font-semibold text-brand">
+          <button type="button" onClick={() => void speak(task.customerMessage, ttsRate)} className="flex min-h-11 items-center gap-1 text-sm font-bold underline underline-offset-4">
             <Volume2 className="size-4" aria-hidden="true" /> Escuchar
           </button>
           <p className="text-sm text-ink-2">{task.instructions}</p>
         </section>
         <div>
-          <label htmlFor="escritura" className="font-semibold">Tu respuesta en inglés</label>
+          <label htmlFor="escritura" className="font-bold">Tu respuesta en inglés</label>
           <textarea
             id="escritura"
             value={writing}
@@ -261,13 +261,13 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
             rows={6}
             maxLength={1500}
             disabled={sending}
-            className="mt-1 w-full rounded-2xl border border-edge bg-card p-4 shadow-soft"
+            className="field mt-1"
             placeholder="Hi! I'm sorry to hear that..."
           />
           <div className="mt-1 flex items-center justify-between text-sm text-ink-2">
             <span>{words} palabras</span>
             {voiceOk && (
-              <button type="button" onClick={dictate} disabled={sending} aria-pressed={dictating} className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-semibold ${dictating ? "animate-pulse bg-bad text-white" : "bg-brand-soft text-brand"}`}>
+              <button type="button" onClick={dictate} disabled={sending} aria-pressed={dictating} className={`btn-secondary !px-3 ${dictating ? "animate-pulse !bg-[#d7262c] !text-white" : ""}`}>
                 {dictating ? <Square className="size-4" aria-hidden="true" /> : <Mic className="size-4" aria-hidden="true" />}
                 {dictating ? "Detener" : "Dictar"}
               </button>
@@ -275,14 +275,14 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
           </div>
         </div>
         {error && (
-          <p role="alert" className="animate-shake rounded-3xl bg-bad-soft p-4 font-semibold text-bad-ink">
+          <p role="alert" className="note-bad animate-shake p-4 font-semibold">
             {error}
           </p>
         )}
-        <button type="button" onClick={() => void submit(writing)} disabled={sending || words < 3} className="w-full rounded-2xl bg-brand px-4 py-3.5 text-lg font-bold text-white shadow-brand disabled:opacity-40">
+        <button type="button" onClick={() => void submit(writing)} disabled={sending || words < 3} className="btn-primary w-full">
           {sending ? "Calculando tu nivel…" : "Terminar y ver mi nivel"}
         </button>
-        <button type="button" onClick={() => void submit("")} disabled={sending} className="w-full text-sm font-semibold text-ink-2 underline">
+        <button type="button" onClick={() => void submit("")} disabled={sending} className="min-h-11 w-full text-sm font-bold text-ink-2 underline underline-offset-4">
           Todavía no puedo escribir en inglés (omitir)
         </button>
       </div>
@@ -294,19 +294,21 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
   const info = LEVEL_INFO[result.level];
   return (
     <div className="space-y-5" aria-live="polite">
-      <section className="bg-hero animate-pop rounded-3xl p-6 text-center text-white shadow-brand">
-        <p className="font-semibold opacity-90">Tu nivel</p>
-        <p className="text-6xl font-extrabold" data-testid="nivel-resultado">{result.beginner ? "🌱" : result.level}</p>
-        <p className="text-lg font-bold">{result.beginner ? "Principiante (antes de A1)" : info.name}</p>
-        <p className="mt-2 opacity-90">
+      <section className="scoreboard on-dark animate-pop px-5 py-6 text-center">
+        <span aria-hidden="true" className="tape tape-l" />
+        <span aria-hidden="true" className="tape tape-r" />
+        <p className="font-bold text-on-bar-2">Tu nivel</p>
+        <p className="font-display text-[88px] leading-[0.95] font-black text-yellow" data-testid="nivel-resultado">{result.beginner ? "🌱" : result.level}</p>
+        <p className="font-display text-[28px] leading-tight font-black">{result.beginner ? "Principiante (antes de A1)" : info.name}</p>
+        <p className="mt-2 text-on-bar-2">
           {result.beginner
             ? "Empiezas desde lo más básico. Activamos el modo fácil: frases cortas, traducción y sugerencias. Cuando subas de nivel en el examen semanal, se apaga solo."
             : info.description}
         </p>
-        <p className="mt-3 inline-block rounded-full bg-white/20 px-3 py-1 text-sm font-bold">Tu meta: {goalFor(result.level)}</p>
+        <p className="mt-3 inline-block rounded-[3px_8px_4px_7px] border-2 border-yellow px-3 py-1 text-sm font-bold text-yellow">Tu meta: {goalFor(result.level)}</p>
       </section>
 
-      <section aria-labelledby="detalle" className="space-y-3 rounded-3xl bg-card p-5 shadow-soft">
+      <section aria-labelledby="detalle" className="sheet space-y-3 p-5">
         <h2 id="detalle" className="font-bold">
           Preguntas: {result.total.correct} de {result.total.total} correctas
         </h2>
@@ -314,8 +316,8 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
           {result.scores.map((s) => (
             <li key={s.level} className="flex items-center gap-3 text-sm">
               <span className="w-8 font-bold">{s.level}</span>
-              <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-bg">
-                <span className={`block h-full rounded-full ${s.correct / s.total >= 0.6 ? "bg-ok" : "bg-warn"}`} style={{ width: `${(s.correct / s.total) * 100}%` }} />
+              <span className="bar-track h-3 flex-1">
+                <span className={`bar-fill block ${s.correct / s.total >= 0.6 ? "" : "bar-warn"}`} style={{ width: `${(s.correct / s.total) * 100}%` }} />
               </span>
               <span className="w-10 text-right text-ink-2">
                 {s.correct}/{s.total}
@@ -326,7 +328,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
       </section>
 
       {result.speaking && (
-        <section aria-labelledby="hablada-res" className="space-y-2 rounded-3xl bg-card p-5 shadow-soft">
+        <section aria-labelledby="hablada-res" className="sheet space-y-2 p-5">
           <h2 id="hablada-res" className="font-bold">Expresión oral: {result.speaking.level === "PRE_A1" ? "antes de A1" : result.speaking.level}</h2>
           <p className="text-ink-2">{result.speaking.summary}</p>
           {result.speaking.improvements.length > 0 && (
@@ -340,7 +342,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
       )}
 
       {result.writing && (
-        <section aria-labelledby="escritura-res" className="space-y-2 rounded-3xl bg-card p-5 shadow-soft">
+        <section aria-labelledby="escritura-res" className="sheet space-y-2 p-5">
           <h2 id="escritura-res" className="font-bold">Escritura: {result.writing.level}</h2>
           <p className="text-ink-2">{result.writing.summary}</p>
           {result.writing.strengths.length > 0 && (
@@ -369,7 +371,7 @@ export function PlacementTest({ items, task, retake, ttsRate }: Props) {
           // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.assign("/");
         }}
-        className="w-full rounded-2xl bg-brand px-4 py-3.5 text-lg font-bold text-white shadow-brand active:scale-[0.98]"
+        className="btn-primary w-full"
       >
         Empezar mi plan
       </button>

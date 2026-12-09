@@ -2,9 +2,13 @@
 export function PageSkeleton() {
   return (
     <div role="status" aria-label="Cargando" className="space-y-4">
-      <div className="h-8 w-40 animate-pulse rounded-xl bg-card" />
-      <div className="h-40 animate-pulse rounded-3xl bg-card" />
-      <div className="h-24 animate-pulse rounded-3xl bg-card" />
+      <div className="h-9 w-44 animate-pulse rounded-hand-sm border-2 border-dashed border-rule bg-card/70" />
+      <div className="h-36 animate-pulse rounded-[6px] bg-bar/80" />
+      <div className="space-y-2">
+        <div className="h-10 animate-pulse border-b-2 border-dashed border-rule bg-card/60" />
+        <div className="h-10 animate-pulse border-b-2 border-dashed border-rule bg-card/60" />
+        <div className="h-10 animate-pulse border-b-2 border-dashed border-rule bg-card/60" />
+      </div>
     </div>
   );
 }

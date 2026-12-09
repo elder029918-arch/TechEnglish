@@ -109,9 +109,9 @@ export function ReviewSession({ items, pending, masterAfter, severity, ttsRate }
     return (
       <div className="space-y-5">
         {header}
-        <section className="space-y-3 rounded-3xl bg-card p-6 text-center shadow-soft">
-          <Trophy className="mx-auto size-12 text-brand" aria-hidden="true" />
-          <h2 className="text-xl font-extrabold">No tienes errores pendientes</h2>
+        <section className="sheet space-y-3 p-6 text-center">
+          <Trophy className="mx-auto size-12 text-pitch" aria-hidden="true" />
+          <h2 className="display-title text-[30px]">No tienes errores pendientes</h2>
           <p className="text-ink-2">Cada error que cometas en llamadas, escritura o entrevistas aparecerá aquí para que lo corrijas hasta dominarlo.</p>
         </section>
       </div>
@@ -124,13 +124,13 @@ export function ReviewSession({ items, pending, masterAfter, severity, ttsRate }
     return (
       <div className="space-y-5">
         {header}
-        <section className="animate-pop space-y-3 rounded-3xl bg-card p-6 text-center shadow-soft">
-          <PartyPopper className="mx-auto size-12 text-brand" aria-hidden="true" />
-          <h2 className="text-xl font-extrabold">¡Repaso terminado!</h2>
+        <section className="sheet animate-pop space-y-3 p-6 text-center">
+          <PartyPopper className="mx-auto size-12 text-pitch" aria-hidden="true" />
+          <h2 className="display-title text-[30px]">¡Repaso terminado!</h2>
           <p className="text-ink-2">
             {done.length} errores corregidos · {first} a la primera · {mastered} dominados.
           </p>
-          <button type="button" onClick={() => { setIndex(0); setDone([]); router.refresh(); }} className="rounded-2xl bg-brand px-4 py-2.5 font-bold text-white shadow-brand">
+          <button type="button" onClick={() => { setIndex(0); setDone([]); router.refresh(); }} className="btn-primary px-5">
             Otra ronda
           </button>
         </section>
@@ -143,8 +143,8 @@ export function ReviewSession({ items, pending, masterAfter, severity, ttsRate }
   return (
     <div className="space-y-5">
       {header}
-      <section className="bg-hero rounded-3xl p-4 text-white shadow-brand">
-        <p className="flex items-center gap-2 text-sm font-semibold">
+      <section className="note-ink p-3">
+        <p className="flex items-center gap-2 text-sm font-bold">
           <Sparkles className="size-4" aria-hidden="true" /> {pending} {pending === 1 ? "error pendiente" : "errores pendientes"} · se dominan con {masterAfter} aciertos seguidos a la primera
         </p>
       </section>
@@ -152,10 +152,10 @@ export function ReviewSession({ items, pending, masterAfter, severity, ttsRate }
         Error {index + 1} de {items.length} · {ERROR_CATEGORY_LABELS[item.category] ?? item.category}
       </p>
 
-      <article key={item.id} aria-label="Error para corregir" className="animate-pop space-y-4 rounded-3xl bg-card p-5 shadow-soft">
+      <article key={item.id} aria-label="Error para corregir" className="sheet animate-pop space-y-4 p-5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-2">Antes dijiste</p>
-          <p className="mt-1 text-xl font-bold text-bad-ink line-through decoration-2" lang="en" data-testid="error-original">
+          <p className="hand text-lg">Antes dijiste</p>
+          <p className="mt-1 text-xl font-bold text-ink-2 line-through decoration-pen decoration-[3px]" lang="en" data-testid="error-original">
             {item.original}
           </p>
         </div>
@@ -164,7 +164,7 @@ export function ReviewSession({ items, pending, masterAfter, severity, ttsRate }
           <fieldset className="space-y-2">
             <legend className="mb-2 font-bold">¿Cuál es la forma correcta?</legend>
             {item.options.map((o) => (
-              <button key={o} type="button" disabled={loading} onClick={() => void check(o)} className="block w-full rounded-2xl border-2 border-edge px-4 py-3 text-left text-lg font-semibold transition-colors hover:border-brand" lang="en">
+              <button key={o} type="button" disabled={loading} onClick={() => void check(o)} className="block min-h-12 w-full rounded-[4px_10px_5px_9px] border-2 border-line bg-card px-4 py-3 text-left text-lg font-bold transition-colors hover:bg-warn-soft" lang="en">
                 {o}
               </button>
             ))}
@@ -188,10 +188,10 @@ export function ReviewSession({ items, pending, masterAfter, severity, ttsRate }
               autoComplete="off"
               autoCapitalize="off"
               lang="en"
-              className={`w-full rounded-2xl border-2 bg-card px-4 py-3 text-lg ${passed ? "border-ok" : result ? "border-bad" : "border-edge"}`}
+              className={`field text-lg ${passed ? "!border-ok" : result ? "!border-bad" : ""}`}
             />
             {!passed && (
-              <button type="submit" disabled={!text.trim() || loading} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 font-bold text-white shadow-brand disabled:opacity-40">
+              <button type="submit" disabled={!text.trim() || loading} className="btn-primary w-full">
                 <Send className="size-5" aria-hidden="true" /> {attempt > 1 ? "Comprobar de nuevo" : "Comprobar"}
               </button>
             )}
@@ -202,7 +202,7 @@ export function ReviewSession({ items, pending, masterAfter, severity, ttsRate }
       <div aria-live="polite" className="space-y-3">
         {message && <ScoldBanner ok={passed} message={message} severity={severity} />}
         {result && (
-          <div className="space-y-1 rounded-2xl bg-card p-4 text-sm shadow-soft">
+          <div className="sheet space-y-1 p-4 text-sm">
             <p>💡 {result.explanation}</p>
             {revealed && (
               <p className="font-semibold">
@@ -210,19 +210,19 @@ export function ReviewSession({ items, pending, masterAfter, severity, ttsRate }
               </p>
             )}
             {passed && result.correction && (
-              <button type="button" onClick={() => void speak(result.correction!, ttsRate)} className="flex items-center gap-1 font-semibold text-brand">
+              <button type="button" onClick={() => void speak(result.correction!, ttsRate)} className="flex min-h-11 items-center gap-1 font-bold underline underline-offset-4">
                 <Volume2 className="size-4" aria-hidden="true" /> <span lang="en">{result.correction}</span>
               </button>
             )}
           </div>
         )}
         {error && (
-          <p role="alert" className="rounded-2xl bg-bad-soft p-3 font-semibold text-bad-ink">
+          <p role="alert" className="note-bad p-3 font-semibold">
             {error}
           </p>
         )}
         {passed && (
-          <button type="button" onClick={next} autoFocus className="w-full rounded-2xl bg-brand px-4 py-3 font-bold text-white shadow-brand">
+          <button type="button" onClick={next} autoFocus className="btn-primary w-full">
             {index + 1 < items.length ? "Siguiente error" : "Ver resultado"}
           </button>
         )}

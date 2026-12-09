@@ -141,7 +141,7 @@ export function PronunciationSession({ items, mastered, severity, maxAttempts, p
   const header = (
     <div className="flex items-start justify-between gap-3">
       <div>
-        <h1 className="text-[26px] font-extrabold tracking-tight">Pronunciación</h1>
+        <h1 className="display-title text-[36px]">Pronunciación</h1>
         <p className="text-sm text-ink-2">
           {mastered} {mastered === 1 ? "frase dominada" : "frases dominadas"} · necesitas {passScore}% para pasar
         </p>
@@ -154,9 +154,9 @@ export function PronunciationSession({ items, mastered, severity, maxAttempts, p
     return (
       <div className="space-y-5">
         {header}
-        <section className="space-y-3 rounded-3xl bg-card p-6 text-center shadow-soft">
+        <section className="sheet space-y-3 p-6 text-center">
           <MicOff className="mx-auto size-12 text-ink-2" aria-hidden="true" />
-          <h2 className="text-xl font-extrabold">Tu navegador no reconoce voz</h2>
+          <h2 className="display-title text-[30px]">Tu navegador no reconoce voz</h2>
           <p className="text-ink-2">
             Para evaluar tu pronunciación usa <strong>Chrome o Edge</strong> en el computador, o la <strong>app de Android</strong>. Firefox y algunos navegadores de iPhone no tienen reconocimiento de voz.
           </p>
@@ -172,9 +172,9 @@ export function PronunciationSession({ items, mastered, severity, maxAttempts, p
     return (
       <div className="space-y-5">
         {header}
-        <section className="animate-pop space-y-3 rounded-3xl bg-card p-6 text-center shadow-soft">
-          <PartyPopper className="mx-auto size-12 text-brand" aria-hidden="true" />
-          <h2 className="text-xl font-extrabold">¡Sesión de pronunciación terminada!</h2>
+        <section className="sheet animate-pop space-y-3 p-6 text-center">
+          <PartyPopper className="mx-auto size-12 text-pitch" aria-hidden="true" />
+          <h2 className="display-title text-[30px]">¡Sesión de pronunciación terminada!</h2>
           <p className="text-ink-2">
             Promedio {avg}% · {first} a la primera{skipped ? ` · ${skipped} saltadas (volverán a salir)` : ""}.
           </p>
@@ -186,7 +186,7 @@ export function PronunciationSession({ items, mastered, severity, maxAttempts, p
               reset();
               router.refresh();
             }}
-            className="rounded-2xl bg-brand px-4 py-2.5 font-bold text-white shadow-brand"
+            className="btn-primary px-5"
           >
             Otra sesión
           </button>
@@ -217,13 +217,13 @@ export function PronunciationSession({ items, mastered, severity, maxAttempts, p
           </span>
           <span>Nivel {item.level}</span>
         </div>
-        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-card" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Avance de la sesión">
-          <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${progress}%` }} />
+        <div className="bar-track mt-2 h-3" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Avance de la sesión">
+          <div className="bar-fill transition-all" style={{ width: `${progress}%` }} />
         </div>
       </div>
 
-      <article key={item.id} aria-label="Frase para leer en voz alta" className="animate-pop space-y-4 rounded-3xl bg-card p-5 shadow-soft">
-        <p className="text-xs font-bold uppercase tracking-wide text-ink-2">Lee en voz alta</p>
+      <article key={item.id} aria-label="Frase para leer en voz alta" className="sheet animate-pop space-y-4 p-5">
+        <p className="hand text-lg">Lee en voz alta</p>
         <p className="text-2xl font-bold leading-snug" lang="en" data-testid="frase-pronunciar">
           {result
             ? result.words.map((w, i) => (
@@ -231,7 +231,7 @@ export function PronunciationSession({ items, mastered, severity, maxAttempts, p
                   {w.ok ? (
                     <span className="text-ok-ink">{w.text}</span>
                   ) : (
-                    <button type="button" onClick={() => void speak(w.text, 0.7)} className="rounded bg-bad-soft px-1 text-bad-ink underline decoration-wavy" aria-label={`${w.text}: no se entendió, escuchar`}>
+                    <button type="button" onClick={() => void speak(w.text, 0.7)} className="px-0.5 font-bold text-pen-ink underline decoration-wavy decoration-2 underline-offset-4" aria-label={`${w.text}: no se entendió, escuchar`}>
                       {w.text}
                     </button>
                   )}{" "}
@@ -241,10 +241,10 @@ export function PronunciationSession({ items, mastered, severity, maxAttempts, p
         </p>
         <p className="text-ink-2">{item.es}</p>
         <div className="flex gap-2">
-          <button type="button" onClick={() => void speak(text, ttsRate)} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand-soft px-3 py-2.5 font-semibold text-brand">
+          <button type="button" onClick={() => void speak(text, ttsRate)} className="btn-secondary flex-1">
             <Headphones className="size-5" aria-hidden="true" /> Escuchar modelo
           </button>
-          <button type="button" onClick={() => void speak(text, 0.7)} aria-label="Escuchar modelo despacio" className="grid place-items-center rounded-2xl bg-brand-soft px-4 text-brand">
+          <button type="button" onClick={() => void speak(text, 0.7)} aria-label="Escuchar modelo despacio" className="btn-secondary !px-4">
             <Snail className="size-5" aria-hidden="true" />
           </button>
         </div>
@@ -254,7 +254,7 @@ export function PronunciationSession({ items, mastered, severity, maxAttempts, p
             type="button"
             onClick={() => void record()}
             aria-pressed={listening}
-            className={`flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-4 text-lg font-bold text-white shadow-brand ${listening ? "animate-pulse bg-bad" : "bg-brand"}`}
+            className={`flex min-h-14 w-full items-center justify-center gap-2 rounded-[4px_12px_6px_10px] border-2 border-line px-4 py-3 text-lg font-bold ${listening ? "animate-pulse bg-[#d7262c] text-white" : "bg-yellow text-[#14213d]"}`}
           >
             {listening ? <Square className="size-6" aria-hidden="true" /> : <Mic className="size-6" aria-hidden="true" />}
             {listening ? "Escuchando… toca para terminar" : attempts ? "Intentar de nuevo" : "Grabar mi voz"}
@@ -272,26 +272,26 @@ export function PronunciationSession({ items, mastered, severity, maxAttempts, p
           <ScoldBanner ok={passed} message={`${message} (${result.score}%)`} severity={severity} />
         )}
         {!passed && tips.length > 0 && (
-          <ul className="space-y-1 rounded-2xl bg-warn-soft p-3 text-sm text-warn-ink" aria-label="Consejos de pronunciación">
+          <ul className="note-warn space-y-1 p-3 text-sm" aria-label="Consejos de pronunciación">
             {tips.map((t) => (
               <li key={t}>💡 {t}</li>
             ))}
           </ul>
         )}
         {error && (
-          <p role="alert" className="rounded-2xl bg-bad-soft p-3 font-semibold text-bad-ink">
+          <p role="alert" className="note-bad p-3 font-semibold">
             {error}
           </p>
         )}
         {passed && (
-          <button type="button" onClick={next} autoFocus className="w-full rounded-2xl bg-brand px-4 py-3 font-bold text-white shadow-brand">
+          <button type="button" onClick={next} autoFocus className="btn-primary w-full">
             {index + 1 < items.length ? "Siguiente frase" : "Ver resultado"}
           </button>
         )}
         {!passed && canSkip && (
-          <div className="rounded-2xl bg-card p-3 text-sm shadow-soft">
+          <div className="sheet p-3 text-sm">
             <p>El reconocimiento de voz no es perfecto. Si ya lo dices bien y aun así no te entiende, puedes saltarla (volverá a salir otro día).</p>
-            <button type="button" onClick={() => void skip()} className="mt-2 flex items-center gap-1 font-semibold text-brand">
+            <button type="button" onClick={() => void skip()} className="btn-secondary mt-2 !text-sm">
               <Volume2 className="size-4" aria-hidden="true" /> Saltar esta frase
             </button>
           </div>

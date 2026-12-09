@@ -11,7 +11,7 @@ interface Props {
 }
 
 /** Anillo de progreso SVG accesible; se llena con una animación al aparecer. */
-export function ProgressRing({ percent, size = 96, stroke = 10, label, color = "var(--brand)", track = "var(--edge)", children }: Props) {
+export function ProgressRing({ percent, size = 96, stroke = 10, label, color = "var(--pitch)", track = "var(--edge)", children }: Props) {
   const p = Math.max(0, Math.min(100, percent));
   const r = (size - stroke) / 2;
   const len = 2 * Math.PI * r;
