@@ -37,11 +37,11 @@ export type Exercise = z.infer<typeof exerciseSchema>;
 export type ExerciseType = Exercise["type"];
 
 export const lessonSchema = z.object({
-  /** «u01-l1» … «u01-l4» y «u01-test». */
-  id: z.string().regex(/^u\d{2}-(l[1-4]|test)$/),
+  /** «u01-l1» … «u01-l7» y «u01-test». */
+  id: z.string().regex(/^u\d{2}-(l[1-7]|test)$/),
   unit: z.number().int().min(1).max(10),
-  /** 1–4 lecciones; 5 = prueba de la unidad. */
-  index: z.number().int().min(1).max(5),
+  /** 1–7 lecciones (la 7 es el repaso); 8 = prueba de la unidad. */
+  index: z.number().int().min(1).max(8),
   title: z.string().min(1),
   isTest: z.boolean(),
   learn: z.array(learnCardSchema),
@@ -54,6 +54,6 @@ export const unitSchema = z.object({
   title: z.string().min(1),
   topicEs: z.string().min(1),
   level: z.enum(["Pre-A1", "A1", "A1+", "A2"]),
-  lessons: z.array(lessonSchema).length(5),
+  lessons: z.array(lessonSchema).min(5).max(8),
 });
 export type Unit = z.infer<typeof unitSchema>;

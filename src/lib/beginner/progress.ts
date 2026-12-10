@@ -15,7 +15,7 @@ const isDone = (lesson: Lesson, done: Done): boolean => {
  * ¿Está abierta la lección?
  * - Las unidades anteriores a la unidad de inicio están abiertas para repasar.
  * - La lección 1 de la unidad de inicio está abierta (sin unidad de inicio, la unidad 1).
- * - Cada lección se abre al hacer la anterior; la prueba, con las 4 lecciones.
+ * - Cada lección se abre al hacer la anterior; la prueba, con todas las lecciones de la unidad.
  * - La unidad siguiente se abre al aprobar la prueba de la anterior (≥ 70 %).
  */
 export function isUnlocked(lessonId: string, done: Done, startUnit: number | null): boolean {

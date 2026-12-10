@@ -1,4 +1,4 @@
-import { card, fb, item, lesson, lt, mp, ow, pe, pic, pw, sp, unit } from "./dsl";
+import { card, fb, item, lesson, lt, mp, ow, pe, pic, pw, sp, unit, unitTest } from "./dsl";
 
 const U = 4;
 
@@ -67,7 +67,7 @@ export const unit04 = unit(U, "My school", "Útiles escolares, el salón de clas
     sp("My favorite subject is English."),
   ]),
 
-  lesson(U, 5, "Prueba de la unidad 4", [], [
+  unitTest(U, "Prueba de la unidad 4", [
     pic("pencil", "✏️", ["📖", "✂️"], "lápiz"),
     pic("window", "🪟", ["🚪", "💻"], "ventana"),
     pw("Mochila", "backpack", ["notebook", "ruler"]),

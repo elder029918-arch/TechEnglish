@@ -1,4 +1,4 @@
-import { card, fb, item, lesson, lt, mp, ow, pe, pic, pw, sp, unit } from "./dsl";
+import { card, fb, item, lesson, lt, mp, ow, pe, pic, pw, sp, unit, unitTest } from "./dsl";
 
 const U = 10;
 
@@ -68,7 +68,7 @@ export const unit10 = unit(U, "Right now", "Ropa, clima y lo que pasa ahora mism
     sp("I'm wearing a jacket."),
   ]),
 
-  lesson(U, 5, "Prueba de la unidad 10", [], [
+  unitTest(U, "Prueba de la unidad 10", [
     pic("sunny", "☀️", ["🌧️", "❄️"], "soleado"),
     pic("shoes", "👟", ["🧥", "🧢"], "zapatos"),
     pw("Hace frío.", "It's cold.", ["It's hot.", "It's sunny."]),

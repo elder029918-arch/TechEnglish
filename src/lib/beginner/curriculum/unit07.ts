@@ -1,4 +1,4 @@
-import { card, fb, item, lesson, lt, mp, ow, pe, pic, pw, sp, unit } from "./dsl";
+import { card, fb, item, lesson, lt, mp, ow, pe, pic, pw, sp, unit, unitTest } from "./dsl";
 
 const U = 7;
 
@@ -72,7 +72,7 @@ export const unit07 = unit(U, "My day", "Tu rutina, los días y la hora", "A1", 
     sp("She goes to school at eight."),
   ]),
 
-  lesson(U, 5, "Prueba de la unidad 7", [], [
+  unitTest(U, "Prueba de la unidad 7", [
     pic("It's nine o'clock.", "🕘", ["🕒", "🕖"], "son las nueve en punto"),
     pic("wake up", "⏰", ["🛏️", "🪥"], "despertarse"),
     pw("Jueves", "Thursday", ["Tuesday", "Saturday"]),

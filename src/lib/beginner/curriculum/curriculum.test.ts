@@ -52,11 +52,12 @@ describe("currículo del camino principiante", () => {
     }
   });
 
-  it("cada unidad tiene 4 lecciones y 1 prueba; las lecciones tienen 8–10 ejercicios y la prueba 10–12", () => {
+  it("cada unidad tiene de 4 a 7 lecciones y 1 prueba al final (índice 8)", () => {
     for (const u of UNITS) {
-      expect(u.lessons.length, `unidad ${u.number}`).toBe(5);
+      expect(u.lessons.length, `unidad ${u.number}`).toBeGreaterThanOrEqual(5);
+      expect(u.lessons.length, `unidad ${u.number}`).toBeLessThanOrEqual(8);
       u.lessons.forEach((l, i) => {
-        if (i < 4) {
+        if (i < u.lessons.length - 1) {
           expect(l.isTest).toBe(false);
           expect(l.index).toBe(i + 1);
           expect(l.exercises.length, l.id).toBeGreaterThanOrEqual(8);
@@ -68,10 +69,10 @@ describe("currículo del camino principiante", () => {
           expect(speaks, `${l.id}: ejercicios speak`).toBeLessThanOrEqual(2);
         } else {
           expect(l.isTest).toBe(true);
-          expect(l.index).toBe(5);
+          expect(l.index).toBe(8);
           expect(l.learn).toEqual([]);
           expect(l.exercises.length, l.id).toBeGreaterThanOrEqual(10);
-          expect(l.exercises.length, l.id).toBeLessThanOrEqual(12);
+          expect(l.exercises.length, l.id).toBeLessThanOrEqual(15);
         }
       });
     }
@@ -174,6 +175,15 @@ describe("currículo del camino principiante", () => {
     expect(lessonById("u01-l1")?.unit).toBe(1);
     expect(lessonById("nada")).toBeUndefined();
     expect(allLessons()[0].id).toBe("u01-l1");
-    expect(allLessons()[4].id).toBe("u01-test");
+    expect(allLessons().find((l) => l.isTest)?.id).toBe("u01-test");
+  });
+
+  it("los ids de lecciones y ejercicios ya publicados no cambian", () => {
+    const type = (id: string) => lessonById(id.replace(/-e\d+$/, ""))?.exercises.find((e) => e.id === id)?.type;
+    expect(type("u01-l1-e1")).toBe("pick_picture");
+    expect(type("u01-l1-e4")).toBe("pick_word");
+    expect(type("u05-l4-e3")).toBe("fill_blank");
+    expect(type("u10-l4-e1")).toBe("pick_picture");
+    expect(lessonById("u10-test")?.isTest).toBe(true);
   });
 });

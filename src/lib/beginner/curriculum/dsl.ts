@@ -89,12 +89,20 @@ function place(ex: Draft, k: number, unit: number): Draft {
 
 const nn = (n: number) => String(n).padStart(2, "0");
 
-/** `index` 1–4 = lección; 5 = prueba de la unidad. */
-export function lesson(unit: number, index: number, title: string, learn: LearnCard[], drafts: Draft[]): Lesson {
-  const isTest = index === 5;
-  const id = isTest ? `u${nn(unit)}-test` : `u${nn(unit)}-l${index}`;
+function build(unit: number, id: string, index: number, isTest: boolean, title: string, learn: LearnCard[], drafts: Draft[]): Lesson {
   const exercises = drafts.map((d, k) => ({ ...place(d, k, unit), id: `${id}-e${k + 1}` }) as Exercise);
   return { id, unit, index, title, isTest, learn, exercises };
+}
+
+/** `index` 1–6 = lección; 7 = repaso de la unidad (sin palabras nuevas). */
+export function lesson(unit: number, index: number, title: string, learn: LearnCard[], drafts: Draft[]): Lesson {
+  if (!Number.isInteger(index) || index < 1 || index > 7) throw new Error(`Índice de lección inválido: ${index}`);
+  return build(unit, `u${nn(unit)}-l${index}`, index, false, title, learn, drafts);
+}
+
+/** La prueba de la unidad: va después de las 7 lecciones (índice 8) y no tiene tarjetas «Aprende». */
+export function unitTest(unit: number, title: string, drafts: Draft[]): Lesson {
+  return build(unit, `u${nn(unit)}-test`, 8, true, title, [], drafts);
 }
 
 export function unit(number: number, title: string, topicEs: string, level: Unit["level"], lessons: Lesson[]): Unit {

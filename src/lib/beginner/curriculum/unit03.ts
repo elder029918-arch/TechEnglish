@@ -1,4 +1,4 @@
-import { card, fb, item, lesson, mp, ow, pe, pic, pw, sp, unit } from "./dsl";
+import { card, fb, item, lesson, mp, ow, pe, pic, pw, sp, unit, unitTest } from "./dsl";
 
 const U = 3;
 
@@ -70,7 +70,7 @@ export const unit03 = unit(U, "My family", "Tu familia y cómo son las personas"
     sp("My brother is tall."),
   ]),
 
-  lesson(U, 5, "Prueba de la unidad 3", [], [
+  unitTest(U, "Prueba de la unidad 3", [
     pic("grandma", "👵", ["👨", "👶"], "abuela"),
     pw("Hermana", "sister", ["brother", "aunt"]),
     pw("Tío", "uncle", ["aunt", "dad"]),
