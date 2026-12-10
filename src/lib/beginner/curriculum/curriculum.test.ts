@@ -158,6 +158,18 @@ describe("currículo del camino principiante", () => {
     }
   });
 
+  it("hay 10 unidades en orden, de 4 lecciones y una prueba", () => {
+    expect(UNITS.map((u) => u.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(allLessons().length).toBe(50);
+  });
+
+  it("el camino enseña entre 350 y 450 palabras", () => {
+    const items = new Set<string>();
+    for (const l of lessons) for (const c of l.learn) for (const it of c.items) items.add(it.en.toLowerCase());
+    expect(items.size).toBeGreaterThanOrEqual(350);
+    expect(items.size).toBeLessThanOrEqual(450);
+  });
+
   it("lessonById y allLessons concuerdan", () => {
     expect(lessonById("u01-l1")?.unit).toBe(1);
     expect(lessonById("nada")).toBeUndefined();
