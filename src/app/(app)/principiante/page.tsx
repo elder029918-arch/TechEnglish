@@ -21,7 +21,7 @@ function Stars({ n }: { n: number }) {
   );
 }
 
-function LessonRow({ lesson, state, done }: { lesson: Lesson; state: RowState; done: Done }) {
+function LessonRow({ lesson, state, done, start }: { lesson: Lesson; state: RowState; done: Done; start: number | null }) {
   const progress = done[lesson.id];
   const title = lesson.isTest ? "Prueba de la unidad" : `Lección ${lesson.index}: ${lesson.title}`;
   const icon =
@@ -39,7 +39,7 @@ function LessonRow({ lesson, state, done }: { lesson: Lesson; state: RowState; d
       </li>
     );
   }
-  const note = lesson.isTest && progress && progress.bestPct < PASS_PCT ? `Tu mejor resultado: ${progress.bestPct} %. Necesitas ${PASS_PCT} %.` : state === "open" && !progress ? "Para repasar" : null;
+  const note = lesson.isTest && progress && progress.bestPct < PASS_PCT ? `Tu mejor resultado: ${progress.bestPct} %. Necesitas ${PASS_PCT} %.` : state === "open" && !progress ? (lesson.unit < (start ?? 1) ? "Para repasar" : "Lección nueva") : null;
   return (
     <li>
       <Link href={`/principiante/${lesson.id}`} aria-current={state === "next" ? "step" : undefined} className={`flex min-h-14 items-center gap-3 py-2 ${state === "next" ? "highlighter font-black" : "font-semibold"}`}>
@@ -112,7 +112,7 @@ async function PrincipianteContent() {
                   {u.lessons.map((l) => {
                     const isDone = l.isTest ? (done[l.id]?.bestPct ?? 0) >= PASS_PCT : Boolean(done[l.id]);
                     const state: RowState = isDone ? "done" : l.id === next ? "next" : isUnlocked(l.id, done, start) ? "open" : "locked";
-                    return <LessonRow key={l.id} lesson={l} state={state} done={done} />;
+                    return <LessonRow key={l.id} lesson={l} state={state} done={done} start={start} />;
                   })}
                 </ul>
               ) : (

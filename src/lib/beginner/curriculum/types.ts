@@ -54,6 +54,6 @@ export const unitSchema = z.object({
   title: z.string().min(1),
   topicEs: z.string().min(1),
   level: z.enum(["Pre-A1", "A1", "A1+", "A2"]),
-  lessons: z.array(lessonSchema).min(5).max(8),
+  lessons: z.array(lessonSchema).length(8),
 });
 export type Unit = z.infer<typeof unitSchema>;

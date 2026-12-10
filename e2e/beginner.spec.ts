@@ -108,7 +108,7 @@ test("un joven en el camino ve Principiante primero en Practicar", async ({ page
   await page.goto("/practicar");
   const first = page.locator("main ul li").first();
   await expect(first).toContainText("Principiante: inglés desde cero");
-  await expect(first).toContainText("de 50 lecciones");
+  await expect(first).toContainText("de 80 lecciones");
 });
 
 test("camino: Hoy, Plan, Perfil (edad) y Conversaciones de joven cargan", async ({ page }, info) => {

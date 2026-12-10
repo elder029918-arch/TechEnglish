@@ -64,7 +64,7 @@ describe("currículo del camino principiante", () => {
   });
 
   it("tamaños: lecciones 8–10 ejercicios, repaso 10–12, prueba 12–15 (en las unidades ya ampliadas)", () => {
-    for (const u of UNITS.filter((x) => x.lessons.length === 8)) {
+    for (const u of UNITS) {
       for (const l of u.lessons) {
         const speaks = l.exercises.filter((e) => e.type === "speak").length;
         const kinds = new Set(l.exercises.map((e) => e.type)).size;
@@ -111,7 +111,7 @@ describe("currículo del camino principiante", () => {
   });
 
   it("cada prueba usa al menos una palabra enseñada en l5 o l6 de su unidad", () => {
-    for (const u of UNITS.filter((x) => x.lessons.length === 8)) {
+    for (const u of UNITS) {
       const nn = String(u.number).padStart(2, "0");
       const before = taughtWordsBefore(`u${nn}-l4`);
       const fresh = new Set<string>();
@@ -203,14 +203,16 @@ describe("currículo del camino principiante", () => {
     }
   });
 
-  it("hay 10 unidades en orden", () => {
+  it("hay 10 unidades en orden, cada una con 8 clases (l1–l7 y la prueba): 80 en total", () => {
     expect(UNITS.map((u) => u.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    for (const u of UNITS) expect(u.lessons.map((l) => l.id), `unidad ${u.number}`).toEqual([...[1, 2, 3, 4, 5, 6, 7].map((k) => `u${String(u.number).padStart(2, "0")}-l${k}`), `u${String(u.number).padStart(2, "0")}-test`]);
+    expect(allLessons().length).toBe(80);
   });
 
-  it("el camino enseña al menos las palabras de antes y no se pasa de 650", () => {
+  it("el camino enseña entre 520 y 650 palabras", () => {
     const items = new Set<string>();
     for (const l of lessons) for (const c of l.learn) for (const it of c.items) items.add(it.en.toLowerCase());
-    expect(items.size).toBeGreaterThanOrEqual(391);
+    expect(items.size).toBeGreaterThanOrEqual(520);
     expect(items.size).toBeLessThanOrEqual(650);
   });
 
