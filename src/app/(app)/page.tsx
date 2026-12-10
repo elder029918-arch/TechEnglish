@@ -24,7 +24,7 @@ const MAX_PLAYS = 6;
 async function HoyContent() {
   const profile = await requireProfile();
   // Primero se mide el nivel real; el plan arranca desde ahí.
-  if (!profile.placedAt) redirect("/evaluacion");
+  if (!profile.placedAt) redirect(profile.onboardedAt ? "/evaluacion" : "/bienvenida");
   const [{ summary: s, shift, learnedWords }, { next, progress, dayKey }, xp, skills] = await Promise.all([getDashboardData(profile), getTodayPlan(profile), getTodayXp(profile), getSkillLevels(profile)]);
   const xpPct = Math.min(100, Math.round((xp.xp / xp.goal) * 100));
   const atRisk = s.streak > 0 && s.todayMinutes === 0 && xp.xp === 0;

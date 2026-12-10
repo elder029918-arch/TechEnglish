@@ -4,6 +4,7 @@ import { z } from "zod";
 import { apiProfile } from "@/lib/auth/apiUser";
 import { prisma } from "@/lib/db";
 import { aiErrorMessage, generateStructured, isMockAi } from "@/lib/ai";
+import { startUnitFromPlacement } from "@/lib/beginner/profile";
 import { PLACEMENT_ITEMS } from "@/lib/placement/bank";
 import { finalLevel, isBeginner, objectiveLevel, scoreByLevel, totalCorrect } from "@/lib/placement/scoring";
 import { hasSpeech, mockSpeakingEval, profileLevel, SPEAKING_SYSTEM, speakingAnswerSchema, speakingEvalSchema, speakingUserMessage, type SpeakingEval } from "@/lib/assessment/speaking";
@@ -70,7 +71,16 @@ export async function POST(request: Request) {
         estimatedLevel: level,
       },
     }),
-    prisma.profile.update({ where: { id: profile.id }, data: { level, placedAt: now, easyMode: beginner } }),
+    prisma.profile.update({
+      where: { id: profile.id },
+      data: {
+        level,
+        placedAt: now,
+        easyMode: beginner,
+        // Quien respondió /bienvenida entra al camino principiante en la unidad que le toca.
+        ...(profile.selfLevel ? { pathStartUnit: startUnitFromPlacement(level, beginner) } : {}),
+      },
+    }),
   ]);
   revalidatePath("/", "layout");
   return NextResponse.json(result);

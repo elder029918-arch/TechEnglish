@@ -3,14 +3,21 @@ import { PLACEMENT_ITEMS } from "../src/lib/placement/bank";
 
 export const PASSWORD = "clave-segura-123";
 
-export async function signUp(page: Page, email: string) {
+/** Estas opciones son las de /bienvenida. Por defecto: adulto «Intermedio», así las pruebas siguen en la evaluación. */
+export async function signUp(page: Page, email: string, { age = 30, knowledge = "Intermedio" }: { age?: number; knowledge?: "Desde cero" | "Intermedio" | "Medio" | "Avanzado" } = {}) {
   await page.goto("/login");
   await page.getByText("Crear cuenta", { exact: true }).click();
   await page.getByLabel("Correo").fill(email);
   await page.getByLabel("Contraseña").fill(PASSWORD);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
-  // Usuario nuevo: primero la evaluación de nivel
-  await expect(page.getByRole("heading", { name: "Antes de empezar, midamos tu nivel" })).toBeVisible();
+  // Usuario nuevo: primero la bienvenida (edad y cuánto inglés sabe)
+  await expect(page.getByRole("heading", { name: "Cuéntanos de ti" })).toBeVisible();
+  await page.getByLabel("¿Cuántos años tienes?").fill(String(age));
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("radio", { name: knowledge, exact: true }).check();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  // «Desde cero» va directo al camino; los demás hacen la evaluación de nivel.
+  if (knowledge !== "Desde cero") await expect(page.getByRole("heading", { name: "Antes de empezar, midamos tu nivel" })).toBeVisible();
 }
 
 /**
