@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ClipboardCheck, Gauge, LogOut } from "lucide-react";
 import { requireProfile } from "@/lib/auth/user";
 import { SettingsForm } from "./SettingsForm";
+import { FocusSoundPanel } from "@/components/FocusSound";
 
 async function PerfilContent() {
   const p = await requireProfile();
@@ -37,6 +38,7 @@ async function PerfilContent() {
           <span className="block text-sm text-ink-2">Adaptativa, con escucha, lectura, hablar y escribir (20–25 min).</span>
         </span>
       </Link>
+      <FocusSoundPanel />
       <SettingsForm
         initial={{ severity: p.severity, maxAttempts: p.maxAttempts, timeZone: p.timeZone, level: p.level, dailyGoalMinutes: p.dailyGoalMinutes, focus: p.focus, easyMode: p.easyMode }}
       />

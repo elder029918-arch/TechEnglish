@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, ChevronRight } from "lucide-react";
 import { SkillLevels } from "@/components/SkillLevels";
 import { ModuleIcon } from "@/components/ModuleIcon";
 import { Scoreboard } from "@/components/Scoreboard";
+import { FocusSoundPanel } from "@/components/FocusSound";
 import { requireProfile } from "@/lib/auth/user";
 import { getDashboardData, getSkillLevels } from "@/lib/dashboard";
 import { getTodayXp } from "@/lib/progress/todayXp";
@@ -101,6 +102,8 @@ async function HoyContent() {
           Ver el plan completo
         </Link>
       </section>
+
+      <FocusSoundPanel />
 
       <section aria-labelledby="hoy-titulo" className="sheet p-4">
         <h2 id="hoy-titulo" className="display-title text-[26px]">Estudiado hoy</h2>

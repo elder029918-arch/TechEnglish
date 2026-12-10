@@ -4,6 +4,7 @@
  * en el navegador usa Web Speech API. Si no hay reconocimiento, la UI ofrece escribir.
  */
 import { Capacitor } from "@capacitor/core";
+import { trackSpeech } from "./activity";
 
 const LANG = "en-US";
 
@@ -70,6 +71,11 @@ export function joinChunks(parts: string[]): string {
 
 /** Empieza a escuchar en inglés. `onPartial` recibe el texto parcial (si la plataforma lo da). */
 export function listen(onPartial?: (text: string) => void): Listening {
+  const l = listenRaw(onPartial);
+  return { result: trackSpeech("listen", l.result), stop: l.stop };
+}
+
+function listenRaw(onPartial?: (text: string) => void): Listening {
   if (isNativeApp()) return listenNative(onPartial);
   const Ctor = webRecognitionCtor();
   if (!Ctor) {
@@ -273,7 +279,11 @@ async function speakOne(raw: string, rate: number, lang: SpeechLang): Promise<vo
   await speakRaw(text, rate, lang);
 }
 
-async function speakRaw(text: string, rate: number, lang: SpeechLang): Promise<void> {
+function speakRaw(text: string, rate: number, lang: SpeechLang): Promise<void> {
+  return trackSpeech("speak", speakEngine(text, rate, lang));
+}
+
+async function speakEngine(text: string, rate: number, lang: SpeechLang): Promise<void> {
   if (isNativeApp()) {
     const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
     await TextToSpeech.speak({ text, lang: TTS_LANG[lang], rate, pitch: 1, volume: 1 }).catch(() => {});

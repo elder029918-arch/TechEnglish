@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { ChartNoAxesColumn, House, LayoutGrid, Layers, UserRound } from "lucide-react";
 import { TABS, isTabActive } from "@/lib/tabs";
 import { BrandMark } from "./BrandMark";
+import { FocusSoundToggle } from "./FocusSound";
 
 const ICONS = { home: House, grid: LayoutGrid, cards: Layers, chart: ChartNoAxesColumn, user: UserRound };
 
@@ -42,6 +43,9 @@ export function NavBar({ pathname }: { pathname: string | null }) {
               );
             })}
           </ul>
+          <div className="border-t border-white/15 pt-3">
+            <FocusSoundToggle />
+          </div>
         </div>
       </nav>
 
