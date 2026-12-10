@@ -68,6 +68,59 @@ export const unit10 = unit(U, "Right now", "Ropa, clima y lo que pasa ahora mism
     sp("I'm wearing a jacket."),
   ]),
 
+  lesson(U, 5, "¿Qué hace tu familia?", [
+    card("Qué hacen", [item("cooking", "cocinando", "🍳"), item("working", "trabajando", "💼"), item("studying", "estudiando", "📚"), item("cleaning", "limpiando", "🧹"), item("talking", "hablando", "🗣️"), item("writing", "escribiendo", "✍️")], "Si el verbo termina en «e», la quitamos antes de «-ing»: «write → writing»."),
+    card("Él, ella, ellos", [item("He's cooking.", "él está cocinando", "👨‍🍳"), item("She's working.", "ella está trabajando", "👩‍💼"), item("They're studying.", "ellos están estudiando", "🧑‍🎓")], "Con «he» y «she» usamos «is» (He's, She's). Con «they» usamos «are» (They're)."),
+  ], [
+    pic("cooking", "🍳", ["🧹", "💼"], "cocinando"),
+    pic("cleaning", "🧹", ["📚", "🗣️"], "limpiando"),
+    pw("Mi mamá está cocinando.", "My mom is cooking.", ["My mom is working.", "My mom can cook."]),
+    pe("They're studying.", "Ellos están estudiando.", ["Ellos están trabajando.", "Ellas están hablando."]),
+    fb("My dad ___ working.", "is", ["are", "am"], "«My dad» es «he», así que usamos «is».", "Mi papá está trabajando."),
+    fb("My brother and sister ___ studying.", "are", ["is", "am"], "Son dos personas («they»), así que usamos «are».", "Mi hermano y mi hermana están estudiando."),
+    fb("She's ___ in her notebook.", "writing", ["write", "read"], "Para lo que pasa ahora usamos «-ing»: «writing».", "Ella está escribiendo en su cuaderno."),
+    mp([["cooking", "cocinando"], ["working", "trabajando"], ["cleaning", "limpiando"], ["talking", "hablando"]]),
+    ow("He's cleaning the kitchen.", "Él está limpiando la cocina"),
+    sp("My mom is cooking."),
+  ]),
+
+  lesson(U, 6, "Preguntas con -ing", [
+    card("Preguntar y responder", [item("Are you…?", "¿estás…?", "🙋"), item("Is he…?", "¿está él…?", "👦"), item("Yes, I am.", "sí, lo estoy", "✅"), item("Yes, he is.", "sí, lo está", "✅"), item("No, I'm not.", "no, no lo estoy", "❌")], "Para preguntar ponemos «Are» o «Is» al inicio: «Are you reading?», «Is he sleeping?»."),
+    card("¿Qué hacen?", [item("What is she doing?", "¿qué está haciendo ella?", "❓"), item("What are they doing?", "¿qué están haciendo ellos?", "❓❓")]),
+  ], [
+    pw("¿Estás comiendo?", "Are you eating?", ["Do you eat?", "Is he eating?"]),
+    pw("¿Qué está haciendo ella?", "What is she doing?", ["What are you doing?", "What are they doing?"]),
+    pe("Is he sleeping?", "¿Él está durmiendo?", ["¿Ella está durmiendo?", "¿Él duerme todos los días?"]),
+    pe("What are they doing?", "¿Qué están haciendo ellos?", ["¿Qué estás haciendo?", "¿Qué hacen todos los días?"]),
+    fb("___ you reading?", "Are", ["Is", "Do"], "Con «you» usamos «Are»: «Are you reading?».", "¿Estás leyendo?"),
+    fb("___ he playing soccer? Yes, he is.", "Is", ["Are", "Do"], "Con «he» usamos «Is»: «Is he playing?».", "¿Está él jugando al fútbol? Sí, está jugando."),
+    fb("Are you sleeping? No, I'm ___.", "not", ["no", "don't"], "La respuesta corta es «No, I'm not».", "¿Estás durmiendo? No, no estoy durmiendo."),
+    mp([["Are you…?", "¿Estás…?"], ["Yes, I am.", "Sí, lo estoy."], ["No, I'm not.", "No, no lo estoy."], ["Is he…?", "¿Está él…?"]]),
+    ow("Are you working right now?", "¿Estás trabajando ahora mismo?"),
+    sp("What are they doing?"),
+  ]),
+
+  lesson(U, 7, "Repaso de la unidad 10", [
+    card(
+      "Recuerda",
+      [item("What are you doing?", "¿qué estás haciendo?", "❓"), item("I'm reading right now.", "estoy leyendo ahora mismo", "📚"), item("It's raining.", "está lloviendo", "☔"), item("What are you wearing?", "¿qué llevas puesto?", "👚"), item("She is cooking.", "ella está cocinando", "🍳"), item("Are you…?", "¿estás…?", "🙋")],
+      "Para lo que pasa ahora usamos «am / is / are» y un verbo con «-ing».",
+    ),
+  ], [
+    pic("jacket", "🧥", ["🧢", "🧦"], "chaqueta"),
+    pic("cloudy", "☁️", ["☀️", "❄️"], "nublado"),
+    pw("Está nevando.", "It's snowing.", ["It's raining.", "It's windy."]),
+    pe("What is she doing?", "¿Qué está haciendo ella?", ["¿Qué estás haciendo?", "¿Qué está haciendo él?"]),
+    fb("They ___ playing outside.", "are", ["is", "am"], "Con «they» usamos «are».", "Ellos están jugando afuera."),
+    fb("It's hot. I'm wearing ___.", "shorts", ["boots", "a sweater"], "Cuando hace calor usamos «shorts» (pantalones cortos).", "Hace calor. Llevo pantalones cortos."),
+    fb("___ he sleeping? No, he isn't.", "Is", ["Are", "Do"], "Con «he» usamos «Is».", "¿Está durmiendo? No, no está durmiendo."),
+    mp([["umbrella", "paraguas"], ["sweater", "suéter"], ["studying", "estudiando"], ["windy", "con viento"]]),
+    ow("Are you wearing a hat?", "¿Llevas puesto un sombrero?"),
+    ow("My mom is working right now.", "Mi mamá está trabajando ahora mismo"),
+    sp("What are you wearing?"),
+    sp("It's raining outside."),
+  ]),
+
   unitTest(U, "Prueba de la unidad 10", [
     pic("sunny", "☀️", ["🌧️", "❄️"], "soleado"),
     pic("shoes", "👟", ["🧥", "🧢"], "zapatos"),
@@ -81,5 +134,8 @@ export const unit10 = unit(U, "Right now", "Ropa, clima y lo que pasa ahora mism
     ow("I'm wearing a blue jacket.", "Llevo puesta una chaqueta azul"),
     ow("It's sunny and hot today.", "Hoy está soleado y hace calor"),
     sp("It's sunny today."),
+    pic("cooking", "🍳", ["🧹", "💼"], "cocinando"),
+    pw("¿Estás comiendo?", "Are you eating?", ["Do you eat?", "Is he eating?"]),
+    fb("My dad ___ working.", "is", ["are", "am"], "«My dad» es «he», así que usamos «is».", "Mi papá está trabajando."),
   ]),
 ]);

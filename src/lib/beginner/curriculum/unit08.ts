@@ -67,6 +67,59 @@ export const unit08 = unit(U, "I can do it!", "Deportes, pasatiempos y lo que sa
     sp("What can you do?"),
   ]),
 
+  lesson(U, 5, "Música e instrumentos", [
+    card("Instrumentos", [item("instrument", "instrumento", "🎷"), item("piano", "piano", "🎹"), item("drums", "batería / tambores", "🥁"), item("violin", "violín", "🎻"), item("trumpet", "trompeta", "🎺")], "«Play the» + instrumento: «I play the piano» (toco el piano)."),
+    card("Música", [item("song", "canción", "🎵"), item("band", "banda", "🎸"), item("listen to music", "escuchar música", "🎧"), item("loud", "fuerte (de volumen)", "🔊")]),
+  ], [
+    pic("drums", "🥁", ["🎹", "🎺"], "batería"),
+    pic("violin", "🎻", ["🎺", "🥁"], "violín"),
+    pw("Canción", "song", ["band", "piano"]),
+    pe("trumpet", "trompeta", ["violín", "batería"]),
+    fb("I play the ___.", "piano", ["song", "loud"], "«Play the piano» significa «tocar el piano».", "Toco el piano."),
+    fb("I like to ___ to music.", "listen", ["write", "read"], "«Listen to music» significa «escuchar música».", "Me gusta escuchar música."),
+    fb("The drums are very ___.", "loud", ["quiet", "small"], "«Loud» significa «fuerte» (de volumen).", "La batería suena muy fuerte."),
+    mp([["violin", "violín"], ["trumpet", "trompeta"], ["band", "banda"], ["song", "canción"]]),
+    ow("I can play the piano.", "Puedo tocar el piano"),
+    sp("I play the drums."),
+  ]),
+
+  lesson(U, 6, "Me gusta + -ing", [
+    card("Lo que me gusta hacer", [item("drawing", "dibujar", "🖍️"), item("cooking", "cocinar", "🍳"), item("riding a bike", "andar en bicicleta", "🚴"), item("watching TV", "ver la tele", "📺"), item("listening to music", "escuchar música", "🎧"), item("playing", "jugar", "🎮")], "Después de «like» y «love» podemos usar un verbo con «-ing»: «I like drawing» (me gusta dibujar)."),
+    card("Opiniones", [item("hate", "odiar", "😤"), item("fun", "divertido", "🎉")], "«Hate» es lo contrario de «love». «It's fun» significa «es divertido»."),
+  ], [
+    pic("drawing", "🖍️", ["🍳", "📺"], "dibujar"),
+    pic("watching TV", "📺", ["🎧", "🚴"], "ver la tele"),
+    pw("Me gusta dibujar.", "I like drawing.", ["I like cooking.", "I can draw."]),
+    pe("I love cooking.", "Me encanta cocinar.", ["No me gusta cocinar.", "Sé cocinar."]),
+    fb("I like ___ a bike.", "riding", ["ride", "run"], "Después de «like» usamos «-ing»: «riding».", "Me gusta andar en bicicleta."),
+    fb("I like ___ to music.", "listening", ["listen", "sing"], "Después de «like» usamos «-ing»: «listening».", "Me gusta escuchar música."),
+    fb("I ___ homework. It's not fun.", "hate", ["love", "like"], "«Hate» significa «odiar». La tarea no es divertida («not fun»).", "Odio la tarea. No es divertida."),
+    mp([["drawing", "dibujar"], ["cooking", "cocinar"], ["hate", "odiar"], ["fun", "divertido"]]),
+    ow("I like watching TV.", "Me gusta ver la tele"),
+    sp("I like playing soccer."),
+  ]),
+
+  lesson(U, 7, "Repaso de la unidad 8", [
+    card(
+      "Recuerda",
+      [item("I play soccer.", "juego al fútbol", "⚽"), item("I can swim.", "sé nadar", "🏊"), item("Can you dance?", "¿sabes bailar?", "💃"), item("I'm good at math.", "soy bueno en matemáticas", "➕"), item("I like drawing.", "me gusta dibujar", "🖍️"), item("What can you do?", "¿qué sabes hacer?", "❓")],
+      "Después de «can» va el verbo sin «s». Después de «like» podemos usar «-ing».",
+    ),
+  ], [
+    pic("basketball", "🏀", ["⚽", "🎾"], "baloncesto"),
+    pic("piano", "🎹", ["🥁", "🎻"], "piano"),
+    pw("Cantar", "sing", ["swim", "draw"]),
+    pe("Can you play the guitar?", "¿Puedes tocar la guitarra?", ["¿Te gusta la guitarra?", "¿Tienes una guitarra?"]),
+    fb("She ___ volleyball.", "plays", ["play", "can"], "Con «she» el verbo lleva «s»: «plays».", "Ella juega voleibol."),
+    fb("I ___ swim, but I can't dance.", "can", ["am", "has"], "«I can swim» significa «sé nadar»; «can't» significa «no puedo».", "Sé nadar, pero no sé bailar."),
+    fb("I like ___ in the band.", "playing", ["play", "plays"], "Después de «like» usamos «-ing»: «playing».", "Me gusta tocar en la banda."),
+    mp([["trumpet", "trompeta"], ["team", "equipo"], ["cooking", "cocinar"], ["can't", "no puedo"]]),
+    ow("Can you play the piano?", "¿Puedes tocar el piano?"),
+    ow("She is good at drawing.", "Ella es buena dibujando"),
+    sp("I can play the drums."),
+    sp("What can you do?"),
+  ]),
+
   unitTest(U, "Prueba de la unidad 8", [
     pic("tennis", "🎾", ["⚽", "🏊"], "tenis"),
     pic("dance", "💃", ["🏃", "🎤"], "bailar"),
@@ -80,5 +133,8 @@ export const unit08 = unit(U, "I can do it!", "Deportes, pasatiempos y lo que sa
     mp([["team", "equipo"], ["hobby", "pasatiempo"], ["fast", "rápido"], ["good at", "bueno en"]]),
     ow("I can play the guitar.", "Puedo tocar la guitarra"),
     sp("I like to swim."),
+    pic("drums", "🥁", ["🎹", "🎺"], "batería"),
+    pe("I love cooking.", "Me encanta cocinar.", ["No me gusta cocinar.", "Sé cocinar."]),
+    fb("I like ___ a bike.", "riding", ["ride", "run"], "Después de «like» usamos «-ing»: «riding».", "Me gusta andar en bicicleta."),
   ]),
 ]);
