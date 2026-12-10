@@ -67,6 +67,8 @@ Hoy la app no le sirve a alguien así:
 **Al enviar:** `POST /api/bienvenida` con `{ age, knowledge }`, validado con zod.
 - Siempre: guarda `birthYear`, `selfLevel` y `onboardedAt`.
 - Si es joven: `severity = SUAVE`, `focus = GENERAL` y `dailyGoalMinutes = 30`.
+- Si es adulto y elige «Desde cero»: `severity = FIRME` y `dailyGoalMinutes = 60`; el enfoque se queda en MIXED. *(Llamada del diseñador: el regaño «Duro» y 8 horas diarias no tienen sentido para alguien que empieza de cero.)*
+- Los valores por defecto se aplican **una sola vez**, en `/bienvenida`. Después el usuario puede cambiar el coach, el enfoque y la meta en Perfil, también si es joven. *(Llamada del diseñador.)*
 - **Desde cero:**
   - Guarda `placedAt = now`, `level = A1` (es el mínimo del enum), `easyMode = true` y `pathStartUnit = 1`.
   - Redirige a `/principiante`.
@@ -110,8 +112,11 @@ Hoy la app no le sirve a alguien así:
 **Reglas del contenido:**
 - **Nunca** usar palabras o gramática que el camino no haya enseñado todavía. Si una lección usa una palabra nueva, va en su tarjeta «Aprende».
 - Inglés de EE. UU., correcto y natural. Temas y nombres apropiados para 10–16 años. Nada de marcas, violencia ni temas de adultos.
-- Cada lección empieza con **1–3 tarjetas «Aprende»**:
-  - Palabra o frase con emoji y botón de audio.
+- **Tamaño del vocabulario:** unas **350–450 palabras y expresiones** en total al final de la unidad 10, que es lo esperable al empezar A2. Unas 8–12 palabras nuevas por lección. *(Llamada del diseñador.)*
+- Cada lección empieza con **1–3 tarjetas «Aprende»**. **Una tarjeta puede enseñar un grupo** (por ejemplo, los números 1–10 o la familia), hasta unas 8 palabras, cada una con su emoji y su audio.
+- La prueba de «palabras no enseñadas» usa la lista acumulada de las tarjetas «Aprende». También permite una lista corta de palabras funcionales que se dan por enseñadas con la gramática: *I, you, he, she, it, we, they, is, are, am, a, an, the, and, my, your, this, that, yes, no, not*, etc.
+- Detalle de cada tarjeta:
+  - Palabra(s) o frase con emoji y botón de audio.
   - Explicación corta en español pensada para un chico, por ejemplo: «Con *he* y *she* el verbo lleva una *s*: *she plays*».
 - Las «imágenes» son **emojis** (no hay archivos de imagen). Las opciones de un mismo ejercicio deben verse claramente distintas.
 
@@ -152,6 +157,7 @@ Hoy la app no le sirve a alguien así:
   - Guarda un `Attempt` por resultado con `module = LESSON`. Así el XP sale con la fórmula de siempre: 10 a la primera, 5 después.
   - Registra un `StudySession` con los minutos, para la racha y los minutos del día.
   - Hace upsert de `LessonProgress`, quedándose con las mejores estrellas.
+- **Al terminar una lección por primera vez,** sus palabras de las tarjetas «Aprende» se añaden a las Tarjetas de vocabulario del usuario, con su `Card` SM-2. Se usa `term` en inglés, `meaningEs`, un ejemplo de la lección y la categoría del tema. Se saltan las que ya tiene (`@@unique([userId, term])`). Así las Tarjetas solo repasan lo que el camino ya enseñó. *(Llamada del diseñador.)*
 - **Responde** `{ stars, passed?, xp, nextLessonId?, unitUnlocked?, graduated? }`.
 - **Graduación** (al aprobar la prueba de la unidad 10):
   - Si `level` < A2, pasa a A2, y apaga `easyMode`.
@@ -163,20 +169,27 @@ Al terminar la evaluación de nivel, si el usuario tiene `selfLevel` (pasó por 
 - Si es A1: `pathStartUnit = 4`. Las unidades 1–3 quedan abiertas para repasar.
 - Si es A2 o más: `pathStartUnit = null`. La sección queda disponible pero no destacada.
 
+Si el nivel cambia por otra vía (examen semanal, «Usar este nivel» de la evaluación completa o edición manual en Perfil), **no se toca `pathStartUnit`**. Como «en el camino» exige `level` menor que A2, al subir a A2 la sección deja de destacarse sola y el plan vuelve al normal. El camino queda abierto para repasar. *(Llamada del diseñador.)*
+
 ### 5.7 Dónde aparece en la app
 - **Practicar:** tarjeta «Principiante: inglés desde cero» con su progreso.
   - Va primero y destacada (resaltador amarillo) si el usuario es joven o tiene `pathStartUnit` y no se ha graduado.
   - Si no, va al final de la lista.
-- **Inicio («Jugadas de hoy»), para usuarios con `pathStartUnit` no graduados:**
-  - El plan del día da más tiempo a «Camino principiante» (nuevo `PlanModule` `LESSON` → `/principiante`).
-  - Incluye solo módulos aptos: Tarjetas, Reto 60 s, Escucha y Mis errores.
-  - Excluye Entrevista, Escritura de tickets, Lectura de artículos de soporte y Examen semanal; para ellos la prueba de unidad hace de examen.
-  - Los demás usuarios no cambian.
+- **Inicio («Jugadas de hoy»):**
+  - **«En el camino»** = tiene `pathStartUnit`, no tiene `pathGraduatedAt` y su `level` es menor que A2. Se calcula, no se guarda.
+  - **Usuarios en el camino:** el plan tiene solo dos bloques:
+    - «Camino principiante» (nuevo `PlanModule` `LESSON` → `/principiante`), con unos 2/3 de la meta.
+    - «Tarjetas», con el resto.
+    - Escucha, Reto, Mis errores, Entrevista, Escritura, Lectura y Examen semanal no salen en su plan, aunque siguen disponibles desde Practicar. Para ellos la prueba de unidad hace de examen.
+  - **Jóvenes que no están en el camino** (A2 o más, o graduados): reciben el plan normal **sin Entrevista**, porque es una entrevista de trabajo. Su enfoque GENERAL ya hace que Lectura, Escritura y Escucha usen contenido general, no de soporte TI.
+  - **Tiempo:** la suma de minutos del plan **no debe pasar de `dailyGoalMinutes`**. El mínimo actual de 10 minutos por módulo se ajusta: con metas cortas se ponen menos bloques. Así un plan de 30 minutos no se convierte en 90.
+  - Los adultos que no están en el camino no cambian.
+  - *(Llamadas del diseñador.)*
 - **Llamadas, para jóvenes:**
   - Solo los escenarios generales, no los de soporte TI.
   - El prompt del coach añade «el estudiante es un adolescente: vocabulario escolar, tono amable y alentador, nada inapropiado».
   - Llamada del diseñador: añadir 3 escenarios escolares: compañero nuevo, preguntar a la profesora, hablar de pasatiempos con un amigo.
-- **Perfil:** campo «Edad», editable; recalcula `birthYear`.
+- **Perfil:** campo «Edad», editable; recalcula `birthYear`. Cambiar la edad **no** cambia el coach, el enfoque ni la meta guardados. Lo que depende de la edad en cada momento (escenarios de llamadas, tono para jóvenes en el prompt, quitar Entrevista del plan y destacar la sección) se calcula con `isYouth` cada vez. Un chico que cumple 17 pasa solo a la experiencia de adulto, pero conserva sus ajustes. *(Llamada del diseñador.)*
 
 ### 5.8 Datos (Prisma, migración nueva)
 - `Profile`:
@@ -222,3 +235,9 @@ Al terminar la evaluación de nivel, si el usuario tiene `selfLevel` (pasó por 
 - En el camino no hay tarjetas amarilla o roja: el ejercicio fallado se repite al final.
 - Los errores de las lecciones no van a «Mis errores» en esta versión.
 - 3 escenarios de llamada escolares para jóvenes.
+- Adultos «desde cero»: coach FIRME, 60 minutos diarios, enfoque MIXED.
+- Valores por defecto solo en `/bienvenida`; después se pueden cambiar en Perfil. Lo que depende de la edad se calcula en cada momento.
+- Plan del día del camino: «Camino principiante» + «Tarjetas», sin pasar de la meta. Jóvenes fuera del camino: plan normal sin Entrevista.
+- Las palabras de cada lección terminada pasan a las Tarjetas.
+- Unas 350–450 palabras en total; una tarjeta «Aprende» puede enseñar un grupo.
+- Subir de nivel por otra vía no toca el camino; solo deja de destacarse al llegar a A2.
