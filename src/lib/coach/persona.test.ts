@@ -93,3 +93,14 @@ describe("listeningScold", () => {
     for (const s of SEVERITIES) for (let a = 1; a <= 4; a++) for (const w of BANNED) expect(listeningScold(s, a, 2).toLowerCase()).not.toContain(w);
   });
 });
+
+describe("frases del DT para jóvenes", () => {
+  it("hay al menos 6 de ánimo y 6 de reintento, todas amables", async () => {
+    const { YOUTH_PRAISE, YOUTH_RETRY, youthPhrase } = await import("./persona");
+    expect(YOUTH_PRAISE.length).toBeGreaterThanOrEqual(6);
+    expect(YOUTH_RETRY.length).toBeGreaterThanOrEqual(6);
+    for (const p of [...YOUTH_PRAISE, ...YOUTH_RETRY]) expect(p).not.toMatch(/mal\b|¡no!|error/i);
+    expect(youthPhrase(YOUTH_PRAISE, 0)).toBe(YOUTH_PRAISE[0]);
+    expect(youthPhrase(YOUTH_PRAISE, YOUTH_PRAISE.length + 2)).toBe(YOUTH_PRAISE[2]);
+  });
+});

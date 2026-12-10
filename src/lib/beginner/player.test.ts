@@ -84,3 +84,13 @@ describe("cola de ejercicios", () => {
     expect(testPct(mk(6)) >= PASS_PCT).toBe(false);
   });
 });
+
+describe("saltar un ejercicio", () => {
+  it("lo quita de la cola sin sumar errores", async () => {
+    const { skipExercise } = await import("./player");
+    const s = skipExercise(startQueue([pic("a"), pic("b")]), "a");
+    expect(s.queue).toEqual(["b"]);
+    expect(s.mistakes).toBe(0);
+    expect(s.firstTry).toEqual({});
+  });
+});

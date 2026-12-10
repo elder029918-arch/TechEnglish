@@ -214,3 +214,24 @@ export function examVerdict(severity: Severity, decision: "up" | "down" | "same"
     ? `Sigues en ${newLevel}. No es suficiente. Tus puntos débiles son ${weak}: tu plan les dará más tiempo. ¡A trabajar!`
     : `Sigues en ${newLevel}. Tu plan dará más tiempo a ${weak}.`;
 }
+
+/**
+ * Frases del DT para jóvenes que empiezan desde cero (camino principiante): siempre amables.
+ * Se eligen con el número de respuesta (no al azar) para que el servidor y el cliente coincidan.
+ */
+export const YOUTH_PRAISE: readonly string[] = ["¡Eso es!", "¡Bien hecho!", "¡Muy bien!", "¡Así se hace!", "¡Perfecto!", "¡Excelente!", "¡Qué bien lo hiciste!", "¡Vas muy bien!"];
+
+export const YOUTH_RETRY: readonly string[] = [
+  "Casi. Mira bien la palabra.",
+  "No pasa nada: así se aprende.",
+  "Casi lo tienes. Fíjate en la respuesta.",
+  "Tranquilo, lo repetimos y te sale.",
+  "Buen intento. Lee la corrección.",
+  "Equivocarse ayuda a aprender. ¡Sigue!",
+  "Casi. Lee la explicación con calma.",
+];
+
+/** Frase de una lista según el número de respuesta (determinista). */
+export function youthPhrase(list: readonly string[], n: number): string {
+  return list[((n % list.length) + list.length) % list.length];
+}

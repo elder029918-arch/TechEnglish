@@ -84,3 +84,8 @@ export function testPct(s: QueueState): number {
   if (!all.length) return 0;
   return Math.round((all.filter(Boolean).length / all.length) * 100);
 }
+
+/** «Ahora no puedo hablar»: quita el ejercicio de la cola sin error ni resultado. */
+export function skipExercise(s: QueueState, id: string): QueueState {
+  return { ...s, queue: s.queue.filter((x) => x !== id) };
+}

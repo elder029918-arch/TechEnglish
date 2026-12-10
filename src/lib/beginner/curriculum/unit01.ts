@@ -1,4 +1,4 @@
-import { card, fb, item, lesson, lt, mp, ow, pe, pic, pw, sp, unit } from "./dsl";
+import { card, fb, item, lesson, mp, ow, pe, pic, pw, sp, unit } from "./dsl";
 
 const U = 1;
 

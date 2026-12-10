@@ -11,7 +11,7 @@ interface Xp {
 }
 
 /** Envíos que pueden dar XP (respuestas de ejercicios). */
-const XP_ROUTES = /\/api\/(conversation|listening|reading|writing|pronunciation|interview|vocab\/review|errors|challenge|exam)/;
+const XP_ROUTES = /\/api\/(conversation|listening|reading|writing|pronunciation|interview|vocab\/review|errors|challenge|exam|principiante\/leccion)/;
 const COLORS = ["#ffcc00", "#3ccf8e", "#ff6b6b", "#14213d", "#ffffff", "#ffcc00"];
 
 /**
