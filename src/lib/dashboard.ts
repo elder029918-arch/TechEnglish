@@ -45,6 +45,7 @@ const MODULE_NAMES: Record<string, string> = {
   EXAM: "Examen",
   REVIEW: "Mis errores",
   CHALLENGE: "Reto 60 s",
+  LESSON: "Camino principiante",
 };
 
 /** Detalle del panel de progreso: tiempo y precisión por módulo, exámenes y errores recientes. */

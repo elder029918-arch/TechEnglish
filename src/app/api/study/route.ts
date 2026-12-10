@@ -5,7 +5,7 @@ import { apiProfile } from "@/lib/auth/apiUser";
 import { prisma } from "@/lib/db";
 import { callMinutes } from "@/lib/conversation/feedback";
 
-const MODULES = ["CONVERSATION", "LISTENING", "WRITING", "READING", "VOCABULARY", "PRONUNCIATION", "INTERVIEW", "EXAM", "REVIEW", "CHALLENGE"] as const;
+const MODULES = ["CONVERSATION", "LISTENING", "WRITING", "READING", "VOCABULARY", "PRONUNCIATION", "INTERVIEW", "EXAM", "REVIEW", "CHALLENGE", "LESSON"] as const;
 
 const bodySchema = z.object({
   module: z.enum(MODULES),

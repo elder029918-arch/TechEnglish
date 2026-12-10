@@ -44,6 +44,16 @@ enum Module {
   REVIEW
   /// Reto rápido de 60 segundos.
   CHALLENGE
+  /// Lecciones del camino principiante.
+  LESSON
+}
+
+/// Cuánto inglés dice saber el usuario al entrar (pregunta de /bienvenida).
+enum SelfLevel {
+  CERO
+  INTERMEDIO
+  MEDIO
+  AVANZADO
 }
 
 /// Enfoque del contenido: inglés para soporte TI, inglés general o ambos.
@@ -92,6 +102,16 @@ model Profile {
   focus            Focus     @default(MIXED)
   /// Modo fácil para principiantes: frases simples, sugerencias visibles y correcciones solo de lo básico.
   easyMode         Boolean   @default(false)
+  /// Año de nacimiento (edad = año actual − birthYear). Null = no la ha dicho.
+  birthYear        Int?
+  /// Lo que el usuario dijo saber en /bienvenida.
+  selfLevel        SelfLevel?
+  /// Cuándo respondió /bienvenida (null = aún no).
+  onboardedAt      DateTime?
+  /// Unidad del camino principiante donde empieza (null = no está en el camino).
+  pathStartUnit    Int?
+  /// Cuándo terminó el camino principiante (aprobó la prueba de la unidad 10).
+  pathGraduatedAt  DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -103,6 +123,7 @@ model Profile {
   exams      Exam[]
   dailyPlans DailyPlan[]
   generated  GeneratedContent[]
+  lessons    LessonProgress[]
 }
 
 model StudySession {
@@ -221,4 +242,18 @@ model GeneratedContent {
   user      Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, kind, level])
+}
+
+/// Progreso del camino principiante: mejor resultado por lección.
+model LessonProgress {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  lessonId    String
+  stars       Int
+  bestPct     Int
+  attempts    Int      @default(1)
+  completedAt DateTime @default(now())
+  user        Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
 }
