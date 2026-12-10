@@ -110,3 +110,19 @@ test("un joven en el camino ve Principiante primero en Practicar", async ({ page
   await expect(first).toContainText("Principiante: inglés desde cero");
   await expect(first).toContainText("de 50 lecciones");
 });
+
+test("camino: Hoy, Plan, Perfil (edad) y Conversaciones de joven cargan", async ({ page }, info) => {
+  await signUp(page, mail("integra", info.project.name), { age: 12, knowledge: "Desde cero" });
+  await expect(page.getByRole("heading", { name: "Camino principiante" })).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByText("Camino principiante").first()).toBeVisible();
+  await page.goto("/plan");
+  await expect(page.getByText("Camino principiante").first()).toBeVisible();
+  await page.goto("/perfil");
+  await expect(page.getByLabel("Edad")).toHaveValue("12");
+  await page.getByLabel("Edad").fill("13");
+  await page.getByRole("button", { name: "Guardar ajustes" }).click();
+  await expect(page.getByText("Ajustes guardados.")).toBeVisible();
+  await page.goto("/conversacion");
+  await expect(page.getByText("Compañero nuevo en la escuela")).toBeVisible();
+});
