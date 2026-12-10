@@ -67,6 +67,59 @@ export const unit04 = unit(U, "My school", "Útiles escolares, el salón de clas
     sp("My favorite subject is English."),
   ]),
 
+  lesson(U, 5, "Instrucciones de clase", [
+    card("Acciones", [item("open", "abre", "📂"), item("close", "cierra", "📕"), item("write", "escribe", "✍️"), item("read", "lee", "👓")], "En inglés, las órdenes empiezan con el verbo: «Open your book» (Abre tu libro)."),
+    card("Frases del profesor", [item("Raise your hand", "levanta la mano", "🙋"), item("Be quiet", "guarda silencio", "🤫"), item("Look at the board", "mira la pizarra", "📋"), item("Come here", "ven aquí", "👉")], "«Please» las vuelve más amables: «Be quiet, please»."),
+  ], [
+    pic("write", "✍️", ["👓", "🤫"], "escribe"),
+    pic("Raise your hand", "🙋", ["🤫", "✍️"], "levanta la mano"),
+    pw("Abre tu libro.", "Open your book.", ["Close your book.", "Read your book."]),
+    pe("Be quiet, please.", "Guarda silencio, por favor.", ["Siéntate, por favor.", "Escucha, por favor."]),
+    fb("___ your notebook, please.", "Open", ["Be", "Come"], "«Open your notebook» significa «Abre tu cuaderno».", "Abre tu cuaderno, por favor."),
+    fb("Look at the ___.", "board", ["write", "quiet"], "«Look at the board» significa «Mira la pizarra».", "Mira la pizarra."),
+    mp([["open", "abre"], ["close", "cierra"], ["read", "lee"], ["Come here", "Ven aquí"]]),
+    ow("Raise your hand, please.", "Levanta la mano, por favor"),
+    lt("write", "escribe"),
+    sp("Open your book, please."),
+  ]),
+
+  lesson(U, 6, "Plurales y «How many»", [
+    card("Más de uno", [item("chairs", "sillas", "🪑🪑"), item("desks", "pupitres", "🗄️🗄️"), item("backpacks", "mochilas", "🎒🎒"), item("students", "estudiantes", "🧑‍🎓🧑‍🎓"), item("windows", "ventanas", "🪟🪟"), item("rulers", "reglas", "📏📏"), item("erasers", "borradores", "⬜⬜"), item("classes", "clases", "👥👥")], "Casi siempre agregamos «-s». Si la palabra termina en «-s», agregamos «-es»: «class → classes»."),
+    card("Contar", [item("How many…?", "¿cuántos…?", "🔢")], "Para preguntar cuántos hay: «How many books?». Respondes con un número: «Two books»."),
+  ], [
+    pic("desks", "🗄️🗄️", ["🗄️", "🪑🪑"], "pupitres"),
+    pic("backpacks", "🎒🎒", ["🎒", "✏️✏️"], "mochilas"),
+    pw("Dos sillas", "two chairs", ["one chair", "three chairs"]),
+    pe("How many books?", "¿Cuántos libros?", ["¿Qué es esto?", "¿Cuántos años tienes?"]),
+    fb("One book, two ___.", "books", ["book", "a book"], "Con dos o más cosas agregamos «-s»: «two books».", "Un libro, dos libros."),
+    fb("How ___ pens? Four pens.", "many", ["old", "color"], "«How many…?» pregunta cuántos hay.", "¿Cuántos bolígrafos? Cuatro bolígrafos."),
+    fb("One student, three ___.", "students", ["student", "a student"], "Con tres cosas usamos el plural: «three students».", "Un estudiante, tres estudiantes."),
+    mp([["chairs", "sillas"], ["desks", "pupitres"], ["students", "estudiantes"], ["classes", "clases"]]),
+    ow("How many desks?", "¿Cuántos pupitres?"),
+    sp("How many books?"),
+  ]),
+
+  lesson(U, 7, "Repaso de la unidad 4", [
+    card(
+      "Recuerda",
+      [item("What's this?", "¿qué es esto?", "❓"), item("What are these?", "¿qué son estos?", "❓❓"), item("Open your book.", "abre tu libro", "📂"), item("Raise your hand", "levanta la mano", "🙋"), item("How many…?", "¿cuántos…?", "🔢"), item("My favorite subject is", "mi materia favorita es", "⭐")],
+      "Una cosa: «a book» y «This is». Varias cosas: «two books» y «These are».",
+    ),
+  ], [
+    pic("scissors", "✂️", ["📏", "🖊️"], "tijeras"),
+    pic("window", "🪟", ["🚪", "🗄️"], "ventana"),
+    pw("Son lápices.", "They're pencils.", ["It's a pencil.", "They're pens."]),
+    pe("Raise your hand.", "Levanta la mano.", ["Abre tu libro.", "Escribe en tu cuaderno."]),
+    fb("What's ___? It's a ruler.", "this", ["these", "an"], "Para una sola cosa usamos «this».", "¿Qué es esto? Es una regla."),
+    fb("My favorite ___ is science.", "subject", ["door", "board"], "«Subject» significa «materia».", "Mi materia favorita es ciencias."),
+    fb("One backpack, two ___.", "backpacks", ["backpack", "a backpack"], "Con dos cosas usamos el plural: «two backpacks».", "Una mochila, dos mochilas."),
+    mp([["close", "cierra"], ["write", "escribe"], ["classes", "clases"], ["math", "matemáticas"]]),
+    ow("Open your notebook, please.", "Abre tu cuaderno, por favor"),
+    ow("How many students?", "¿Cuántos estudiantes?"),
+    sp("Look at the board, please."),
+    sp("What's your favorite subject?"),
+  ]),
+
   unitTest(U, "Prueba de la unidad 4", [
     pic("pencil", "✏️", ["📖", "✂️"], "lápiz"),
     pic("window", "🪟", ["🚪", "💻"], "ventana"),
@@ -80,5 +133,8 @@ export const unit04 = unit(U, "My school", "Útiles escolares, el salón de clas
     ow("What's your favorite subject?", "¿Cuál es tu materia favorita?"),
     ow("They're my pencils.", "Son mis lápices"),
     sp("This is my school."),
+    pw("Abre tu libro.", "Open your book.", ["Close your book.", "Read your book."]),
+    pe("desks", "pupitres", ["sillas", "puertas"]),
+    fb("One student, two ___.", "students", ["student", "a student"], "Con dos cosas usamos el plural: «two students».", "Un estudiante, dos estudiantes."),
   ]),
 ]);

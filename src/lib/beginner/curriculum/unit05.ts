@@ -71,6 +71,59 @@ export const unit05 = unit(U, "Animals", "Animales y partes del cuerpo", "A1", [
     sp("I have a dog."),
   ]),
 
+  lesson(U, 5, "Insectos y animales del mar", [
+    card("Insectos", [item("bee", "abeja", "🐝"), item("butterfly", "mariposa", "🦋"), item("ant", "hormiga", "🐜"), item("spider", "araña", "🕷️")], "Una araña no es un insecto, pero la ponemos aquí porque es un animal pequeño."),
+    card("En el mar", [item("sea", "mar", "🌊"), item("whale", "ballena", "🐋"), item("shark", "tiburón", "🦈"), item("dolphin", "delfín", "🐬"), item("octopus", "pulpo", "🐙"), item("turtle", "tortuga", "🐢")]),
+  ], [
+    pic("butterfly", "🦋", ["🐝", "🕷️"], "mariposa"),
+    pic("whale", "🐋", ["🐬", "🦈"], "ballena"),
+    pw("Araña", "spider", ["ant", "bee"]),
+    pw("Tiburón", "shark", ["dolphin", "whale"]),
+    pe("octopus", "pulpo", ["tortuga", "delfín"]),
+    fb("A ___ has eight legs.", "spider", ["bee", "shark"], "Una araña tiene ocho patas.", "Una araña tiene ocho patas."),
+    fb("A ___ is a big sea animal.", "whale", ["bee", "ant"], "Una ballena es un animal grande del mar.", "Una ballena es un animal grande del mar."),
+    mp([["bee", "abeja"], ["ant", "hormiga"], ["dolphin", "delfín"], ["turtle", "tortuga"]]),
+    lt("bee", "abeja"),
+    sp("The whale is a big animal."),
+  ]),
+
+  lesson(U, 6, "Describir animales", [
+    card("Cómo son", [item("fast", "rápido", "💨"), item("slow", "lento", "🐌"), item("strong", "fuerte", "💪"), item("cute", "lindo", "🥰"), item("dangerous", "peligroso", "⚠️")], "«The rabbit is fast, but the turtle is slow» (El conejo es rápido, pero la tortuga es lenta)."),
+    card("Qué tienen", [item("wings", "alas", "🦅"), item("fur", "pelaje", "🧶"), item("teeth", "dientes", "🦷")], "Usamos «has» para decir qué tiene un animal: «It has a long tail», «The bird has wings»."),
+  ], [
+    pic("fast", "💨", ["🐌", "💪"], "rápido"),
+    pic("slow", "🐌", ["💨", "🥰"], "lento"),
+    pw("Peligroso", "dangerous", ["strong", "cute"]),
+    pe("fur", "pelaje", ["alas", "dientes"]),
+    fb("A bird has ___.", "wings", ["fur", "teeth"], "Los pájaros tienen alas: «wings».", "Un pájaro tiene alas."),
+    fb("The rabbit is fast, but the turtle is ___.", "slow", ["strong", "cute"], "«But» marca un contraste: rápido contra lento («slow»).", "El conejo es rápido, pero la tortuga es lenta."),
+    fb("The shark has big ___. It's dangerous.", "teeth", ["wings", "fur"], "Un tiburón tiene dientes grandes: «teeth».", "El tiburón tiene dientes grandes. Es peligroso."),
+    mp([["fast", "rápido"], ["slow", "lento"], ["strong", "fuerte"], ["cute", "lindo"]]),
+    ow("The elephant is big and strong.", "El elefante es grande y fuerte"),
+    sp("The rabbit is fast, but the turtle is slow."),
+  ]),
+
+  lesson(U, 7, "Repaso de la unidad 5", [
+    card(
+      "Recuerda",
+      [item("I have a dog.", "tengo un perro", "🐶"), item("She has a cat.", "ella tiene un gato", "🐱"), item("It has a long tail.", "tiene una cola larga", "🐒"), item("What's this?", "¿qué es esto?", "❓"), item("fast", "rápido", "💨"), item("slow", "lento", "🐌")],
+      "«Have» va con I, you, we, they. «Has» va con he, she, it.",
+    ),
+  ], [
+    pic("giraffe", "🦒", ["🐘", "🦓"], "jirafa"),
+    pic("butterfly", "🦋", ["🐝", "🐜"], "mariposa"),
+    pw("Ojos", "eyes", ["ears", "hands"]),
+    pe("The turtle is slow.", "La tortuga es lenta.", ["La tortuga es grande.", "El conejo es rápido."]),
+    fb("My dog ___ a long tail.", "has", ["have", "is"], "«My dog» es «it», así que usamos «has».", "Mi perro tiene una cola larga."),
+    fb("I ___ two books.", "have", ["has", "am"], "Con «I» usamos «have».", "Tengo dos libros."),
+    fb("A snake has no ___.", "legs", ["eyes", "head"], "Las serpientes no tienen patas: «no legs».", "Una serpiente no tiene patas."),
+    mp([["bee", "abeja"], ["shark", "tiburón"], ["tail", "cola"], ["strong", "fuerte"]]),
+    ow("My cat has a long tail.", "Mi gato tiene una cola larga"),
+    ow("The spider has eight legs.", "La araña tiene ocho patas"),
+    sp("I have a cat and a dog."),
+    sp("The whale is big."),
+  ]),
+
   unitTest(U, "Prueba de la unidad 5", [
     pic("cow", "🐮", ["🐴", "🐷"], "vaca"),
     pic("nose", "👃", ["👂", "👄"], "nariz"),
@@ -83,5 +136,8 @@ export const unit05 = unit(U, "Animals", "Animales y partes del cuerpo", "A1", [
     ow("The giraffe has long legs.", "La jirafa tiene piernas largas"),
     lt("elephant", "elefante"),
     sp("I have a pet."),
+    pic("butterfly", "🦋", ["🐝", "🕷️"], "mariposa"),
+    pe("slow", "lento", ["rápido", "fuerte"]),
+    fb("The shark has big ___. It's dangerous.", "teeth", ["wings", "fur"], "Un tiburón tiene dientes grandes: «teeth».", "El tiburón tiene dientes grandes. Es peligroso."),
   ]),
 ]);

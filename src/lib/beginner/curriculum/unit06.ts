@@ -67,6 +67,59 @@ export const unit06 = unit(U, "Food I like", "Comida, bebidas y lo que te gusta"
     sp("Do you like pizza?"),
   ]),
 
+  lesson(U, 5, "Verduras y platos", [
+    card("Verduras", [item("carrot", "zanahoria", "🥕"), item("tomato", "tomate", "🍅"), item("potato", "papa / patata", "🥔"), item("corn", "maíz / choclo", "🌽"), item("onion", "cebolla", "🧅")]),
+    card("Platos", [item("soup", "sopa", "🍲"), item("pasta", "pasta", "🍝"), item("hamburger", "hamburguesa", "🍔"), item("fries", "papas fritas", "🍟"), item("meat", "carne", "🥩")], "«Meat» y «pasta» no llevan «a»: no decimos «a meat»."),
+  ], [
+    pic("carrot", "🥕", ["🍅", "🌽"], "zanahoria"),
+    pic("soup", "🍲", ["🍔", "🥩"], "sopa"),
+    pw("Papa", "potato", ["tomato", "corn"]),
+    pe("hamburger", "hamburguesa", ["pizza", "sopa"]),
+    fb("A carrot is ___.", "orange", ["blue", "pink"], "Las zanahorias son de color naranja: «orange».", "Una zanahoria es naranja."),
+    fb("Pasta is my favorite ___.", "food", ["subject", "teacher"], "«Food» significa «comida».", "La pasta es mi comida favorita."),
+    mp([["potato", "papa"], ["corn", "maíz"], ["fries", "papas fritas"], ["meat", "carne"]]),
+    ow("I like tomato soup.", "Me gusta la sopa de tomate"),
+    lt("soup", "sopa"),
+    sp("I like pasta."),
+  ]),
+
+  lesson(U, 6, "Pedir comida", [
+    card("En el restaurante", [item("restaurant", "restaurante", "🍽️"), item("menu", "menú", "📋"), item("waiter", "mesero", "🤵"), item("hot", "caliente", "🔥"), item("cold", "frío", "🥶")]),
+    card("Pedir y ofrecer", [item("I want", "quiero", "🙋"), item("some", "un poco de / algo de", "➕"), item("Would you like…?", "¿quieres…? / ¿te gustaría…?", "🤔"), item("Here you are", "aquí tienes", "🤲")], "Para pedir: «I want some water, please». Para ofrecer: «Would you like some juice?». Al dar algo decimos «Here you are»."),
+  ], [
+    pic("menu", "📋", ["🤵", "🔥"], "menú"),
+    pic("hot", "🔥", ["🥶", "📋"], "caliente"),
+    pw("Quiero agua, por favor.", "I want some water, please.", ["I like water, please.", "I have some water, please."]),
+    pe("Would you like some juice?", "¿Quieres un poco de jugo?", ["¿Te gusta el jugo?", "¿Tienes jugo?"]),
+    fb("I ___ a pizza, please.", "want", ["like", "have"], "«I want» significa «quiero». Es lo que decimos al pedir.", "Quiero una pizza, por favor."),
+    fb("Ice cream is ___.", "cold", ["hot", "angry"], "El helado es frío: «cold».", "El helado es frío."),
+    mp([["restaurant", "restaurante"], ["waiter", "mesero"], ["hot", "caliente"], ["cold", "frío"]]),
+    ow("I want some water, please.", "Quiero un poco de agua, por favor"),
+    sp("I want a sandwich, please."),
+    sp("Here you are."),
+  ]),
+
+  lesson(U, 7, "Repaso de la unidad 6", [
+    card(
+      "Recuerda",
+      [item("I like pizza.", "me gusta la pizza", "🍕"), item("I don't like fish.", "no me gusta el pescado", "🐟"), item("Do you like cake?", "¿te gusta el pastel?", "🍰"), item("Yes, I do.", "sí, me gusta", "✅"), item("I want some water, please.", "quiero un poco de agua, por favor", "💧"), item("Here you are", "aquí tienes", "🤲")],
+      "«Do you like…?» se responde con «Yes, I do» o «No, I don't». Para pedir algo decimos «I want… , please».",
+    ),
+  ], [
+    pic("apple", "🍎", ["🍌", "🍇"], "manzana"),
+    pic("hamburger", "🍔", ["🍕", "🥪"], "hamburguesa"),
+    pe("breakfast", "desayuno", ["almuerzo", "cena"]),
+    pw("Me encanta la pizza.", "I love pizza.", ["I don't like pizza.", "I have pizza."]),
+    fb("___ you like soup?", "Do", ["Are", "Is"], "Las preguntas con «like» empiezan con «Do».", "¿Te gusta la sopa?"),
+    fb("I'm hungry. I ___ a sandwich, please.", "want", ["don't", "am"], "«I want» significa «quiero».", "Tengo hambre. Quiero un sándwich, por favor."),
+    fb("Ice cream is ___. I like it.", "sweet", ["hot", "tired"], "«Sweet» significa «dulce».", "El helado es dulce. Me gusta."),
+    mp([["cheese", "queso"], ["soup", "sopa"], ["menu", "menú"], ["delicious", "delicioso"]]),
+    ow("Do you like pasta?", "¿Te gusta la pasta?"),
+    ow("I want some juice, please.", "Quiero un poco de jugo, por favor"),
+    sp("I like tomato soup."),
+    sp("Do you want some water?"),
+  ]),
+
   unitTest(U, "Prueba de la unidad 6", [
     pic("cheese", "🧀", ["🍞", "🥚"], "queso"),
     pw("Pan", "bread", ["rice", "egg"]),
@@ -79,5 +132,8 @@ export const unit06 = unit(U, "Food I like", "Comida, bebidas y lo que te gusta"
     ow("I eat a sandwich for lunch.", "Como un sándwich en el almuerzo"),
     lt("bread", "pan"),
     sp("I like cake."),
+    pic("soup", "🍲", ["🍔", "🥩"], "sopa"),
+    pw("Quiero agua, por favor.", "I want some water, please.", ["I like water, please.", "I have some water, please."]),
+    fb("Waiter: ___ you are. Ana: Thank you!", "Here", ["Come", "Meet"], "Al dar algo decimos «Here you are» (aquí tienes).", "Mesero: Aquí tienes. Ana: ¡Gracias!"),
   ]),
 ]);
