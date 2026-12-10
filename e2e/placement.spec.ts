@@ -12,7 +12,7 @@ test("evaluación inicial: fija el nivel según respuestas y escritura", async (
   );
   await expect(page.getByRole("heading", { name: /Expresión oral: / })).toBeVisible();
   await expect(page.getByTestId("nivel-resultado")).toHaveText("B1");
-  await expect(page.getByText("Intermedio", { exact: true })).toBeVisible();
+  await expect(page.getByText("Intermedio", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByText("Preguntas: 19 de 29 correctas")).toBeVisible();
   await expect(page.getByText("Escritura: B1")).toBeVisible();
   await startPlan(page);
