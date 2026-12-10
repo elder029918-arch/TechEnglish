@@ -3,6 +3,7 @@ import { goalFor } from "@/lib/levels";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import Link from "next/link";
 import { ClipboardCheck, Gauge, LogOut } from "lucide-react";
+import { ageFromBirthYear } from "@/lib/beginner/profile";
 import { requireProfile } from "@/lib/auth/user";
 import { SettingsForm } from "./SettingsForm";
 import { FocusSoundPanel } from "@/components/FocusSound";
@@ -40,7 +41,7 @@ async function PerfilContent() {
       </Link>
       <FocusSoundPanel />
       <SettingsForm
-        initial={{ severity: p.severity, maxAttempts: p.maxAttempts, timeZone: p.timeZone, level: p.level, dailyGoalMinutes: p.dailyGoalMinutes, focus: p.focus, easyMode: p.easyMode }}
+        initial={{ severity: p.severity, maxAttempts: p.maxAttempts, timeZone: p.timeZone, level: p.level, dailyGoalMinutes: p.dailyGoalMinutes, focus: p.focus, easyMode: p.easyMode, age: p.birthYear == null ? undefined : ageFromBirthYear(p.birthYear, new Date()) }}
       />
     </div>
   );

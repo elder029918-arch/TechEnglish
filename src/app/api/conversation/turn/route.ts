@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { aiErrorMessage, generateStructured, isMockAi } from "@/lib/ai";
 import { mockEvaluate } from "@/lib/ai/mockCoach";
 import { nextStep, normalizeFeedback, turnFeedbackSchema, turnRequestSchema } from "@/lib/conversation/feedback";
+import { isYouth } from "@/lib/beginner/profile";
 import { buildSystemPrompt, buildTurnMessage } from "@/lib/conversation/prompt";
 import { scenarioById } from "@/lib/conversation/scenarios";
 import { findScenario } from "@/lib/generated/store";
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
     raw = isMockAi()
       ? mockEvaluate(req)
       : await generateStructured({
-          system: buildSystemPrompt(scenario, profile.level, profile.severity, profile.easyMode),
+          system: buildSystemPrompt(scenario, profile.level, profile.severity, profile.easyMode, isYouth(profile.birthYear, new Date())),
           user: buildTurnMessage(req, scenario.opener, scenario.topic === "general"),
           schema: turnFeedbackSchema,
         });

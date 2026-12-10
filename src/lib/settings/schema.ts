@@ -22,6 +22,8 @@ export const settingsSchema = z.object({
   level: z.enum(LEVELS, { message: "Nivel no válido." }),
   dailyGoalMinutes: z.coerce.number().int().min(30, "Mínimo 30 minutos.").max(720, "Máximo 720 minutos."),
   focus: z.enum(FOCUSES, { message: "Elige un enfoque válido." }).default("MIXED"),
+  // Edad (opcional): vacía = no se cambia.
+  age: z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number().int().min(6, "La edad mínima es 6.").max(99, "La edad máxima es 99.").optional()),
   // Casilla del formulario: llega "on" si está marcada y no llega si no.
   easyMode: z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean()).default(false),
 });

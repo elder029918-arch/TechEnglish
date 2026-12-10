@@ -1,6 +1,6 @@
 import type { Skill } from "@/lib/exam/scoring";
 
-export type PlanModule = "VOCABULARY" | "LISTENING" | "READING" | "WRITING" | "CONVERSATION" | "PRONUNCIATION" | "INTERVIEW" | "REVIEW" | "CHALLENGE" | "EXAM";
+export type PlanModule = "VOCABULARY" | "LISTENING" | "READING" | "WRITING" | "CONVERSATION" | "PRONUNCIATION" | "INTERVIEW" | "REVIEW" | "CHALLENGE" | "EXAM" | "LESSON";
 export type PlanShift = "mañana" | "tarde";
 
 export interface PlanBlock {
@@ -23,6 +23,7 @@ export const MODULE_HREF: Record<PlanModule, string> = {
   REVIEW: "/repaso",
   CHALLENGE: "/reto",
   EXAM: "/examen",
+  LESSON: "/principiante",
 };
 
 export const MODULE_TITLE: Record<PlanModule, string> = {
@@ -36,9 +37,12 @@ export const MODULE_TITLE: Record<PlanModule, string> = {
   REVIEW: "Repaso de mis errores",
   CHALLENGE: "Reto rápido (calentamiento)",
   EXAM: "Examen semanal",
+  LESSON: "Camino principiante",
 };
 
-const BASE: Record<Exclude<PlanModule, "EXAM" | "CHALLENGE">, number> = {
+type Weighted = Exclude<PlanModule, "EXAM" | "CHALLENGE" | "LESSON">;
+
+const BASE: Record<Weighted, number> = {
   VOCABULARY: 10,
   LISTENING: 14,
   READING: 12,
@@ -50,7 +54,7 @@ const BASE: Record<Exclude<PlanModule, "EXAM" | "CHALLENGE">, number> = {
 };
 
 /** Qué módulos refuerzan cada habilidad del examen. */
-const SKILL_MODULES: Record<Skill, Exclude<PlanModule, "EXAM" | "CHALLENGE">[]> = {
+const SKILL_MODULES: Record<Skill, Weighted[]> = {
   grammar: ["WRITING", "CONVERSATION", "REVIEW"],
   vocab: ["VOCABULARY", "READING"],
   listening: ["LISTENING", "CONVERSATION"],
@@ -60,7 +64,6 @@ const SKILL_MODULES: Record<Skill, Exclude<PlanModule, "EXAM" | "CHALLENGE">[]> 
 
 const SKILL_NAME: Record<Skill, string> = { grammar: "gramática", vocab: "vocabulario", listening: "escucha", reading: "lectura", writing: "escritura" };
 
-type Weighted = Exclude<PlanModule, "EXAM" | "CHALLENGE">;
 const MORNING: Weighted[] = ["VOCABULARY", "LISTENING", "READING", "WRITING"];
 const AFTERNOON: Weighted[] = ["PRONUNCIATION", "CONVERSATION", "REVIEW", "INTERVIEW"];
 /** Calentamiento al empezar cada turno. */
@@ -69,14 +72,47 @@ const EXAM_BLOCK = 30;
 /** Bloques cortos (máx. 20 min) que se alternan entre módulos: más variedad, menos cansancio. */
 const MAX_BLOCK = 20;
 
-const round5 = (n: number) => Math.max(10, Math.round(n / 5) * 5);
-
 /**
  * Plan del día en bloques de mañana y tarde. Reparte la meta diaria por pesos;
  * las habilidades débiles del último examen y el error más frecuente reciben más tiempo.
  */
-export function buildPlan(opts: { goalMinutes: number; weak: Skill[]; examDue: boolean; topError?: string | null }): PlanBlock[] {
-  const weights = { ...BASE };
+export type PlanMode = "adult" | "youth" | "path";
+
+/** Reparte `min` (múltiplo de 5) en bloques de 5 a 20 minutos que suman exactamente `min`. */
+function chunks(min: number): number[] {
+  if (min < 5) return [];
+  const parts = Math.ceil(min / MAX_BLOCK);
+  const base = Math.floor(min / parts / 5) * 5;
+  let extra = (min - base * parts) / 5;
+  return Array.from({ length: parts }, () => (extra-- > 0 ? base + 5 : base));
+}
+
+/** Camino de principiante: solo lecciones (unos 2/3) y tarjetas, en las dos mitades del día y sin pasar la meta. */
+function pathPlan(goalMinutes: number): PlanBlock[] {
+  const total = Math.max(10, Math.floor(goalMinutes / 5) * 5);
+  const lesson = Math.min(total - 5, Math.max(5, Math.round((total * 2) / 3 / 5) * 5));
+  const vocab = total - lesson;
+  const lessonAm = Math.ceil(lesson / 2 / 5) * 5;
+  const vocabAm = vocab >= 10 ? Math.ceil(vocab / 2 / 5) * 5 : vocab;
+  const mk = (shift: PlanShift, module: PlanModule, min: number): PlanBlock[] =>
+    chunks(min).map((m, i) => ({ id: `${shift}-${module}-${i}`, shift, module, minutes: m }));
+  const interleave = (a: PlanBlock[], b: PlanBlock[]) => {
+    const out: PlanBlock[] = [];
+    for (let k = 0; k < Math.max(a.length, b.length); k++) out.push(...[a[k], b[k]].filter((x): x is PlanBlock => !!x));
+    return out;
+  };
+  return [
+    ...interleave(mk("mañana", "LESSON", lessonAm), mk("mañana", "VOCABULARY", vocabAm)),
+    ...interleave(mk("tarde", "LESSON", lesson - lessonAm), mk("tarde", "VOCABULARY", vocab - vocabAm)),
+  ];
+}
+
+export function buildPlan(opts: { goalMinutes: number; weak: Skill[]; examDue: boolean; topError?: string | null; mode?: PlanMode }): PlanBlock[] {
+  const mode = opts.mode ?? "adult";
+  if (mode === "path") return pathPlan(opts.goalMinutes);
+  const youth = mode === "youth";
+  const weights: Record<Weighted, number> = { ...BASE };
+  if (youth) weights.INTERVIEW = 0;
   const reasons: Partial<Record<PlanModule, string>> = {};
   for (const s of opts.weak) {
     for (const m of SKILL_MODULES[s]) {
@@ -96,9 +132,14 @@ export function buildPlan(opts: { goalMinutes: number; weak: Skill[]; examDue: b
     reasons.VOCABULARY ??= "Refuerzo: es tu error más frecuente";
   }
 
-  const available = Math.max(30, opts.goalMinutes - (opts.examDue ? EXAM_BLOCK : 0) - 2 * WARMUP);
+  // Jóvenes: el examen solo entra si la meta deja tiempo para lo demás.
+  const withExam = opts.examDue && (!youth || opts.goalMinutes >= EXAM_BLOCK + 2 * WARMUP + 30);
+  const available = youth
+    ? Math.max(0, opts.goalMinutes - (withExam ? EXAM_BLOCK : 0) - 2 * WARMUP)
+    : Math.max(30, opts.goalMinutes - (opts.examDue ? EXAM_BLOCK : 0) - 2 * WARMUP);
+  const round5 = (n: number) => Math.max(youth ? 5 : 10, Math.round(n / 5) * 5);
   const total = Object.values(weights).reduce((a, b) => a + b, 0);
-  const minutes = Object.fromEntries(Object.entries(weights).map(([m, w]) => [m, round5((w / total) * available)])) as Record<Weighted, number>;
+  const minutes = Object.fromEntries(Object.entries(weights).map(([m, w]) => [m, w === 0 ? 0 : round5((w / total) * available)])) as Record<Weighted, number>;
 
   const split = (shift: PlanShift, module: PlanModule, min: number): PlanBlock[] => {
     const parts = Math.ceil(min / MAX_BLOCK);
@@ -114,17 +155,34 @@ export function buildPlan(opts: { goalMinutes: number; weak: Skill[]; examDue: b
     return out;
   };
   // Vocabulario: la mayor parte en la mañana y un repaso corto en la tarde.
-  const vocabAm = Math.max(10, round5(minutes.VOCABULARY * 0.6));
+  const vocabAm = Math.max(youth ? 5 : 10, round5(minutes.VOCABULARY * 0.6));
   const morning = MORNING.map((m) => split("mañana", m, m === "VOCABULARY" ? vocabAm : minutes[m]));
-  const afternoon = AFTERNOON.map((m) => split("tarde", m, minutes[m]));
+  const afternoon = AFTERNOON.filter((m) => minutes[m] > 0).map((m) => split("tarde", m, minutes[m]));
   if (minutes.VOCABULARY - vocabAm >= 5) afternoon.push(split("tarde", "VOCABULARY", minutes.VOCABULARY - vocabAm));
-  return [
-    ...(opts.examDue ? [{ id: "mañana-EXAM-0", shift: "mañana" as const, module: "EXAM" as const, minutes: EXAM_BLOCK }] : []),
+  const blocks: PlanBlock[] = [
+    ...(withExam ? [{ id: "mañana-EXAM-0", shift: "mañana" as const, module: "EXAM" as const, minutes: EXAM_BLOCK }] : []),
     ...split("mañana", "CHALLENGE", WARMUP),
     ...interleave(morning),
     ...split("tarde", "CHALLENGE", WARMUP),
     ...interleave(afternoon),
   ];
+  return youth ? trimToGoal(blocks, opts.goalMinutes, weights) : blocks;
+}
+
+/** Jóvenes: nunca pasa de la meta. Baja los bloques largos y, si hace falta, quita los de menor peso (nunca el examen ni el calentamiento). */
+function trimToGoal(blocks: PlanBlock[], goal: number, weights: Record<Weighted, number>): PlanBlock[] {
+  const out = blocks.map((b) => ({ ...b }));
+  const total = () => out.reduce((a, b) => a + b.minutes, 0);
+  const fixed = (b: PlanBlock) => b.module === "EXAM" || b.module === "CHALLENGE";
+  while (total() > goal) {
+    const big = out.filter((b) => !fixed(b) && b.minutes > 5).sort((a, b) => b.minutes - a.minutes)[0];
+    if (big) { big.minutes -= 5; continue; }
+    const cand = out.filter((b) => !fixed(b));
+    if (!cand.length) break;
+    const drop = cand.reduce((lo, b) => (weights[b.module as Weighted] <= weights[lo.module as Weighted] ? b : lo));
+    out.splice(out.indexOf(drop), 1);
+  }
+  return out;
 }
 
 export interface BlockProgress extends PlanBlock {

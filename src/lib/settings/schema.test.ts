@@ -13,6 +13,14 @@ describe("parseSettings", () => {
     const r = parseSettings({ ...valid, easyMode: "on" });
     expect(r.success && r.data.easyMode).toBe(true);
   });
+  it("la edad es opcional, se convierte a número y se limita entre 6 y 99", () => {
+    const ok = parseSettings({ ...valid, age: "13" });
+    expect(ok.success && ok.data.age).toBe(13);
+    const empty = parseSettings({ ...valid, age: "" });
+    expect(empty.success && empty.data.age).toBeUndefined();
+    expect(parseSettings({ ...valid, age: "5" }).success).toBe(false);
+    expect(parseSettings({ ...valid, age: "100" }).success).toBe(false);
+  });
   it("rechaza severidad inválida con mensaje en español", () => {
     const r = parseSettings({ ...valid, severity: "brutal" });
     expect(r.success).toBe(false);

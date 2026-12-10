@@ -58,6 +58,12 @@ export function SettingsForm({ initial }: { initial: Settings }) {
 
       <div className="sheet grid gap-4 p-4 sm:grid-cols-2">
         <div>
+          <label htmlFor="age" className="font-semibold">Edad</label>
+          <input id="age" name="age" type="number" inputMode="numeric" min={6} max={99} defaultValue={initial.age} aria-describedby="ayuda-edad" className={field} />
+          <p id="ayuda-edad" className="mt-1 text-sm text-ink-2">Con 16 años o menos, las conversaciones y el plan se adaptan a ti.</p>
+          <FieldError msg={e.age} />
+        </div>
+        <div>
           <label htmlFor="maxAttempts" className="font-semibold">Intentos antes de ver la respuesta</label>
           <input id="maxAttempts" name="maxAttempts" type="number" inputMode="numeric" min={0} max={10} defaultValue={initial.maxAttempts} aria-describedby="ayuda-intentos" className={field} />
           <p id="ayuda-intentos" className="mt-1 text-sm text-ink-2">0 = nunca te la muestra: repites hasta lograrlo.</p>

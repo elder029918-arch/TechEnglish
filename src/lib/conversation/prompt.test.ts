@@ -59,3 +59,17 @@ describe("ajustes de la corrección hablada", () => {
     expect(m).toContain('Your previous scold was: "¡Mal! Otra vez."');
   });
 });
+
+describe("jóvenes", () => {
+  it("el prompt para jóvenes pide tono amable y vocabulario escolar", () => {
+    const p = buildSystemPrompt(vpn, "A1", "SUAVE", false, true);
+    expect(p).toContain("teenager");
+    expect(p).toContain("school");
+    expect(p).toContain("kind and encouraging");
+    expect(p).toContain("nothing inappropriate");
+  });
+  it("sin el parámetro, el prompt no cambia", () => {
+    expect(buildSystemPrompt(vpn, "A2", "DURO")).toBe(buildSystemPrompt(vpn, "A2", "DURO", false, false));
+    expect(buildSystemPrompt(vpn, "A2", "DURO")).not.toContain("teenager");
+  });
+});

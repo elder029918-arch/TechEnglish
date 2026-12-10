@@ -17,8 +17,10 @@ const EASY_STYLE =
   "The student is a BEGINNER (easy mode). Speak in very short, very simple sentences (A1): 4–8 words, basic everyday words, present simple, one idea per sentence. Ask simple yes/no or either/or questions.";
 const EASY_COACH = `- EASY MODE: report only errors that make the meaning unclear or basic grammar mistakes (verb "to be", missing verb, wrong word). Ignore style, tone, fluency, articles and prepositions unless the meaning changes. Be warm and encouraging.`;
 
+const YOUTH_COACH = `- The student is a teenager (about 10 to 16 years old). Use school and everyday vocabulary (class, homework, friends, family, hobbies, sports), keep a kind and encouraging tone, and say nothing inappropriate for a young learner.`;
+
 /** System prompt estable (se cachea): rol, escenario, nivel y tono de regaño. */
-export function buildSystemPrompt(scenario: Scenario, level: CefrLevel, severity: Severity, easy = false): string {
+export function buildSystemPrompt(scenario: Scenario, level: CefrLevel, severity: Severity, easy = false, youth = false): string {
   const general = scenario.topic === "general";
   const style = easy ? EASY_STYLE : LEVEL_STYLE[level];
   const intro = general
@@ -61,7 +63,8 @@ Your first line was: "${scenario.opener}"
 - If there are errors, the "scold" message must tell the student to repeat the sentence correctly. If there are no errors, leave "scold" empty.
 - Vary the "scold" every time: use different opening words and different expressions (do not keep repeating "Te equivocaste otra vez" or the same formula). Mention briefly WHAT to fix.${easy ? `
 ${EASY_COACH}` : ""}
-- "customer_reply" is your next line in the role-play. Always write it as if the student had said the "corrected" sentence.
+- "customer_reply" is your next line in the role-play. Always write it as if the student had said the "corrected" sentence.${youth ? `
+${YOUTH_COACH}` : ""}
 
 ## Coach tone (in Spanish)
 ${scoldingInstructions(severity)}`;

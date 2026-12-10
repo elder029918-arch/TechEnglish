@@ -5,7 +5,8 @@ import { EXAM_EVERY_DAYS } from "@/lib/exam/build";
 import type { ExamResult, Skill } from "@/lib/exam/scoring";
 import { currentShift } from "@/lib/progress/shift";
 import { localDayKey } from "@/lib/progress/streak";
-import { buildPlan, nextBlock, planProgress, type PlanBlock, type PlanModule } from "./plan";
+import { isYouth, onPath } from "@/lib/beginner/profile";
+import { buildPlan, type PlanMode, nextBlock, planProgress, type PlanBlock, type PlanModule } from "./plan";
 
 /** Plan de hoy (se crea la primera vez que se abre y queda fijo durante el día) con su avance. */
 export async function getTodayPlan(profile: Profile, now = new Date()) {
@@ -21,7 +22,8 @@ export async function getTodayPlan(profile: Profile, now = new Date()) {
     const weak: Skill[] = (exam?.scores as ExamResult | null)?.weak ?? [];
     const since = exam?.finishedAt ?? profile.placedAt ?? profile.createdAt;
     const examDue = now.getTime() - since.getTime() >= EXAM_EVERY_DAYS * 864e5;
-    const blocks = buildPlan({ goalMinutes: profile.dailyGoalMinutes, weak, examDue, topError: topErr[0]?.category ?? null });
+    const mode: PlanMode = onPath(profile) ? "path" : isYouth(profile.birthYear, now) ? "youth" : "adult";
+    const blocks = buildPlan({ mode, goalMinutes: profile.dailyGoalMinutes, weak, examDue, topError: topErr[0]?.category ?? null });
     plan = await prisma.dailyPlan.upsert({
       where: { userId_dayKey: { userId: profile.id, dayKey } },
       create: { userId: profile.id, dayKey, blocks: blocks as unknown as object },

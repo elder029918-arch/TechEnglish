@@ -7,6 +7,7 @@ import { TopicBadge } from "@/components/TopicBadge";
 import { requireProfile } from "@/lib/auth/user";
 import { SCENARIOS } from "@/lib/conversation/scenarios";
 import { SEVERITY_LABELS } from "@/lib/coach/persona";
+import { isYouth } from "@/lib/beginner/profile";
 import { inFocus } from "@/lib/focus";
 import { generated } from "@/lib/generated/store";
 import { levelIndex } from "@/lib/levels";
@@ -15,8 +16,11 @@ import { levelIndex } from "@/lib/levels";
 async function ConversacionContent() {
   const profile = await requireProfile();
   const mine = levelIndex(profile.level);
-  const scenarios = [...SCENARIOS.filter((s) => inFocus(s.topic, profile.focus)), ...(await generated(profile.id, "SCENARIO", profile.focus))];
-  const general = profile.focus === "GENERAL";
+  // Los jóvenes solo ven situaciones de la vida diaria y la escuela.
+  const youth = isYouth(profile.birthYear, new Date());
+  const focus = youth ? "GENERAL" : profile.focus;
+  const scenarios = [...SCENARIOS.filter((s) => inFocus(s.topic, focus)), ...(await generated(profile.id, "SCENARIO", focus))];
+  const general = focus === "GENERAL";
 
   return (
     <div className="space-y-5">

@@ -40,3 +40,52 @@ describe("planProgress / nextBlock", () => {
     expect(nextBlock(prog, "tarde")!.shift).toBe("tarde");
   });
 });
+
+describe("buildPlan por modo", () => {
+  const args = { goalMinutes: 30, weak: [] as never[], examDue: false };
+  it("modo camino: solo LESSON y VOCABULARY, unos 2/3 en lección y sin pasar la meta", () => {
+    const p = buildPlan({ ...args, mode: "path" });
+    expect(sum(p)).toBeLessThanOrEqual(30);
+    expect(p.every((b) => b.module === "LESSON" || b.module === "VOCABULARY")).toBe(true);
+    expect(sum(p.filter((b) => b.module === "LESSON")) / sum(p)).toBeGreaterThanOrEqual(0.6);
+    expect(p.every((b) => b.minutes >= 5)).toBe(true);
+    // El camino aparece en las dos mitades del día para que se vea al abrir la app a cualquier hora.
+    expect(p.some((b) => b.shift === "mañana" && b.module === "LESSON")).toBe(true);
+    expect(p.some((b) => b.shift === "tarde" && b.module === "LESSON")).toBe(true);
+  });
+  it("modo camino: el examen no sale aunque toque y nunca pasa de la meta", () => {
+    for (const goal of [30, 45, 60, 120, 480]) {
+      const p = buildPlan({ goalMinutes: goal, weak: [], examDue: true, mode: "path" });
+      expect(sum(p), `meta ${goal}`).toBeLessThanOrEqual(goal);
+      expect(p.some((b) => b.module === "EXAM")).toBe(false);
+      expect(p.every((b) => b.minutes <= 20)).toBe(true);
+    }
+  });
+  it("modo joven: sin INTERVIEW y sin pasar la meta", () => {
+    for (const goal of [30, 60, 90, 480]) {
+      const p = buildPlan({ goalMinutes: goal, weak: ["writing"], examDue: false, topError: "GRAMMAR", mode: "youth" });
+      expect(sum(p), `meta ${goal}`).toBeLessThanOrEqual(goal);
+      expect(p.some((b) => b.module === "INTERVIEW")).toBe(false);
+      expect(p.every((b) => b.minutes >= 5 && b.minutes <= 20)).toBe(true);
+    }
+  });
+  it("modo joven: con meta corta hay menos bloques", () => {
+    const short = buildPlan({ ...args, mode: "youth" });
+    const long = buildPlan({ ...args, goalMinutes: 120, mode: "youth" });
+    expect(short.length).toBeLessThan(long.length);
+    expect(short.some((b) => b.module === "CHALLENGE")).toBe(true);
+  });
+  it("modo joven: el examen solo entra si la meta deja tiempo para lo demás", () => {
+    expect(buildPlan({ goalMinutes: 30, weak: [], examDue: true, mode: "youth" }).some((b) => b.module === "EXAM")).toBe(false);
+    const p = buildPlan({ goalMinutes: 90, weak: [], examDue: true, mode: "youth" });
+    expect(p[0]).toMatchObject({ module: "EXAM", minutes: 30 });
+    expect(sum(p)).toBeLessThanOrEqual(90);
+  });
+  it("modo adulto sin cambios", () => {
+    for (const goal of [30, 120, 480]) {
+      const a = { goalMinutes: goal, weak: ["vocab" as const], examDue: true, topError: "GRAMMAR" };
+      expect(buildPlan({ ...a, mode: "adult" })).toEqual(buildPlan(a));
+    }
+    expect(buildPlan(args).some((b) => b.module === "INTERVIEW")).toBe(true);
+  });
+});

@@ -3,6 +3,33 @@ import type { Scenario } from "./scenarios";
 /** Conversaciones de la vida diaria (inglés general). La IA hace el otro papel. */
 export const GENERAL_SCENARIOS: Scenario[] = [
   {
+    id: "school-new-student", topic: "general", level: "A1",
+    title: "Compañero nuevo en la escuela", summary: "Es tu primer día en una escuela nueva y conoces a un compañero.",
+    studentRole: "a new student on the first day at school", partnerRole: "a friendly classmate", partnerLabel: "Compañero",
+    customer: "Alex, a friendly classmate, 13 years old.",
+    problem: "Alex meets the new student near the classroom. Ask the student's name, where they are from and which grade they are in. Say the first class is math in room 12 and offer to sit together at lunch. End when the student says thanks and see you later.",
+    opener: "Hi! I'm Alex. Are you the new student?",
+    tips: ["Hi, my name is…", "I'm from…", "Where is the math class?", "Thank you! See you later."],
+  },
+  {
+    id: "school-ask-teacher", topic: "general", level: "A1",
+    title: "Preguntar a la profesora", summary: "No entiendes la tarea y le pides ayuda a tu profesora.",
+    studentRole: "a student who needs help with homework", partnerRole: "the English teacher", partnerLabel: "Profesora",
+    customer: "Ms. Lopez, a patient and kind English teacher.",
+    problem: "The student does not understand the homework (page 20, exercise 3). Ask what they do not understand, explain it simply and slowly, and say the homework is due on Friday. End when the student thanks the teacher.",
+    opener: "Hello! Do you have a question about the class?",
+    tips: ["I don't understand.", "Can you repeat that, please?", "When is the homework due?", "Thank you, teacher!"],
+  },
+  {
+    id: "school-hobbies-friend", topic: "general", level: "A1",
+    title: "Hablar de pasatiempos", summary: "Charlas con un amigo sobre lo que te gusta hacer después de clases.",
+    studentRole: "a student chatting with a friend after school", partnerRole: "a friend from school", partnerLabel: "Amigo",
+    customer: "Sam, a friendly classmate who loves soccer and video games.",
+    problem: "Sam asks what the student likes to do after school, talks about soccer and video games, and invites the student to play together on Saturday at 10 in the park. End when they agree and say goodbye.",
+    opener: "Hey! What do you like to do after school?",
+    tips: ["I like…", "Do you like soccer?", "Yes, I can!", "See you on Saturday!"],
+  },
+  {
     id: "hotel-checkin", topic: "general", level: "A1",
     title: "Llegada al hotel", summary: "Llegas a un hotel con una reserva y haces el check-in.",
     studentRole: "a guest arriving at a hotel with a reservation", partnerRole: "the hotel receptionist", partnerLabel: "Recepción",
