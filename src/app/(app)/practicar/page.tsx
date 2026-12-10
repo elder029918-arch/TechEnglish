@@ -13,12 +13,12 @@ import { MODULES } from "@/lib/modules";
 function BeginnerCard({ done, total, first }: { done: number; total: number; first: boolean }) {
   return (
     <li className={first ? "col-span-2 sm:col-span-3" : ""}>
-      <Link href="/principiante" className={`sheet flex h-full items-center gap-3 p-3.5 transition-transform active:scale-[0.97] ${first ? "highlighter" : ""}`}>
+      <Link href="/principiante" className={`sheet flex h-full items-center gap-3 p-3.5 transition-transform active:scale-[0.97]`}>
         <span className="grid size-11 shrink-0 place-items-center rounded-[4px_10px_5px_9px] bg-bar text-yellow">
           <GraduationCap className="size-6" aria-hidden="true" />
         </span>
         <span>
-          <span className="font-display block text-[24px] leading-none font-black">Principiante: inglés desde cero</span>
+          <span className="font-display block text-[24px] leading-none font-black"><span className={first ? "highlighter" : ""}>Principiante: inglés desde cero</span></span>
           <span className="mt-1 block text-sm leading-snug text-ink-2">{done} de {total} lecciones</span>
         </span>
       </Link>
