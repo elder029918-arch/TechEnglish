@@ -16,6 +16,7 @@ const isDone = (lesson: Lesson, done: Done): boolean => {
  * - Las unidades anteriores a la unidad de inicio están abiertas para repasar.
  * - La lección 1 de la unidad de inicio está abierta (sin unidad de inicio, la unidad 1).
  * - Cada lección se abre al hacer la anterior; la prueba, con todas las lecciones de la unidad.
+ * - Una unidad con la prueba aprobada queda abierta entera (así las lecciones nuevas no se quedan cerradas).
  * - La unidad siguiente se abre al aprobar la prueba de la anterior (≥ 70 %).
  */
 export function isUnlocked(lessonId: string, done: Done, startUnit: number | null): boolean {
@@ -24,6 +25,9 @@ export function isUnlocked(lessonId: string, done: Done, startUnit: number | nul
   const start = startUnit ?? 1;
   if (lesson.unit < start) return true;
   const inUnit = allLessons().filter((l) => l.unit === lesson.unit);
+  // Una unidad con la prueba aprobada queda abierta entera: así las lecciones nuevas (l5–l7) se pueden hacer.
+  const unitTest = inUnit.find((l) => l.isTest);
+  if (unitTest && isDone(unitTest, done)) return true;
   if (lesson.index === 1) {
     if (lesson.unit === start) return true;
     const prevTest = lessonById(`u${String(lesson.unit - 1).padStart(2, "0")}-test`);

@@ -91,6 +91,63 @@ export const unit01 = unit(U, "Hello!", "Saludos, despedidas y tu nombre", "Pre-
     sp("Thank you!"),
   ]),
 
+  lesson(U, 5, "Presentar a alguien", [
+    card(
+      "Presentar a un amigo",
+      [item("This is", "este es / esta es", "👉"), item("friend", "amigo / amiga", "🧑‍🤝‍🧑"), item("classmate", "compañero de clase", "🧑‍🎓"), item("Meet", "conoce a", "🤝")],
+      "Para presentar a alguien: «This is my friend, Leo» (Este es mi amigo, Leo). Con «Meet» dices «Conoce a…»: «Meet my friend».",
+    ),
+    card("Al llegar", [item("everyone", "todos", "👥"), item("Come in", "pasa / pasen", "🚪"), item("Good to see you", "qué bueno verte", "😃")], "«Everyone» es «todos»: «Hello, everyone!» se dice para saludar a un grupo."),
+  ], [
+    pic("classmate", "🧑‍🎓", ["👥", "🚪"], "compañero de clase"),
+    pic("Come in", "🚪", ["🧑‍🎓", "👥"], "pasa"),
+    pw("Este es mi amigo.", "This is my friend.", ["This is my classmate.", "Meet my friend."]),
+    pe("Meet my friend, Ana.", "Conoce a mi amiga, Ana.", ["Este es mi amigo, Ana.", "Hola, soy Ana."]),
+    fb("___ is my friend, Leo.", "This", ["Meet", "Hello"], "Para presentar a alguien decimos «This is…».", "Este es mi amigo, Leo."),
+    fb("Hello, ___! I'm Sam.", "everyone", ["please", "sorry"], "«Hello, everyone!» significa «¡Hola a todos!».", "¡Hola a todos! Soy Sam."),
+    mp([["classmate", "compañero de clase"], ["Meet", "Conoce a"], ["Come in", "Pasa"], ["everyone", "todos"]]),
+    ow("This is my classmate, Mia.", "Esta es mi compañera de clase, Mia"),
+    sp("This is my friend, Leo."),
+    sp("Good to see you."),
+  ]),
+
+  lesson(U, 6, "El abecedario", [
+    card("Las letras", [item("A, B, C, D, E", "las letras A a E", "🔤"), item("F, G, H, I, J", "las letras F a J", "🔤"), item("K, L, M, N, O", "las letras K a O", "🔤"), item("P, Q, R, S, T", "las letras P a T", "🔤"), item("U, V, W, X, Y, Z", "las letras U a Z", "🔤")], "El abecedario en inglés tiene 26 letras. Escucha cada grupo: las letras se pronuncian distinto que en español."),
+    card("Deletrear", [item("alphabet", "abecedario", "🔠"), item("letter", "letra", "✉️"), item("spell", "deletrear", "✍️"), item("How do you spell it?", "¿cómo se deletrea?", "❓"), item("again", "otra vez", "🔁")], "Para pedir que deletreen una palabra: «How do you spell it?». Y si no entendiste, di «Again, please»."),
+  ], [
+    pic("alphabet", "🔠", ["🔁", "❓"], "abecedario"),
+    pw("Deletrear", "spell", ["repeat", "listen"]),
+    pe("How do you spell it?", "¿Cómo se deletrea?", ["¿Cómo estás?", "¿Cómo te llamas?"]),
+    fb("How do you ___ your name?", "spell", ["listen", "meet"], "«How do you spell your name?» significa «¿Cómo se deletrea tu nombre?».", "¿Cómo se deletrea tu nombre?"),
+    fb("A is a ___.", "letter", ["friend", "name"], "«A» es una letra: «letter».", "A es una letra."),
+    mp([["alphabet", "abecedario"], ["letter", "letra"], ["spell", "deletrear"], ["again", "otra vez"]]),
+    ow("Again, please.", "Otra vez, por favor"),
+    ow("How do you spell it?", "¿Cómo se deletrea?"),
+    sp("How do you spell it?"),
+    sp("Again, please."),
+  ]),
+
+  lesson(U, 7, "Repaso de la unidad 1", [
+    card(
+      "Recuerda",
+      [item("Good morning", "buenos días", "🌅"), item("What's your name?", "¿cómo te llamas?", "❓"), item("Nice to meet you", "mucho gusto", "🤝"), item("How are you?", "¿cómo estás?", "💬"), item("This is", "este es / esta es", "👉"), item("How do you spell it?", "¿cómo se deletrea?", "✍️")],
+      "Con estas frases ya puedes saludar, presentarte y presentar a un amigo.",
+    ),
+  ], [
+    pic("Good afternoon", "☀️", ["🌙", "🌅"], "buenas tardes"),
+    pw("¿Cómo te llamas?", "What's your name?", ["How are you?", "Nice to meet you"]),
+    pe("This is my classmate.", "Esta es mi compañera de clase.", ["Esta es mi amiga.", "Conoce a mi amiga."]),
+    pe("Good to see you.", "Qué bueno verte.", ["Nos vemos.", "Mucho gusto."]),
+    fb("Nice to ___ you, Ana.", "meet", ["spell", "repeat"], "«Nice to meet you» significa «mucho gusto».", "Mucho gusto, Ana."),
+    fb("How do you ___ it?", "spell", ["meet", "please"], "«How do you spell it?» significa «¿cómo se deletrea?».", "¿Cómo se deletrea?"),
+    fb("I ___ happy.", "am", ["is", "are"], "Con «I» se usa «am».", "Estoy feliz."),
+    ow("Good afternoon, everyone.", "Buenas tardes a todos"),
+    ow("This is my friend, Mia.", "Esta es mi amiga, Mia"),
+    mp([["Meet", "Conoce a"], ["alphabet", "abecedario"], ["Come in", "Pasa"], ["Thanks", "Gracias"]]),
+    sp("Hi, I'm Sam. Nice to meet you!"),
+    sp("This is my friend, Ana."),
+  ]),
+
   unitTest(U, "Prueba de la unidad 1", [
     pic("tired", "😴", ["😊", "😢"], "cansado"),
     pic("Stand up", "🧍", ["🪑", "👂"], "ponte de pie"),
@@ -103,5 +160,8 @@ export const unit01 = unit(U, "Hello!", "Saludos, despedidas y tu nombre", "Pre-
     ow("Hello, I'm Sam.", "Hola, soy Sam"),
     mp([["Please", "Por favor"], ["Sorry", "Perdón"], ["Thank you", "Gracias"], ["Bye", "Chao"]]),
     sp("Hello, my name is Ana."),
+    pe("everyone", "todos", ["amigo", "nombre"]),
+    fb("___ is my classmate, Leo.", "This", ["Meet", "Sorry"], "Para presentar a alguien decimos «This is…».", "Este es mi compañero de clase, Leo."),
+    ow("How do you spell it?", "¿Cómo se deletrea?"),
   ]),
 ]);

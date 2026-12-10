@@ -70,6 +70,59 @@ export const unit03 = unit(U, "My family", "Tu familia y cómo son las personas"
     sp("My brother is tall."),
   ]),
 
+  lesson(U, 5, "Mis amigos", [
+    card("Amigos y vecinos", [item("best friend", "mejor amigo / amiga", "👯"), item("neighbor", "vecino / vecina", "🏘️"), item("teammate", "compañero de equipo", "⚽"), item("together", "juntos", "🤝"), item("friends", "amigos", "👫")], "«Best» es «el mejor»: «my best friend» es mi mejor amigo. Con varios amigos se agrega una «s»: «friends»."),
+    card("Su nombre es…", [item("His name is", "su nombre es (de él)", "👦"), item("Her name is", "su nombre es (de ella)", "👧"), item("We're", "nosotros somos", "🙌"), item("They're", "ellos son", "👥")], "«We're» es «we are» (nosotros somos) y «They're» es «they are» (ellos o ellas son)."),
+  ], [
+    pic("teammate", "⚽", ["🏘️", "👯"], "compañero de equipo"),
+    pw("Mi mejor amigo", "my best friend", ["my new friend", "my nice neighbor"]),
+    pe("His name is Ben.", "Él se llama Ben.", ["Ella se llama Ben.", "Mi nombre es Ben."]),
+    fb("___ name is Lucy. She is my best friend.", "Her", ["His", "We're"], "Lucy es una chica, así que usamos «her» (su, de ella).", "Su nombre es Lucy. Ella es mi mejor amiga."),
+    fb("This is my neighbor, Tom. ___ is very nice.", "He", ["She", "They"], "Tom es un chico, así que usamos «he».", "Este es mi vecino, Tom. Él es muy amable."),
+    fb("Ana and Mia are my friends. ___ very funny.", "They're", ["We're", "He's"], "Hablamos de dos personas, así que usamos «they're» (ellas son).", "Ana y Mia son mis amigas. Ellas son muy graciosas."),
+    mp([["neighbor", "vecino"], ["teammate", "compañero de equipo"], ["together", "juntos"], ["best friend", "mejor amigo"]]),
+    ow("We're best friends.", "Somos mejores amigos"),
+    ow("His name is Leo.", "Él se llama Leo"),
+    sp("We're best friends."),
+  ]),
+
+  lesson(U, 6, "Emociones", [
+    card("Cómo me siento", [item("angry", "enojado", "😠"), item("scared", "asustado", "😨"), item("excited", "emocionado", "🤩"), item("bored", "aburrido", "🥱"), item("nervous", "nervioso", "😬"), item("sick", "enfermo", "🤒")], "Ya sabes «happy», «sad» y «tired». Ahora puedes decir muchas más emociones."),
+    card("Hablar de emociones", [item("I feel", "me siento", "🫶"), item("How do you feel?", "¿cómo te sientes?", "💬")], "«I feel excited» significa «Me siento emocionado». Es otra forma de decir cómo estás."),
+  ], [
+    pic("angry", "😠", ["😢", "😴"], "enojado"),
+    pic("scared", "😨", ["😊", "🥱"], "asustado"),
+    pw("Emocionado", "excited", ["bored", "tired"]),
+    pe("nervous", "nervioso", ["enojado", "enfermo"]),
+    fb("It's my birthday! I feel ___.", "excited", ["sick", "angry"], "En un cumpleaños uno se siente emocionado.", "¡Es mi cumpleaños! Me siento emocionado."),
+    fb("How do you ___?", "feel", ["spell", "meet"], "«How do you feel?» significa «¿Cómo te sientes?».", "¿Cómo te sientes?"),
+    mp([["angry", "enojado"], ["scared", "asustado"], ["bored", "aburrido"], ["sick", "enfermo"]]),
+    ow("I feel scared.", "Me siento asustado"),
+    sp("I feel excited!"),
+    sp("How do you feel?"),
+  ]),
+
+  lesson(U, 7, "Repaso de la unidad 3", [
+    card(
+      "Recuerda",
+      [item("Who is this?", "¿quién es?", "🤔"), item("She's my sister.", "ella es mi hermana", "👧"), item("His name is", "su nombre es (de él)", "👦"), item("They're", "ellos son", "👥"), item("I feel", "me siento", "🫶"), item("How do you feel?", "¿cómo te sientes?", "💬")],
+      "«He» y «she» para una persona, «they» para varias. «His» es de un chico y «her» es de una chica.",
+    ),
+  ], [
+    pic("uncle", "👨‍🦱", ["👴", "👦"], "tío"),
+    pic("sad", "😢", ["😠", "😴"], "triste"),
+    pw("Ellos son mis amigos.", "They're my friends.", ["We're my friends.", "He's my friend."]),
+    pe("Her name is Mia.", "Ella se llama Mia.", ["Él se llama Mia.", "Mi nombre es Mia."]),
+    fb("Ben is a boy. ___ is my cousin.", "He", ["She", "They"], "Ben es un chico, así que usamos «he».", "Ben es un niño. Él es mi primo."),
+    fb("Ana and I are friends. ___ best friends.", "We're", ["They're", "She's"], "Hablamos de Ana y yo: «nosotros», es decir «we're».", "Ana y yo somos amigas. Somos mejores amigas."),
+    fb("Grandpa is very ___. He isn't young.", "old", ["small", "angry"], "Si no es joven («young»), es mayor: «old».", "El abuelo es muy mayor. No es joven."),
+    mp([["neighbor", "vecino"], ["bored", "aburrido"], ["aunt", "tía"], ["together", "juntos"]]),
+    ow("She's my best friend.", "Ella es mi mejor amiga"),
+    ow("He's very funny and nice.", "Él es muy gracioso y amable"),
+    sp("This is my best friend."),
+    sp("How do you feel?"),
+  ]),
+
   unitTest(U, "Prueba de la unidad 3", [
     pic("grandma", "👵", ["👨", "👶"], "abuela"),
     pw("Hermana", "sister", ["brother", "aunt"]),
@@ -82,5 +135,8 @@ export const unit03 = unit(U, "My family", "Tu familia y cómo son las personas"
     ow("This is my new friend.", "Este es mi nuevo amigo"),
     ow("She isn't my sister.", "Ella no es mi hermana"),
     sp("He's my dad."),
+    pic("angry", "😠", ["😢", "😴"], "enojado"),
+    pe("neighbor", "vecino", ["amigo", "primo"]),
+    fb("Ana and Mia are my friends. ___ very nice.", "They're", ["We're", "He's"], "Hablamos de dos personas, así que usamos «they're».", "Ana y Mia son mis amigas. Ellas son muy amables."),
   ]),
 ]);

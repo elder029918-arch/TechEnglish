@@ -52,29 +52,73 @@ describe("currículo del camino principiante", () => {
     }
   });
 
-  it("cada unidad tiene de 4 a 7 lecciones y 1 prueba al final (índice 8)", () => {
+  it("cada unidad termina con su prueba (índice 8) y las lecciones van en orden", () => {
     for (const u of UNITS) {
       expect(u.lessons.length, `unidad ${u.number}`).toBeGreaterThanOrEqual(5);
-      expect(u.lessons.length, `unidad ${u.number}`).toBeLessThanOrEqual(8);
       u.lessons.forEach((l, i) => {
-        if (i < u.lessons.length - 1) {
-          expect(l.isTest).toBe(false);
-          expect(l.index).toBe(i + 1);
+        const last = i === u.lessons.length - 1;
+        expect(l.isTest, l.id).toBe(last);
+        expect(l.index, l.id).toBe(last ? 8 : i + 1);
+      });
+    }
+  });
+
+  it("tamaños: lecciones 8–10 ejercicios, repaso 10–12, prueba 12–15 (en las unidades ya ampliadas)", () => {
+    for (const u of UNITS.filter((x) => x.lessons.length === 8)) {
+      for (const l of u.lessons) {
+        const speaks = l.exercises.filter((e) => e.type === "speak").length;
+        const kinds = new Set(l.exercises.map((e) => e.type)).size;
+        if (l.isTest) {
+          expect(l.learn, l.id).toEqual([]);
+          expect(l.exercises.length, l.id).toBeGreaterThanOrEqual(12);
+          expect(l.exercises.length, l.id).toBeLessThanOrEqual(15);
+          continue;
+        }
+        expect(l.learn.length, `${l.id}: tarjetas «Aprende»`).toBeGreaterThanOrEqual(1);
+        expect(l.learn.length, `${l.id}: tarjetas «Aprende»`).toBeLessThanOrEqual(3);
+        expect(speaks, `${l.id}: ejercicios speak`).toBeGreaterThanOrEqual(1);
+        expect(speaks, `${l.id}: ejercicios speak`).toBeLessThanOrEqual(2);
+        if (l.index === 7) {
+          expect(l.exercises.length, l.id).toBeGreaterThanOrEqual(10);
+          expect(l.exercises.length, l.id).toBeLessThanOrEqual(12);
+          expect(l.learn.length, l.id).toBe(1);
+          expect(l.learn[0].title, l.id).toBe("Recuerda");
+          expect(l.learn[0].items.length, l.id).toBeGreaterThanOrEqual(4);
+          expect(l.learn[0].items.length, l.id).toBeLessThanOrEqual(8);
+        } else {
           expect(l.exercises.length, l.id).toBeGreaterThanOrEqual(8);
           expect(l.exercises.length, l.id).toBeLessThanOrEqual(10);
-          expect(l.learn.length, `${l.id}: tarjetas «Aprende»`).toBeGreaterThanOrEqual(1);
-          expect(l.learn.length, `${l.id}: tarjetas «Aprende»`).toBeLessThanOrEqual(3);
-          const speaks = l.exercises.filter((e) => e.type === "speak").length;
-          expect(speaks, `${l.id}: ejercicios speak`).toBeGreaterThanOrEqual(1);
-          expect(speaks, `${l.id}: ejercicios speak`).toBeLessThanOrEqual(2);
-        } else {
-          expect(l.isTest).toBe(true);
-          expect(l.index).toBe(8);
-          expect(l.learn).toEqual([]);
-          expect(l.exercises.length, l.id).toBeGreaterThanOrEqual(10);
-          expect(l.exercises.length, l.id).toBeLessThanOrEqual(15);
         }
-      });
+        if (l.index >= 5) expect(kinds, `${l.id}: tipos de ejercicio`).toBeGreaterThanOrEqual(4);
+        if (l.index === 5 || l.index === 6) {
+          const n = l.learn.reduce((t, c) => t + c.items.length, 0);
+          expect(n, `${l.id}: palabras nuevas`).toBeGreaterThanOrEqual(6);
+          expect(n, `${l.id}: palabras nuevas`).toBeLessThanOrEqual(10);
+        }
+      }
+    }
+  });
+
+  it("el repaso (l7) no enseña palabras nuevas", () => {
+    const problems: string[] = [];
+    for (const u of UNITS) {
+      const review = u.lessons.find((l) => l.index === 7);
+      if (!review) continue;
+      const taught = taughtWordsBefore(`u${String(u.number).padStart(2, "0")}-l6`);
+      for (const c of review.learn) for (const it of c.items) for (const w of englishWords(it.en)) if (!taught.has(w)) problems.push(`${review.id}: «${w}» (${it.en})`);
+    }
+    expect(problems, problems.join("\n")).toEqual([]);
+  });
+
+  it("cada prueba usa al menos una palabra enseñada en l5 o l6 de su unidad", () => {
+    for (const u of UNITS.filter((x) => x.lessons.length === 8)) {
+      const nn = String(u.number).padStart(2, "0");
+      const before = taughtWordsBefore(`u${nn}-l4`);
+      const fresh = new Set<string>();
+      for (const l of u.lessons.filter((x) => x.index === 5 || x.index === 6)) for (const c of l.learn) for (const it of c.items) for (const w of englishWords(it.en)) if (!before.has(w)) fresh.add(w);
+      const test = u.lessons.find((l) => l.isTest) as Lesson;
+      const used = new Set(test.exercises.flatMap(englishTexts).flatMap(englishWords));
+      expect([...fresh].some((w) => used.has(w)), `${test.id}: no usa palabras de l5/l6`).toBe(true);
     }
   });
 
@@ -159,16 +203,15 @@ describe("currículo del camino principiante", () => {
     }
   });
 
-  it("hay 10 unidades en orden, de 4 lecciones y una prueba", () => {
+  it("hay 10 unidades en orden", () => {
     expect(UNITS.map((u) => u.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(allLessons().length).toBe(50);
   });
 
-  it("el camino enseña entre 350 y 450 palabras", () => {
+  it("el camino enseña al menos las palabras de antes y no se pasa de 650", () => {
     const items = new Set<string>();
     for (const l of lessons) for (const c of l.learn) for (const it of c.items) items.add(it.en.toLowerCase());
-    expect(items.size).toBeGreaterThanOrEqual(350);
-    expect(items.size).toBeLessThanOrEqual(450);
+    expect(items.size).toBeGreaterThanOrEqual(391);
+    expect(items.size).toBeLessThanOrEqual(650);
   });
 
   it("lessonById y allLessons concuerdan", () => {

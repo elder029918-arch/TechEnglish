@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { exampleFor, isUnlocked, mergeProgress, nextLessonId, summarize, totalStars, unitUnlockedBy, type Done } from "./progress";
-import { lessonById } from "./curriculum";
+import { allLessons, lessonById } from "./curriculum";
 
 const d = (...ids: string[]): Done => Object.fromEntries(ids.map((id) => [id, { stars: 3, bestPct: 100 }]));
-const unit1 = ["u01-l1", "u01-l2", "u01-l3", "u01-l4"];
+/** Todas las lecciones (sin la prueba) de una unidad. */
+const lessonsOf = (unit: number) => allLessons().filter((l) => l.unit === unit && !l.isTest).map((l) => l.id);
+const unit1 = lessonsOf(1);
 
 describe("desbloqueo", () => {
   it("desde la unidad 1 solo está abierta u01-l1", () => {
@@ -15,9 +17,23 @@ describe("desbloqueo", () => {
     expect(isUnlocked("u01-l2", d("u01-l1"), 1)).toBe(true);
     expect(isUnlocked("u01-l3", d("u01-l1"), 1)).toBe(false);
   });
-  it("la prueba se abre con las 4 lecciones", () => {
-    expect(isUnlocked("u01-test", d("u01-l1", "u01-l2", "u01-l3"), null)).toBe(false);
+  it("la prueba se abre con todas las lecciones de la unidad", () => {
+    expect(unit1).toContain("u01-l7");
+    expect(isUnlocked("u01-test", d("u01-l1", "u01-l2", "u01-l3", "u01-l4"), null)).toBe(false);
+    expect(isUnlocked("u01-test", d(...unit1.slice(0, -1)), null)).toBe(false);
     expect(isUnlocked("u01-test", d(...unit1), null)).toBe(true);
+  });
+  it("las lecciones 5–7 se abren en orden", () => {
+    expect(isUnlocked("u01-l5", d("u01-l1", "u01-l2", "u01-l3"), null)).toBe(false);
+    expect(isUnlocked("u01-l5", d("u01-l1", "u01-l2", "u01-l3", "u01-l4"), null)).toBe(true);
+    expect(isUnlocked("u01-l7", d("u01-l1", "u01-l2", "u01-l3", "u01-l4", "u01-l5"), null)).toBe(false);
+    expect(isUnlocked("u01-l7", d(...unit1.slice(0, 6)), null)).toBe(true);
+  });
+  it("quien ya había terminado la unidad 1 (l1–l4 y prueba): la unidad 2 sigue abierta y l5–l7 están abiertas", () => {
+    const old = d("u01-l1", "u01-l2", "u01-l3", "u01-l4", "u01-test");
+    expect(isUnlocked("u02-l1", old, 1)).toBe(true);
+    for (const id of ["u01-l5", "u01-l6", "u01-l7"]) expect(isUnlocked(id, old, 1), id).toBe(true);
+    expect(nextLessonId(old, 1)).toBe("u01-l5");
   });
   it("la unidad 2 se abre al aprobar la prueba con 70", () => {
     expect(isUnlocked("u02-l1", { ...d(...unit1), "u01-test": { stars: 1, bestPct: 69 } }, null)).toBe(false);
@@ -44,7 +60,7 @@ describe("siguiente lección", () => {
     expect(nextLessonId({ ...d(...unit1), "u01-test": { stars: 2, bestPct: 80 } }, null)).toBe("u02-l1");
   });
   it("al aprobar la última prueba no queda nada", () => {
-    const all = Object.fromEntries(Array.from({ length: 10 }, (_, i) => String(i + 1).padStart(2, "0")).flatMap((n) => ["l1", "l2", "l3", "l4", "test"].map((k) => [`u${n}-${k}`, { stars: 3, bestPct: 100 }])));
+    const all = Object.fromEntries(allLessons().map((l) => [l.id, { stars: 3, bestPct: 100 }]));
     expect(nextLessonId(all, null)).toBeNull();
   });
 });
